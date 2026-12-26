@@ -1,0 +1,186 @@
+# ==========================================================
+# HCP 显示最小测试固件 —— 灰阶 + 六原色（gamma / VIPF 偏色判定）
+#
+# 目的：把 LVGL / WiFi / Native API / 触摸 全部拿掉，只留
+#   ESP32-S3 + PSRAM + ST7701S RGB 屏 + 背光，直接画色块。
+#
+# 重点验证 COLMOD(3Ah) 的 VIPF[2:0] 是否与实际 16 根线 RGB565 匹配：
+#   0x70 = 24-bit/pixel（ESPHome mipi_rgb 不写 3Ah 时的上电默认值）
+#   0x66 = 18-bit/pixel（厂家 demo / 当前 board_hcp.yaml 采用）
+#   0x55 = 16-bit/pixel（严格对应 16-bit RGB565 帧缓冲）
+# 像素格式由 pixel_mode 决定（16bit→0x55 / 18bit→0x66），两份文件各配一种，直接刷入对比。
+#
+# 画面从上到下：
+#   1) 16 级灰阶条（0..255）：看是否等间距、有无断层、整体偏暖/偏冷
+#   2) 六原色 + 白 + 黑：红/绿/蓝/青/品/黄，看串色
+#   3) 中性混合色（橙/紫/灰蓝/肤色）：看中间调是否偏色
+#   4) 底部三色条 + 左上白块：保留原三色条参照（颜色顺序 + 跳动）
+#
+# 判读：
+#   - 纯色条/白块正常，但灰阶断层或中间调发偏 → gamma 或 VIPF 位映射问题（软件可修）
+#   - 纯色条也整体偏暖/偏冷、白块不白 → 背光白点 / 面板色域（物理层，见规格书
+#     YDP395BT009-V1: Color Gamut NTSC 65%, Wx=0.302, Wy=0.337, 8 White LED）
+#   - 静止画面上下跳 → RGB 时序 / PSRAM 带宽，与颜色无关
+#
+# 烧录（不需要 secrets.yaml）：
+#   esphome run tests/test_color_gamma.yaml
+# 注意：与主固件配置独立，只用于诊断；刷完再刷回 ha-control-panel.yaml。
+# ==========================================================
+
+substitutions:
+  test_color_order: bgr
+
+esphome:
+  name: hcp-test-color-gamma-55
+  friendly_name: HCP Test Color Gamma 55
+  on_boot:
+    priority: -100
+    then:
+      - light.turn_on:
+          id: lcd_backlight
+          brightness: 1.0
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: ESP32S3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  level: INFO
+
+# ST7701S 3 线 SPI 配置口（与 board_hcp.yaml 相同）
+spi:
+  id: lcd_config_spi
+  clk_pin: GPIO38
+  mosi_pin: GPIO39
+
+# 背光：GPIO13，高电平亮
+output:
+  - platform: ledc
+    id: lcd_backlight_pwm
+    pin: GPIO13
+    frequency: 20kHz
+
+light:
+  - platform: monochromatic
+    id: lcd_backlight
+    output: lcd_backlight_pwm
+    restore_mode: ALWAYS_ON
+
+display:
+  - platform: mipi_rgb
+    id: test_lcd
+    model: ST7701S
+    dimensions:
+      width: 480
+      height: 480
+    # --- RGB 同步脚（与 board_hcp.yaml 一致）---
+    de_pin: GPIO47
+    hsync_pin: GPIO14
+    vsync_pin: GPIO21
+    pclk_pin: GPIO48
+    cs_pin:
+      number: GPIO45
+      ignore_strapping_warning: true
+    data_pins:
+      red:   [GPIO0, GPIO12, GPIO11, GPIO10, GPIO9]
+      green: [GPIO46, GPIO3, GPIO20, GPIO19, GPIO8, GPIO18]
+      blue:  [GPIO17, GPIO16, GPIO15, GPIO7, GPIO6]
+    pclk_frequency: 18MHz
+    pclk_inverted: false
+    hsync_pulse_width: 10
+    hsync_back_porch: 10
+    hsync_front_porch: 20
+    vsync_pulse_width: 10
+    vsync_back_porch: 10
+    vsync_front_porch: 10
+    color_order: ${test_color_order}
+    pixel_mode: 16bit   # ESPHome 自动在序列末尾写 COLMOD(0x3A)：16bit→0x55，18bit→0x66
+    update_interval: 2s
+    auto_clear_enabled: false
+    # BOE3.95 480x480 ST7701S 初始化序列（与 board_hcp.yaml 同一份）
+    init_sequence:
+      # ★★ 2026-12-22 晚 第三次定位（对照厂家 esp_lcd_st7701 驱动源码）：
+      #   厂家驱动在发整段序列「之前」先发 0xFF 77 01 00 00 00（Command2 关闭 / Bank0），
+      #   再写 MADCTL(0x36)、COLMOD(0x3A)，最后才发厂家序列；而 ESPHome 的 ST7701S 模型
+      #   会先塞一段它自带面板的默认序列，再发我们的序列，最后才追加 PIXFMT(0x3A)/MADCTL(0x36)。
+      #   我们序列结尾停在 0xFF 77 01 00 00 0x11 → Command2 BK1，0x3A 写到 BK1 无效地址被丢弃，
+      #   所以 pixel_mode 改 16bit/18bit 画面都不变。这里按厂家顺序重来一遍：
+      #   SWRESET 清掉默认序列残留 → 选 Bank0 → 写 MADCTL/COLMOD → 厂家序列 → 末尾再收回 Bank0。
+      - [0x01]                     # SWRESET
+      - delay 120ms
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x00]   # Command2 关闭 → Bank0
+      - [0x36, 0x08]               # MADCTL：BGR（color_order: bgr）
+      - [0x3A, 0x55]               # COLMOD：18bit=0x66 / 16bit=0x55（必须写在 Bank0）
+
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x13]
+      - [0xEF, 0x08]
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x10]
+      - [0xC0, 0x3B, 0x00]
+      - [0xC1, 0x0B, 0x02]
+      - [0xC2, 0x37, 0x02]
+      - [0xCC, 0x10]
+      - [0xB0, 0x00, 0x0F, 0x16, 0x0E, 0x11, 0x07, 0x09, 0x09, 0x08, 0x23, 0x05, 0x11, 0x0F, 0x28, 0x2D, 0x18]
+      - [0xB1, 0x00, 0x0F, 0x16, 0x0E, 0x11, 0x07, 0x09, 0x08, 0x09, 0x23, 0x05, 0x11, 0x0F, 0x28, 0x2D, 0x18]
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x11]
+      - [0xB0, 0x4D]
+      - [0xB1, 0x33]
+      - [0xB2, 0x87]
+      - [0xB5, 0x4B]
+      - [0xB7, 0x8C]
+      - [0xB8, 0x20]
+      - [0xC1, 0x78]
+      - [0xC2, 0x78]
+      - [0xD0, 0x88]
+      - [0xE0, 0x00, 0x00, 0x02]
+      - [0xE1, 0x02, 0xF0, 0x00, 0x00, 0x03, 0xF0, 0x00, 0x00, 0x00, 0x44, 0x44]
+      - [0xE2, 0x10, 0x10, 0x40, 0x40, 0xF2, 0xF0, 0x00, 0x00, 0xF2, 0xF0, 0x00, 0x00]
+      - [0xE3, 0x00, 0x00, 0x11, 0x11]
+      - [0xE4, 0x44, 0x44]
+      - [0xE5, 0x07, 0xEF, 0xF0, 0xF0, 0x09, 0xF1, 0xF0, 0xF0, 0x03, 0xF3, 0xF0, 0xF0, 0x05, 0xED, 0xF0, 0xF0]
+      - [0xE6, 0x00, 0x00, 0x11, 0x11]
+      - [0xE7, 0x44, 0x44]
+      - [0xE8, 0x08, 0xF0, 0xF0, 0xF0, 0x0A, 0xF2, 0xF0, 0xF0, 0x04, 0xF4, 0xF0, 0xF0, 0x06, 0xEE, 0xF0, 0xF0]
+      - [0xEB, 0x00, 0x00, 0xE4, 0xE4, 0x44, 0x88, 0x40]
+      - [0xEC, 0x78, 0x00]
+      - [0xED, 0x20, 0xF9, 0x87, 0x76, 0x65, 0x54, 0x4F, 0xFF, 0xFF, 0xF4, 0x45, 0x56, 0x67, 0x78, 0x9F, 0x02]
+      - [0xEF, 0x10, 0x0D, 0x04, 0x08, 0x3F, 0x1F]
+      # ★★ 2026-12-22 晚（第三次定位）：序列最后必须把 Command2 收回 Bank0。
+      #   厂家 esp_lcd_st7701 驱动写 COLMOD/MADCTL 前先发 0xFF 77 01 00 00 00（Command2 关闭），
+      #   并在整个厂家序列「之前」就写好 0x3A。ESPHome 则是在我们 init_sequence 之后才追加
+      #   PIXFMT(0x3A)/MADCTL(0x36)，此时 0xFF 77 01 00 00 11 让面板停在 Command2 BK1，
+      #   0x3A 写到 BK1 的无效地址被丢弃 → pixel_mode 16bit/18bit 怎么改画面都不变。
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x00]
+    lambda: |-
+      // ---- 1) 16 级灰阶条（0..255，每级 30×40）----
+      for (int i = 0; i < 16; i++) {
+        int v = i * 17;
+        it.filled_rectangle(i * 30, 0, 30, 40, Color(v, v, v));
+      }
+      // ---- 2) 六原色 + 白 + 黑（8 块，60×80）----
+      const uint8_t pure[8][3] = {
+        {255,0,0}, {0,255,0}, {0,0,255}, {0,255,255},
+        {255,0,255}, {255,255,0}, {255,255,255}, {0,0,0}
+      };
+      for (int i = 0; i < 8; i++)
+        it.filled_rectangle(i * 60, 40, 60, 80, Color(pure[i][0], pure[i][1], pure[i][2]));
+      // ---- 3) 中性混合色（8 块，60×80）----
+      const uint8_t mix[8][3] = {
+        {255,165,0}, {128,0,128}, {138,166,200}, {255,126,179},
+        {89,217,139}, {79,195,247}, {20,28,40}, {190,190,190}
+      };
+      for (int i = 0; i < 8; i++)
+        it.filled_rectangle(i * 60, 120, 60, 80, Color(mix[i][0], mix[i][1], mix[i][2]));
+      // ---- 4) 底部三色条 + 左上白块（原三色条参照）----
+      it.filled_rectangle(0, 200, 480, 93, Color(255, 0, 0));
+      it.filled_rectangle(0, 293, 480, 93, Color(0, 255, 0));
+      it.filled_rectangle(0, 386, 480, 94, Color(0, 0, 255));
+      it.filled_rectangle(0, 200, 32, 32, Color(255, 255, 255));
+      // 版本标记（右下角 28×28）：绿色=18bit(0x66) 构建，蓝色=16bit(0x55) 构建，用来确认新固件真的刷进去了
+      it.filled_rectangle(452, 452, 28, 28, Color(0, 0, 255));

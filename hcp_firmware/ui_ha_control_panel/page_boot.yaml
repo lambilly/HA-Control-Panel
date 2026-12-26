@@ -1,0 +1,98 @@
+# HCP 开机加载页（参考 XS01 项目 boot_page；480×480 直写）
+#   显示时机：on_boot 先亮本页，api.on_client_synced（Home Assistant 就绪）后延时 1.2s 切 home_page；
+#            if HA 未连接，on_load 内 12s 兜底自动进首页，不会卡在加载页。
+#   旋转圆环与 WiFi 图标由主配置 150ms interval 在 hcp_boot_loading=true 时巡检更新（零开销）。
+lvgl:
+  pages:
+    - id: boot_page
+      bg_color: 0x0B1724
+      bg_opa: cover          # 不透明，盖住 bottom_layer 全局壁纸（hcp_apply_wallpaper 切换不影响本页）
+      scrollbar_mode: "OFF"
+      on_load:
+        - lambda: |-
+            id(hcp_current_page) = 12;
+            id(hcp_boot_loading) = true;
+            id(hcp_boot_angle) = 0;
+            bool ok = wifi::global_wifi_component != nullptr && wifi::global_wifi_component->is_connected();
+            lv_label_set_text(id(boot_wifi_icon), ok ? "\U000F05A9" : "\U000F05AA");
+            lv_obj_set_style_text_color(id(boot_wifi_icon), lv_color_hex(ok ? 0xE8F6FF : 0xFF8A8A), 0);
+        # 兜底：12 秒后仍未连上 HA，直接进入主界面
+        - delay: 12s
+        - if:
+            condition:
+              lambda: 'return id(hcp_boot_loading);'
+            then:
+              - lambda: 'id(hcp_boot_loading) = false;'
+              - lvgl.page.show: home_page
+      widgets:
+        # 右上角 WiFi 状态图标（连接 / 断开由 150ms 巡检更新）
+        - label:
+            id: boot_wifi_icon
+            text: "\U000F05A9"
+            x: 424
+            y: 24
+            text_font: mdi_icons_24
+            text_color: 0xE8F6FF
+        # 中部：Home Assistant 实心蓝底白线标志（assets/backgrounds/icon_ha.png，44×44，无边框）+ 大标题
+        - image:
+            src: icon_ha
+            x: 55
+            y: 124
+            width: 44
+            height: 44
+            clickable: false
+        - label:
+            text: "Home Assistant"
+            x: 109
+            y: 116
+            text_font: boot_title
+            text_color: 0xFFFFFF
+        # 连接提示 + 旋转加载圆环（LVGL arc：25% 弧段靠 rotation 循环旋转）
+        - label:
+            id: boot_conn_label
+            text: "Connecting to Home Assistant..."
+            x: 93
+            y: 208
+            text_font: ui_font_song_sm
+            text_color: 0x41BDF5
+        - arc:
+            id: boot_spinner
+            x: 356
+            y: 204
+            width: 32
+            height: 32
+            start_angle: 0
+            end_angle: 360
+            rotation: 0
+            arc_width: 4
+            arc_rounded: true
+            arc_color: 0x1E4B6B
+            arc_opa: 80%
+            adjustable: false
+            value: 25
+            min_value: 0
+            max_value: 100
+            indicator:
+              arc_color: 0x41BDF5
+              arc_opa: 100%
+              arc_width: 4
+              arc_rounded: true
+        # 底部：品牌框（仿 XS01 厂牌框位置，换 HCP 自身品牌）
+        - obj:
+            x: 130
+            y: 378
+            width: 220
+            height: 56
+            scrollable: false
+            scrollbar_mode: "OFF"   # 关滚动条：内容微溢出时右侧不再出竖线
+            bg_opa: 0%
+            border_width: 2
+            border_color: 0xFFA726
+            outline_width: 0
+            radius: 6
+            widgets:
+              - label:
+                  text: "HA Control Panel"
+                  align: CENTER
+                  text_font: ui_font_large
+                  text_color: 0xEAF2FF

@@ -1,0 +1,28 @@
+# HCP ui_common — LVGL 全局配置（所有页面共用）
+# ★ 2026-12-21 修复「颜色偏浅 / 缺底色的页面露出噪声条纹」：
+#   1) bottom_layer：LVGL 9 里替代已弃用的 disp_bg_color，铺一层不透明深色底。
+#      之前所有二级/三级页只配了 bg_color: 0x0A0F18 却没有 bg_opa，LVGL 默认
+#      bg_opa=TRANSP → 深色根本没盖住，露出 framebuffer 旧数据/条纹噪声。
+#      首页因为有全屏背景图控件(bg_starry)盖住才显得正常。
+#   2) theme dark_mode：让未显式设色的控件默认深色，避免浅色主题控件突兀。
+#   3) 各页面另外补了 bg_opa: cover（见各 page_*.yaml），双保险。
+# ★ 2026-12-21 修复「整屏画面向上/下跳」：
+#   根因：ESPHome mipi_rgb 源码写死 num_fbs=1（单帧缓冲），LVGL 默认 buffer_size=100%
+#   全屏 draw buffer 也放 PSRAM，与帧缓冲扫描 + WiFi/Native API 争抢 PSRAM 带宽 →
+#   DMA 扫描错位 → 整屏漂移（乐鑫官方 FAQ：这是 ESP32-S3 RGB 屏已知问题，WiFi 突发
+#   抢占 PSRAM 带宽是头号现场故障）。buffer_size 取小值（12%→现 6%）会把 draw buffer 分配进内部 RAM
+#   （比 PSRAM 快得多），把 PSRAM 带宽让给帧缓冲，官方针对有 PSRAM 设备推荐此值。
+# 2026-12-22 晚：bounce 改 20 行要再占 19.2KB 内部 DMA RAM，draw buffer 由 12% 降到 6%
+#   （约 27KB，480x480 RGB565 约 28 行，仍在内部 RAM），腾出 27.6KB 给 bounce；
+#   条带更小也让每次 flush 的 PSRAM 写入突发更短，少打断 RGB 补数。
+lvgl:
+  buffer_size: 6%
+  theme:
+    dark_mode: true
+  bottom_layer:
+    bg_color: 0x060911
+    bg_opa: cover
+    # 2026-12-24 R11：全局壁纸放 display bottom_layer，所有二级/三级页 bg_opa: 0% 透出，
+    #   由脚本 hcp_apply_wallpaper 按 hcp_wallpaper 即时切换 bg_image_src（零额外控件）
+    bg_image_src: bg_starry
+  pages: []

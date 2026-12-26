@@ -1,0 +1,226 @@
+# ==========================================================
+# HCP (HA Control Panel) — 按键事件分派（Native API）
+#   部署：把本文件放到 W:/packages/hcp_scene_dispatch.yaml
+#         configuration.yaml 已有 homeassistant.packages: !include_dir_named packages，
+#         本文件的 automation: 顶层键会被当作 package 自动合并。
+#
+#   事件约定（固件页面按钮 on_press 发）：
+#     homeassistant.event:
+#       event: esphome.hcp_scene_press
+#       data:
+#         slot: <0..48>                                   # 槽位号（记录/调试用）
+#         entity: !lambda return id(cfg_entities)[slot];  # 固件从本机 NVS 读实体名随事件发来
+#         action: <可选>                                   # 详情页控制键：open_cover/temp_up 等
+#   实体名由固件随事件发来 → HA 直接按 entity 分派，不依赖全局 input_text/text，
+#   天然支持每台面板独立配置（改实体名只改 HA 下发，不刷机）。
+#
+#   无 action：按 domain 自动选服务
+#     script.* -> script.turn_on；button.* -> press；scene.* -> turn_on
+#     switch/light/cover/fan/climate/input_boolean -> toggle；media_player -> play_pause
+#   带 action：详情页专用（窗帘开/停/关、空调温度/风速/模式/睡眠/电源/圆环调温、播放器上一首/播放/下一首/模式）
+#   实体名为空（未绑定）→ 条件拦截，不做动作。
+# ==========================================================
+automation:
+  - id: hcp_scene_dispatch
+    alias: "HCP: 按键按实体名直接分派"
+    description: "面板按键发实体名+action，按 domain/action 自动选服务，后台改实体不刷机"
+    mode: queued
+    max: 20
+    triggers:
+      - trigger: event
+        event_type: esphome.hcp_scene_press
+    variables:
+      ent: "{{ trigger.event.data.entity | default('') }}"
+      act: "{{ trigger.event.data.action | default('') }}"
+      slot: "{{ trigger.event.data.slot | default(-1) }}"
+      val: "{{ trigger.event.data.value | default(50) }}"
+      dom: "{{ ent.split('.')[0] if '.' in ent else '' }}"
+    actions:
+      - condition: template
+        value_template: "{{ dom != '' }}"
+      - choose:
+          # ---------- 详情页专用 action ----------
+          - conditions: "{{ act == 'open_cover' }}"
+            sequence:
+              - action: cover.open_cover
+                target: {entity_id: "{{ ent }}"}
+          - conditions: "{{ act == 'stop_cover' }}"
+            sequence:
+              - action: cover.stop_cover
+                target: {entity_id: "{{ ent }}"}
+          - conditions: "{{ act == 'close_cover' }}"
+            sequence:
+              - action: cover.close_cover
+                target: {entity_id: "{{ ent }}"}
+          - conditions: "{{ act == 'temp_up' }}"
+            sequence:
+              - action: climate.set_temperature
+                target: {entity_id: "{{ ent }}"}
+                data:
+                  temperature: "{{ (state_attr(ent, 'temperature') | float(24)) + 1 }}"
+          - conditions: "{{ act == 'temp_down' }}"
+            sequence:
+              - action: climate.set_temperature
+                target: {entity_id: "{{ ent }}"}
+                data:
+                  temperature: "{{ (state_attr(ent, 'temperature') | float(24)) - 1 }}"
+          - conditions: "{{ act in ['fan_silent', 'fan_low', 'fan_medium', 'fan_high'] }}"
+            sequence:
+              - action: climate.set_fan_mode
+                target: {entity_id: "{{ ent }}"}
+                data:
+                  fan_mode: "{{ act.split('_')[1] }}"
+          - conditions: "{{ act == 'mode_cool' }}"
+            sequence:
+              - action: climate.set_hvac_mode
+                target: {entity_id: "{{ ent }}"}
+                data: {hvac_mode: cool}
+          - conditions: "{{ act == 'mode_heat' }}"
+            sequence:
+              - action: climate.set_hvac_mode
+                target: {entity_id: "{{ ent }}"}
+                data: {hvac_mode: heat}
+          - conditions: "{{ act == 'fan_cycle' }}"
+            sequence:
+              - action: climate.set_fan_mode
+                target: {entity_id: "{{ ent }}"}
+                data:
+                  fan_mode: >-
+                    {% set seq = ['silent', 'low', 'medium', 'high'] %}
+                    {% set cur = state_attr(ent, 'fan_mode') %}
+                    {{ seq[(seq.index(cur) + 1) % 4] if cur in seq else 'low' }}
+          - conditions: "{{ act == 'beep_toggle' }}"
+            sequence:
+              - action: switch.toggle
+                target:
+                  entity_id: "switch.{{ ent.split('.')[1].split('_')[0] }}_prompt_tone"
+          - conditions: "{{ act == 'disp_toggle' }}"
+            sequence:
+              - action: switch.toggle
+                target:
+                  entity_id: "switch.{{ ent.split('.')[1].split('_')[0] }}_screen_display_alternate"
+          # R35 空调三级四键单键循环：模式/睡眠/电源 + 圆环拖拽调温（temp_arc 绝对温度）
+          - conditions: "{{ act == 'mode_cycle' }}"
+            sequence:
+              - action: climate.set_hvac_mode
+                target: {entity_id: "{{ ent }}"}
+                data:
+                  hvac_mode: >-
+                    {% set seq = state_attr(ent, 'hvac_modes') or ['off', 'cool', 'heat', 'dry', 'fan_only', 'auto'] %}
+                    {% set cur = states(ent) %}
+                    {{ seq[(seq.index(cur) + 1) % (seq | count)] if cur in seq else seq[0] }}
+          - conditions: "{{ act == 'sleep_toggle' }}"
+            sequence:
+              - action: climate.set_preset_mode
+                target: {entity_id: "{{ ent }}"}
+                data:
+                  preset_mode: "{{ 'none' if state_attr(ent, 'preset_mode') == 'sleep' else 'sleep' }}"
+                continue_on_error: true
+          - conditions: "{{ act == 'power_toggle' }}"
+            sequence:
+              - if:
+                  condition: template
+                  value_template: "{{ states(ent) in ['off', 'unknown', 'unavailable'] }}"
+                then:
+                  - action: climate.turn_on
+                    target: {entity_id: "{{ ent }}"}
+                else:
+                  - action: climate.turn_off
+                    target: {entity_id: "{{ ent }}"}
+          - conditions: "{{ act == 'temp_arc' }}"
+            sequence:
+              - action: climate.set_temperature
+                target: {entity_id: "{{ ent }}"}
+                data:
+                  temperature: "{{ [[val | float(26) | round(0) | int, 16] | max, 32] | min }}"
+          - conditions: "{{ act == 'turn_off' }}"
+            sequence:
+              - action: climate.turn_off
+                target: {entity_id: "{{ ent }}"}
+          - conditions: "{{ act == 'previous' }}"
+            sequence:
+              - action: media_player.media_previous_track
+                target: {entity_id: "{{ ent }}"}
+          - conditions: "{{ act == 'next' }}"
+            sequence:
+              - action: media_player.media_next_track
+                target: {entity_id: "{{ ent }}"}
+          - conditions: "{{ act == 'play_pause' }}"
+            sequence:
+              - action: media_player.media_play_pause
+                target: {entity_id: "{{ ent }}"}
+          - conditions: "{{ act == 'vol_set' }}"
+            sequence:
+              - action: media_player.volume_set
+                target: {entity_id: "{{ ent }}"}
+                data:
+                  volume_level: "{{ (val | float(50)) / 100.0 }}"
+          - conditions: "{{ act == 'vol_down' }}"
+            sequence:
+              - action: media_player.volume_set
+                target: {entity_id: "{{ ent }}"}
+                data:
+                  volume_level: "{{ ((state_attr(ent, 'volume_level') | float(0.5)) - 0.05) | max(0) }}"
+          - conditions: "{{ act == 'vol_up' }}"
+            sequence:
+              - action: media_player.volume_set
+                target: {entity_id: "{{ ent }}"}
+                data:
+                  volume_level: "{{ ((state_attr(ent, 'volume_level') | float(0.5)) + 0.05) | min(1) }}"
+          - conditions: "{{ act == 'audio_power' }}"
+            sequence:
+              - action: switch.toggle
+                target: {entity_id: "switch.cmpower_w1_slave_switch"}
+          # ---------- R12 播放模式圆键（播放器不支持时静默跳过） ----------
+          # 单键循环播放模式：off → all → one → off（音乐沉浸页循环圆键共用）
+          - conditions: "{{ act == 'repeat_all' }}"
+            sequence:
+              - action: media_player.repeat_set
+                target: {entity_id: "{{ ent }}"}
+                data:
+                  repeat: >-
+                    {% set cur = state_attr(ent, 'repeat') %}
+                    {{ 'off' if cur == 'one' else ('one' if cur == 'all' else 'all') }}
+                continue_on_error: true
+          - conditions: "{{ act == 'repeat_one' }}"
+            sequence:
+              - action: media_player.repeat_set
+                target: {entity_id: "{{ ent }}"}
+                data: {repeat: one}
+                continue_on_error: true
+          - conditions: "{{ act == 'shuffle_toggle' }}"
+            sequence:
+              - action: media_player.shuffle_set
+                target: {entity_id: "{{ ent }}"}
+                data:
+                  shuffle: "{{ not (state_attr(ent, 'shuffle') | bool(false)) }}"
+                continue_on_error: true
+          # R45 音乐页音量喇叭键：静音开/关切换
+          - conditions: "{{ act == 'mute_toggle' }}"
+            sequence:
+              - action: media_player.volume_mute
+                target: {entity_id: "{{ ent }}"}
+                data:
+                  is_volume_muted: "{{ not (state_attr(ent, 'is_volume_muted') | bool(false)) }}"
+                continue_on_error: true
+          # ---------- 无 action：按 domain 自动分派 ----------
+          - conditions: "{{ act == '' and dom == 'script' }}"
+            sequence:
+              - action: script.turn_on
+                target: {entity_id: "{{ ent }}"}
+          - conditions: "{{ act == '' and dom in ['button', 'input_button'] }}"
+            sequence:
+              - action: "{{ dom }}.press"
+                target: {entity_id: "{{ ent }}"}
+          - conditions: "{{ act == '' and dom == 'scene' }}"
+            sequence:
+              - action: scene.turn_on
+                target: {entity_id: "{{ ent }}"}
+          - conditions: "{{ act == '' and dom == 'media_player' }}"
+            sequence:
+              - action: media_player.media_play_pause
+                target: {entity_id: "{{ ent }}"}
+          - conditions: "{{ act == '' and dom in ['switch', 'light', 'cover', 'fan', 'input_boolean', 'climate'] }}"
+            sequence:
+              - action: "{{ dom }}.toggle"
+                target: {entity_id: "{{ ent }}"}

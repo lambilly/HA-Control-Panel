@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HCP 硬件 UI 模拟 · 480×480</title>
+<style>
+  /*__FONT_FACES__*/
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:#0d1119;color:#eaf2ff;
+       min-height:100vh;display:flex;justify-content:center;align-items:flex-start;gap:30px;padding:26px 20px;flex-wrap:wrap}
+  .stage{display:flex;flex-direction:column;align-items:center;gap:12px}
+  /* 面板外壳：屏幕内容 1:1 为 480×480（与固件 LVGL 坐标一致） */
+  .panel{width:504px;height:504px;border-radius:22px;background:#000;padding:12px;position:relative;
+         box-shadow:0 0 0 6px #1b2230,0 24px 60px rgba(0,0,0,.6)}
+  .screen{width:480px;height:480px;border-radius:12px;overflow:hidden;position:relative;background:#060911}
+  #wall{position:absolute;inset:0;background-size:cover;background-position:center;background-color:#060911}
+  #wall-tint{position:absolute;inset:0;pointer-events:none}
+  #pages{position:absolute;inset:0}
+  .page{position:absolute;inset:0;overflow:hidden;display:none}
+  .page.on{display:block}
+  /* 通用控件（坐标由 JS 按 LVGL align 规则计算） */
+  .w{position:absolute;box-sizing:border-box}
+  .btn{cursor:pointer;overflow:hidden;pointer-events:auto}
+  .btn:active{filter:brightness(1.22)}
+  #music_prev_btn:active,#music_play_btn:active,#music_next_btn:active{border-width:2px !important;border-color:#59D98B !important}
+  #audio_prev_btn:active,#audio_play_btn:active,#audio_next_btn:active{border-width:2px !important;border-color:#FF7EB3 !important}
+  .obj{pointer-events:none;overflow:hidden}
+  .lbl{pointer-events:none;white-space:nowrap;line-height:1.25;font-family:'NotoSC','Microsoft YaHei',sans-serif;font-weight:600;
+       left:0;top:0;overflow:visible}
+  .lbl.mdi{font-family:'MDI';font-weight:normal;line-height:1}
+  .lbl.clip{overflow:hidden}
+  .lbl.marq{overflow:hidden}
+  .lbl.marq .mq{display:inline-block;white-space:nowrap}
+  @keyframes hcpMarquee{from{transform:translateX(0)}to{transform:translateX(var(--mqd,0px))}}
+  .lbl.tac{text-align:center}
+  .lbl.tar{text-align:right}
+  .lbl.hot{pointer-events:auto;cursor:pointer}
+  .img{pointer-events:none;background-size:cover;background-position:center}
+  .sl{pointer-events:auto;cursor:pointer;overflow:visible;border-radius:4px}
+  .sl .ind{position:absolute;left:0;top:0;bottom:0;pointer-events:none}
+  .sl .kn{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+  .arc{pointer-events:none;border-radius:50%}
+  .arcspin{animation:arcspin 4.5s linear infinite}
+  @keyframes arcspin{to{transform:rotate(360deg)}}
+  /* 沉浸式音乐页：播放中封面音符随唱片旋转，暂停即停 */
+  .spin{animation:v2spin 6s linear infinite}
+  @keyframes v2spin{to{transform:rotate(360deg)}}
+  .toast{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:rgba(10,18,30,.94);border:1px solid #2A5A8C;
+         border-radius:20px;padding:8px 18px;font-size:13px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1}
+  /* 侧栏 */
+  .side{width:318px;color:#c7d4e6;font-size:13px;line-height:1.85}
+  .side h1{font-size:18px;color:#fff;margin-bottom:8px;font-weight:600}
+  .side h3{font-size:13px;color:#7fd6ff;margin:16px 0 6px;font-weight:600}
+  .side code{background:#1a2231;padding:1px 6px;border-radius:4px;font-size:12px;color:#9fd0ff}
+  .bgpick{display:flex;gap:7px;margin-top:6px;flex-wrap:wrap}
+  .bgpick button{background:#1d4372;color:#dceaff;border:1px solid #2A5A8C;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px}
+  .bgpick button.sel{background:#2bd98b;color:#04140c;border-color:#2bd98b;font-weight:600}
+  .jump{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .jump button{background:#15304f;color:#cfe2ff;border:1px solid #2A5A8C;border-radius:7px;padding:5px 8px;cursor:pointer;font-size:12px}
+  .jump button:active{background:#2A5A8C}
+  .hint{font-size:11px;color:#8fa6c4;background:rgba(20,40,70,.45);border:1px solid #24456e;border-radius:10px;padding:8px 10px;line-height:1.65;margin-top:10px}
+  /* 配置后台（模拟 HA 侧下发 49 键配置，固件 set_panel_config 通道） */
+  .cfg{width:430px;color:#c7d4e6;font-size:13px;line-height:1.6}
+  .cfg h1{font-size:18px;color:#fff;margin-bottom:6px;font-weight:600}
+  .cfg .cfg-tip{font-size:11px;color:#8fa6c4;background:rgba(20,40,70,.55);border:1px solid #2a4d78;border-radius:10px;padding:9px 11px;margin-bottom:10px;line-height:1.7}
+  .cfg .cfg-tip b{color:#7fd6ff}
+  .cfg-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .cfg-tabs button{background:#1d4372;color:#cfe2ff;border:1px solid #2A5A8C;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px}
+  .cfg-tabs button.sel{background:#2bd98b;color:#04140c;border-color:#2bd98b;font-weight:600}
+  .cfg-list{max-height:420px;overflow-y:auto;border:1px solid #2a4d78;border-radius:10px;padding:8px;background:rgba(12,22,38,.55)}
+  .cfg-item{display:grid;grid-template-columns:26px 0.5fr 1.5fr;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(138,170,210,.12)}
+  .cfg-item:last-child{border-bottom:none}
+  .cfg-item .no{font-size:11px;color:#7f96b4;text-align:center}
+  .cfg-item input{width:100%;background:#12263f;border:1px solid #2a4d78;border-radius:6px;color:#dcecff;padding:5px 7px;font-size:12px;font-family:inherit}
+  .cfg-item input:focus{outline:none;border-color:#4FC3F7}
+  .cfg-item input.ent-in{font-family:Consolas,monospace;font-size:11px}
+  .cfg-hd{display:grid;grid-template-columns:26px 0.5fr 1.5fr;gap:6px;font-size:11px;color:#7f96b4;padding:0 0 6px}
+  .cfg-ops{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .cfg-ops button{background:#1d4372;color:#dceaff;border:1px solid #2A5A8C;border-radius:8px;padding:8px 11px;cursor:pointer;font-size:12px}
+  .cfg-ops button.pri{background:#2bd98b;color:#04140c;border-color:#2bd98b;font-weight:600}
+  .cfg-ops button.warn{background:#6b3038;color:#ffd7d7;border-color:#a34553}
+  .cfg-out{margin-top:10px;max-height:200px;overflow:auto;background:#0b1424;border:1px solid #2a4d78;border-radius:8px;padding:10px;font-size:10.5px;line-height:1.5;color:#a9c8ea;white-space:pre-wrap;word-break:break-all;display:none}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="panel">
+    <div class="screen" id="screen">
+      <div id="wall"></div>
+      <div id="wall-tint"></div>
+      <div id="pages"></div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+  <div style="font-size:12px;color:#7f8fa6">HCP 硬件 UI 1:1 模拟 · 480×480 · 点击屏幕交互</div>
+</div>
+
+<aside class="side">
+  <h1>HCP 控制面板 · 硬件 UI 模拟</h1>
+  <h3>快速跳页</h3>
+  <div class="jump" id="jump"></div>
+
+  <h3>壁纸</h3>
+  <div class="bgpick" id="wpick"></div>
+
+  <h3>主题</h3>
+  <div class="bgpick" id="tpick"></div>
+
+  <h3>待机样式</h3>
+  <div class="bgpick" id="spick"></div>
+  <div class="jump" style="margin-top:6px"><button onclick="showPage('env_page')">预览待机画面</button></div>
+
+</aside>
+
+<div class="cfg">
+  <h1>配置后台（模拟 HA 侧）</h1>
+  <div class="cfg-tip">49 个按键槽位（<code>include/hcp_config.h</code>）。固件走单通道 <code>set_panel_config(payload)</code> 下发显示名+关联实体；这里改的是<b>本机生效后的名称</b>，点击应用后屏幕标签即时变化（仅存浏览器 localStorage，用于预览）。</div>
+  <div class="cfg-tabs" id="cfg-tabs"></div>
+  <div class="cfg-list" id="cfg-list"></div>
+  <div class="cfg-ops">
+    <button class="pri" onclick="cfgApply()">应用到屏幕</button>
+    <button onclick="cfgReset()">恢复默认</button>
+    <button onclick="cfgExport()">导出配置</button>
+  </div>
+  <pre class="cfg-out" id="cfg-out"></pre>
+</div>
+
+<script>
+/* ================= 数据（生成器注入） ================= */
+const FONTS = /*__FONTS__*/;
+const MODEL = /*__MODEL__*/;
+const CFG_DEF = /*__CFG_DEF__*/;
+const LUNAR_INFO = /*__LUNAR__*/;
+
+/* ================= 基础工具 ================= */
+const $ = id => document.getElementById(id);
+function hexA(hex, a){
+  if(!hex) return 'rgba(0,0,0,0)';
+  if(a==null) a=1;
+  if(a>=1) return hex;
+  const h=hex.replace('#','');
+  const n=parseInt(h,16);
+  const r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  return `rgba(${r},${g},${b},${a})`;
+}
+const idMap={};
+function el(id){ return idMap[id]; }
+function txt(id,t){
+  const e=el(id); if(!e) return;
+  if(e._mq){
+    const s=String(t==null?'':t);
+    const esc=s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    e.innerHTML='<span class="mq">'+esc+'</span>';
+    const sp=e.firstElementChild;
+    const dist=sp.scrollWidth-e.clientWidth;
+    if(dist>2){
+      sp.style.setProperty('--mqd','-'+dist+'px');
+      sp.style.animation='hcpMarquee '+Math.max(4,(sp.scrollWidth/26)).toFixed(1)+'s linear infinite';
+    } else sp.style.animation='none';
+  } else e.textContent=t;
+}
+function colr(id,c){ const e=el(id); if(e) e.style.color=c; }
+function dimHex(hex,f){
+  const n=parseInt(String(hex).replace('#',''),16);
+  return 'rgb('+Math.round(((n>>16)&255)*f)+','+Math.round(((n>>8)&255)*f)+','+Math.round((n&255)*f)+')';
+}
+function cardK(){ return (ST.cardOpa==null?50:ST.cardOpa)/100; }
+// 圆环进度：conic-gradient 画弧 + radial mask 抠出环带；支持起始角/跨度（空调温控大圆环）
+function setArcVal(e,val){
+  const a=e&&e._arc; if(!a) return;
+  a.val=Math.max(0,Math.min(100,val));
+  const pct=a.span*a.val/100;
+  e.style.background=`conic-gradient(from ${a.from}deg, ${a.indc} 0deg ${pct.toFixed(2)}deg, ${a.trkc} ${pct.toFixed(2)}deg ${a.span}deg, transparent ${a.span}deg 360deg)`;
+  const mk=`radial-gradient(farthest-side, transparent calc(100% - ${a.aw}px), #000 calc(100% - ${a.aw}px))`;
+  e.style.webkitMask=mk; e.style.mask=mk;
+}
+// 四套主题卡片配色：c4 = [深蓝(原版), 灰黑, 墨绿, 暮紫]，切换主题时把原蓝色映射为当前主题色
+function mapCardColor(e,c){ return (e && e._n && e._n.c4 && c===e._n.c4[0]) ? (e._n.c4[ST.theme]||c) : c; }
+function cardBg(e,c){ if(!(e && e._baseBg!=null)) return c; const a=(e._baseA==null?1:e._baseA)*(e._keepOpaque?1:cardK()); return hexA(c, a); }
+// keep=true/false（仅当显式传入时更新）：该控件当前底色是否保持实色（激活态/开关按键不随卡片透明度）
+function bgc(id,c,keep){ const e=el(id); if(!e) return; if(e._baseBg==null){ e._baseA=1; } if(keep!==undefined) e._keepOpaque=!!keep; c=mapCardColor(e,c); e._baseBg=c; e.style.backgroundColor=cardBg(e,c); }
+function applyBd(e){ if(!e) return; if(e._softBd){ e.style.boxShadow='inset 0 0 0 1px '+(THEMES[ST.theme].edge||'#363D48'); return; } e.style.boxShadow=(e._bdC && e._bdW)?('inset 0 0 0 '+e._bdW+'px '+e._bdC):'none'; }
+function bdc(id,c){ const e=el(id); if(e){ e._bdC=c; applyBd(e); } }
+function bdw(id,w){ const e=el(id); if(e){ e._bdW=w; applyBd(e); } }
+function box(id,bg,border,keep){ const e=el(id); if(!e) return; if(bg){ if(e._baseBg==null){ e._baseA=1; } if(keep!==undefined) e._keepOpaque=!!keep; bg=mapCardColor(e,bg); e._baseBg=bg; e.style.backgroundColor=cardBg(e,bg); } if(border){ e._bdC=border; applyBd(e); } }
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.remove('show'),1500);
+  (window._tq=window._tq||[]).push(msg); if(window._tq.length>40) window._tq.shift();
+  const lg=$('last-toast'); if(lg) lg.textContent=msg;
+}
+
+/* ================= 运行时状态（模拟 HA 下发 / 本机设置） ================= */
+const WALLPAPERS=['starry','mountain','aurora','ocean'];
+const WP_NAMES=['星空','山水','极光','深海'];
+// 个性化主题 = 三套卡片配色（应用于全部卡片），默认灰黑
+const THEMES=[
+  {name:'深蓝', tint:'#1A3A66', opa:45/255,  bg:'#060911', edge:'#34557A', accent:'#4FC3F7', sel:'#2A5A8C', unsel:'#0F2038'},
+  {name:'灰黑', tint:'#000000', opa:190/255, bg:'#05070A', edge:'#363D48', accent:'#AEB8C4', sel:'#3D4552', unsel:'#1B2026'},
+  {name:'墨绿', tint:'#1F5C45', opa:110/255, bg:'#06110C', edge:'#2C5040', accent:'#59D98B', sel:'#2C5A44', unsel:'#142B21'},
+  {name:'暮紫', tint:'#4A2F7A', opa:110/255, bg:'#0A0716', edge:'#4E3868', accent:'#B89CFF', sel:'#5B3E86', unsel:'#211632'}
+];
+const LG_IDS=['lg_keting_0','lg_keting_1','lg_keting_2','lg_keting_3','lg_keting_4','lg_keting_5',
+  'lg_canting_0','lg_canting_1','lg_canting_2','lg_canting_3',
+  'lg_zhuwu_0','lg_zhuwu_1','lg_zhuwu_2','lg_zhuwu_3','lg_zhuwu_4','lg_zhuwu_5',
+  'lg_ciwo_0','lg_ciwo_1','lg_ciwo_2',
+  'lg_shufang_0','lg_shufang_1','lg_shufang_2',
+  'lg_yangtai_0','lg_yangtai_1','lg_yangtai_2'];
+
+function initStates(){
+  const s=new Array(49).fill('-');
+  // 场景：0回家 1电视 2休息 3语音 4离家 5感应
+  ['1','1','0','0','0','0'].forEach((v,i)=>s[i]=v);
+  // 灯光二级 6 房间（客厅/餐厅/主卧/次卧/书房/阳台）
+  ['1','0','1','0','0','0'].forEach((v,i)=>s[6+i]=v);
+  // 窗帘二级 6 房间（餐厅/书房/主卧/次卧/阳台左/阳台右）
+  ['1','0','1','0','1','0'].forEach((v,i)=>s[12+i]=v);
+  // 空调二级 4 房间
+  ['C','H','0','0'].forEach((v,i)=>s[18+i]=v);
+  // 灯光三级 25 格（客厅6 餐厅4 主卧6 次卧3 书房3 阳台3）
+  const lights=[1,0,1,0,0,0, 1,0,0,0, 1,0,0,0,0,0, 0,0,0, 0,0,0, 0,0,0];
+  lights.forEach((v,i)=>s[22+i]=v?'1':'0');
+  return s;
+}
+const ST={
+  page:'home_page',
+  wp:0, theme:0, standbyStyle:2,
+  bright:80, cardOpa:50, night:false, autoNight:true,
+  autoSleep:true, h24:true, sleepTimeout:60,
+  wakeTouch:true, wakeVoice:true,
+  alertVol:5, mute:false, touchSound:false, voiceSound:true,
+  mediaZone:0,
+  media:[
+    {state:'playing', title:'稻香 - 周杰伦', vol:80, repeat:'all', shuffle:false, power:true, mute:false, pos:50},
+    {state:'paused',  title:'夜曲 - 周杰伦', vol:50, repeat:'off', shuffle:false, power:true, mute:false, pos:20}
+  ],
+  ac:[
+    {temp:'26', room:'28.5', hum:'48', fan:'medium', mode:'cool', beep:'1', disp:'1', sleep:false, lastMode:'cool'},
+    {temp:'24', room:'25.0', hum:'52', fan:'low',    mode:'heat', beep:'0', disp:'1', sleep:false, lastMode:'heat'},
+    {temp:'25', room:'19.0', hum:'66', fan:'auto',   mode:'off',  beep:'0', disp:'0', sleep:false, lastMode:'cool'},
+    {temp:'26', room:'21.5', hum:'45', fan:'auto',   mode:'off',  beep:'0', disp:'0', sleep:false, lastMode:'cool'}
+  ],
+  weather:{cond:'sunny', text:'晴', temp:'23', hum:'45'},
+  voice:'等待语音指令', wifi:true, synced:true,
+  states: initStates(),
+  cfgNames: CFG_DEF.names.slice(),
+  cfgEntities: CFG_DEF.entities.slice()
+};
+
+/* ================= 构建 DOM ================= */
+function buildNode(n, parent){
+  let e;
+  if(n.t==='label'){
+    e=document.createElement('div');
+    e.className='w lbl'+(n.lm==='CLIP'?' clip':n.lm==='SCROLL_CIRCULAR'?' marq':'')+(n.ta==='CENTER'?' tac':n.ta==='RIGHT'?' tar':'');
+    e._mq=(n.lm==='SCROLL_CIRCULAR');
+    const f=FONTS[n.font]||{s:16,mdi:0};
+    e.style.fontSize=f.s+'px';
+    if(f.mdi) e.classList.add('mdi');
+    if(n.color) e.style.color=n.color;
+    if(n.w!=null) e.style.width=n.w+'px';
+    // R61：实机 LVGL ui_font_large(20px) 行高 ~29px 数字墨迹偏下、mdi_icons_24 行高 24px 图标居中；
+    //      YAML 已把数字上移 4px 与图标对齐，预览 CSS 行高 1.25 不体现该差异，补 4px 还原实机视觉
+    if(n.id==='home_hum_label') e.style.transform='translateY(4px)';
+    e.textContent=n.text!=null?n.text:'';
+  } else if(n.t==='slider'){
+    e=document.createElement('div');
+    e.className='w sl';
+    e.style.background=hexA(n.bg||'#1A2B42', n.bgo==null?1:n.bgo);
+    if(n.radius!=null) e.style.borderRadius=n.radius+'px';
+    const ind=document.createElement('div');
+    ind.className='ind';
+    ind.style.background=n.ind||'#4FC3F7';
+    if(n.radius!=null) ind.style.borderRadius=n.radius+'px';
+    const kn=document.createElement('div');
+    kn.className='kn';
+    const kw=n.knb?n.knb.w:16, kh=n.knb?n.knb.h:16;
+    kn.style.width=kw+'px'; kn.style.height=kh+'px';
+    kn.style.background=(n.knb?n.knb.bg:'#FFFFFF');
+    e.appendChild(ind); e.appendChild(kn);
+    e._sl={min:n.min!=null?n.min:0, max:n.max!=null?n.max:100, val:n.val!=null?n.val:0, ind, kn, pl:n.pl||0, pr:n.pr||0};
+  } else if(n.t==='arc'){
+    e=document.createElement('div');
+    // 仅加载圈旋转（boot_spinner）；带起始角/跨度的功能圆弧（空调 270° 温控环）静态不转
+    e.className='w arc'+((n.id==='boot_spinner' || (n.from==null && n.span==null))?' arcspin':'');
+    e._arc={aw:n.aw||4, indc:n.ind||'#41BDF5', trkc:n.arc||'#1E4B6B',
+            from:n.from||0, span:n.span||360, val:n.val!=null?n.val:25};
+    setArcVal(e, e._arc.val);
+  } else if(n.t==='image'){
+    e=document.createElement('div');
+    e.className='w img';
+    e.style.backgroundImage=`url(bg/${n.src}.png)`;
+    // LVGL image 未写宽高时按源图原始尺寸渲染（壁纸缩略图 140×120，父按钮内部铺满）
+    if(n.w==null && n.h==null){ e.style.width='100%'; e.style.height='100%'; }
+  } else {
+    e=document.createElement('div');
+    e.className='w '+(n.t==='button'?'btn':'obj');
+    if(n.bg && n.bgo!==0){ e.style.background=hexA(n.bg, n.bgo==null?1:n.bgo); e._baseBg=n.bg; e._baseA=(n.bgo==null?1:n.bgo); }
+    e._softBd=!!n.softBd;
+    if(e._softBd){ e.dataset.softbd='1'; e._bdC=THEMES[ST.theme].edge; e._bdW=1; applyBd(e); }
+    else if(n.border && n.bw){ e._bdC=n.border; e._bdW=n.bw; applyBd(e); }
+    if(n.radius) e.style.borderRadius=n.radius+'px';
+    if(n.opa!=null) e.style.opacity=n.opa;
+  }
+  if(n.w!=null) e.style.width=n.w+'px';
+  if(n.h!=null) e.style.height=n.h+'px';
+  if(n.opa!=null && n.t!=='button' && n.t!=='obj') e.style.opacity=n.opa;
+  e._n=n;
+  if(n.id){ idMap[n.id]=e; e.dataset.id=n.id; }
+  parent.appendChild(e);
+  if(n.k) n.k.forEach(ch=>buildNode(ch,e));
+  return e;
+}
+
+function buildAll(){
+  const host=$('pages');
+  MODEL.pages.forEach(p=>{
+    const pe=document.createElement('div');
+    pe.className='page'; pe.id='pg_'+p.id; pe.dataset.page=p.id;
+    if(p.bgo && p.bgo>0) pe.style.background=hexA(p.bg,p.bgo);
+    host.appendChild(pe);
+    (p.k||[]).forEach(n=>buildNode(n,pe));
+    pe.addEventListener('click', ev=>{
+      if(p.id==='env_page'){ showPage('home_page'); return; }
+      const t=ev.target;
+      const btn=(t && t.closest) ? t.closest('.btn') : null;
+      if(btn && btn._n) onNodeClick(btn._n);
+    });
+  });
+  // 首页大时钟/天气：点按进入待机画面预览（仅模拟器快捷入口）
+  ['home_weather_icon','home_wx_temp','home_clock_label'].forEach(id=>{
+    const e=idMap[id];
+    if(!e) return;
+    e.classList.add('hot');
+    e.addEventListener('click', ev=>{ ev.stopPropagation(); showPage('env_page'); });
+  });
+  // 首页语音条：点按循环演示 ASRPRO 状态（等待语音指令→聆听中→执行中）
+  const vb=idMap['home_voice_bar'];
+  if(vb) vb.addEventListener('click', ev=>{
+    ev.stopPropagation();
+    ST.voice=({'等待语音指令':'聆听中','聆听中':'执行中','执行中':'等待语音指令'})[ST.voice]||'等待语音指令';
+    applyHome(); toast('ASRPRO 状态：'+ST.voice);
+  });
+  // 首页天气卡：点按循环演示五类天气
+  const wcard=idMap['home_weather_card'];
+  if(wcard) wcard.addEventListener('click', ev=>{
+    ev.stopPropagation();
+    const W=[{cond:'sunny',text:'晴',icon:'weather-partly-cloudy'},{cond:'cloudy',text:'阴'},
+             {cond:'rainy',text:'雨'},{cond:'snowy',text:'雪'},{cond:'windy',text:'风'}];
+    const cur=W.findIndex(x=>x.cond===ST.weather.cond);
+    const nx=W[(cur+1)%W.length];
+    ST.weather={cond:nx.cond, text:nx.text, temp:ST.weather.temp, hum:ST.weather.hum};
+    applyHome(); toast('天气演示：'+nx.text);
+  });
+  // 滑块交互
+  Object.keys(idMap).forEach(id=>{
+    const e=idMap[id];
+    if(e._n && e._n.t==='slider') bindSlider(e);
+  });
+  // 沉浸式音乐播放页：竖音量条拖动 / 进度条 seek / 中部下滑返回
+  [['v2mp_vl_hot',0,'v2mp_vl_trk'],['v2mp_vr_hot',1,'v2mp_vr_trk']].forEach(([id,i,trkId])=>{
+    const e=idMap[id], trk=idMap[trkId];
+    if(!e||!trk) return;
+    const set=(cy)=>{
+      const r=trk.getBoundingClientRect();
+      let v=Math.round((r.bottom-cy)/r.height*100); v=Math.max(0,Math.min(100,v));
+      ST.media[i].vol=v; ST.mediaZone=i; applyMedia();
+      toast(ST.cfgEntities[47+i]+' · volume_set '+(v/100).toFixed(2));
+    };
+    e.addEventListener('pointerdown',ev=>{ ev.preventDefault(); try{e.setPointerCapture(ev.pointerId);}catch(_){} set(ev.clientY); });
+    e.addEventListener('pointermove',ev=>{ if(ev.buttons) set(ev.clientY); });
+  });
+  const ph=idMap['v2mp_prog_hot'];
+  if(ph) ph.addEventListener('pointerdown',ev=>{
+    ev.preventDefault();
+    const r=ph.getBoundingClientRect();
+    const pct=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));
+    const z=ST.mediaZone||0; ST.media[z].pos=Math.round(pct*100);
+    applyMusicPlayer(); toast(ST.cfgEntities[47+z]+' · media_seek '+Math.round(pct*100)+'%');
+  });
+  const mpg=document.getElementById('pg_player_music_page');
+  if(mpg){
+    let y0=null,x0=null;
+    mpg.addEventListener('pointerdown',e=>{
+      const t=(e.target&&e.target.closest)?e.target.closest('.btn'):null;
+      const id=t&&t.dataset.id;
+      if(id && /^v2mp_(vl_hot|vr_hot|prog_hot)$/.test(id)){ y0=null; return; }
+      y0=e.clientY; x0=e.clientX;
+    });
+    mpg.addEventListener('pointerup',e=>{
+      if(y0==null) return;
+      const dy=e.clientY-y0, dx=Math.abs(e.clientX-x0); y0=null;
+      if(dy>60 && dx<60 && ST.page==='player_music_page'){ showPage('home_page'); toast('下滑返回首页'); }
+    });
+  }
+  // 空调三级同音乐页：中部下滑返回空调二级（纵向 >60px、横向 <60px），左上角另有透明热区
+  for(let i=0;i<4;i++){
+    const pg=document.getElementById('pg_ac_'+i+'_page'); if(!pg) continue;
+    let y0=null,x0=null,t0=null;
+    pg.addEventListener('pointerdown',e=>{ y0=e.clientY; x0=e.clientX; t0=ST.ac[i].temp; });
+    pg.addEventListener('pointerup',e=>{
+      if(y0==null) return;
+      const dy=e.clientY-y0, dx=Math.abs(e.clientX-x0); y0=null;
+      if(dy>60 && dx<60 && ST.page==='ac_'+i+'_page'){
+        if(ST.ac[i].temp!==t0){ ST.ac[i].temp=t0; applyAc(); }  // 撤销圆环误触调温
+        showPage('climate_page'); toast('下滑返回空调');
+      }
+    });
+  }
+  // 窗帘三级同空调/音乐页：中部下滑返回窗帘二级（纵向 >60px、横向 <60px），左上角另有透明热区
+  for(let i=0;i<6;i++){
+    const cp=document.getElementById('pg_cab_'+i+'_page'); if(!cp) continue;
+    let y0=null,x0=null;
+    cp.addEventListener('pointerdown',e=>{ y0=e.clientY; x0=e.clientX; });
+    cp.addEventListener('pointerup',e=>{
+      if(y0==null) return;
+      const dy=e.clientY-y0, dx=Math.abs(e.clientX-x0); y0=null;
+      if(dy>60 && dx<60 && ST.page==='cab_'+i+'_page'){ showPage('curtain_page'); toast('下滑返回窗帘'); }
+    });
+  }
+  // 空调三级大圆环：点按/拖动 270° 弧直接设定温度（16..32℃），避开中心与底部 90° 缺口
+  for(let i=0;i<4;i++){
+    const hot=idMap['v2ac_arc_hot_'+i]; if(!hot) continue;
+    const set=(cx,cy)=>{
+      const r=hot.getBoundingClientRect(), k=480/r.width;
+      const x=(cx-r.left)*k-240, y=(cy-r.top)*k-224, d=Math.hypot(x,y);
+      if(d<80 || d>140) return;
+      const deg=(Math.atan2(x,-y)*180/Math.PI+360)%360;
+      const v=((deg-225+360)%360)/270*100;
+      if(v>100) return;
+      acEv(i,'temp_arc',String(Math.round(16+v/100*16)));
+    };
+    hot.addEventListener('pointerdown',ev=>{ ev.preventDefault(); try{hot.setPointerCapture(ev.pointerId);}catch(_){} set(ev.clientX,ev.clientY); });
+    hot.addEventListener('pointermove',ev=>{ if(ev.buttons) set(ev.clientX,ev.clientY); });
+  }
+}
+
+/* ================= 布局（LVGL align 规则） ================= */
+function layoutPage(pgEl){
+  // pw/ph 为父对象外框尺寸，bw/bh 为父对象边宽（LVGL: 左/上起点 = 外框+边框；居中/右/下按内容区算，等价于下列公式）
+  const walk=(parent,pw,ph,bw,bh)=>{
+    bw=bw||0; bh=bh||0;
+    for(const ch of parent.children){
+      if(!ch.classList || !ch.classList.contains('w')) continue;
+      const n=ch._n;
+      const w=(n.w!=null)?n.w:ch.offsetWidth;
+      const h=(n.h!=null)?n.h:ch.offsetHeight;
+      const nx=n.x||0, ny=n.y||0;
+      const cw=pw-bw*2, chh=ph-bh*2;
+      const xl=bw+nx, xm=(pw-w)/2+nx, xr=cw-w+bw+nx;
+      const yt=bh+ny, ym=(ph-h)/2+ny, yb=chh-h+bh+ny;
+      let x=0,y=0;
+      switch(n.align||'TOP_LEFT'){
+        case 'TOP_LEFT':    x=xl; y=yt; break;
+        case 'TOP_MID':     x=xm; y=yt; break;
+        case 'TOP_RIGHT':   x=xr; y=yt; break;
+        case 'LEFT_MID':    x=xl; y=ym; break;
+        case 'CENTER':      x=xm; y=ym; break;
+        case 'RIGHT_MID':   x=xr; y=ym; break;
+        case 'BOTTOM_LEFT': x=xl; y=yb; break;
+        case 'BOTTOM_MID':  x=xm; y=yb; break;
+        case 'BOTTOM_RIGHT':x=xr; y=yb; break;
+      }
+      ch.style.left=Math.round(x*10)/10+'px';
+      ch.style.top=Math.round(y*10)/10+'px';
+      if(n.k && n.k.length){
+        const cbw=(n.border && n.bw)?n.bw:0;
+        walk(ch,w,h,cbw,cbw);
+      }
+    }
+  };
+  walk(pgEl,480,480,0,0);
+}
+function relayoutAll(){
+  MODEL.pages.forEach(p=>{
+    const e=$('pg_'+p.id);
+    if(e && e.classList.contains('on')) layoutPage(e);
+  });
+}
+function showPage(name){
+  if(!MODEL.pages.some(p=>p.id===name)) return;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  const el=$('pg_'+name);
+  if(!el) return;
+  el.classList.add('on');
+  layoutPage(el);
+  ST.page=name;
+  document.querySelectorAll('#jump button').forEach(b=>b.classList.toggle('sel', b.dataset.p===name));
+  syncRuntime();
+}
+// 切页后重绘动态状态（对应固件各页 on_load 的 lambda / 刷新脚本）
+function syncRuntime(){
+  applySettings(); applyCardTheme(); applyAc(); applyMedia(); applyStates(); applyHome(); applyCardOpa(); applySystem();
+  if(ST.page==='env_page') applyStandby();
+}
+
+/* ================= 状态渲染 ================= */
+function applyWall(){
+  if(!(ST.wp>=0 && ST.wp<WALLPAPERS.length)) ST.wp=0;
+  const t=THEMES[ST.theme], name=WALLPAPERS[ST.wp];
+  const wall=$('wall');
+  wall.style.backgroundColor=t.bg;
+  wall.style.backgroundImage=`url(bg/bg_${name}.png)`;
+  $('wall-tint').style.background=hexA(t.tint,t.opa);
+  document.querySelectorAll('#wpick button').forEach(b=>b.classList.toggle('sel', +b.dataset.i===ST.wp));
+  document.querySelectorAll('#tpick button').forEach(b=>b.classList.toggle('sel', +b.dataset.i===ST.theme));
+}
+
+/* ================= 首页动态（对应 home_status_refresh.yaml） ================= */
+// MDI 字体实检码点：F0590=weather-cloudy, F0597=weather-rainy, F0598=weather-snowy
+const WX_ICON={sunny:'\u{F0595}', partlycloudy:'\u{F0595}', cloudy:'\u{F0590}', rainy:'\u{F0597}', snowy:'\u{F0598}', night:'\u{F0594}', windy:'\u{F059D}'};
+function daysCivil(y,m,d){
+  y-=(m<=2)?1:0;
+  const era=Math.floor((y>=0?y:y-399)/400);
+  const yoe=y-era*400;
+  const doy=Math.floor((153*(m+(m>2?-3:9))+2)/5)+d-1;
+  const doe=yoe*365+Math.floor(yoe/4)-Math.floor(yoe/100)+doy;
+  return era*146097+doe-719468;
+}
+function lunarText(dt){
+  const y=dt.getFullYear(), m=dt.getMonth()+1, d=dt.getDate();
+  let off=daysCivil(y,m,d)-daysCivil(2020,1,25);
+  if(off<0) return '';
+  const yd=info=>{ let s=0; for(let i=1;i<=12;i++) s+=(info&(0x10000>>i))?30:29; if(info&0xF) s+=(info&0x10000)?30:29; return s; };
+  let idx=0;
+  while(idx<LUNAR_INFO.length){ const n=yd(LUNAR_INFO[idx]); if(off<n) break; off-=n; idx++; }
+  if(idx>=LUNAR_INFO.length) return '';
+  const info=LUNAR_INFO[idx], lm=info&0xF;
+  let mon=1, leap=false, md=(info&(0x10000>>mon))?30:29;
+  for(;;){
+    if(off<md) break;
+    off-=md;
+    if(!leap && lm===mon){ leap=true; md=(info&0x10000)?30:29; }
+    else { leap=false; mon++; md=(info&(0x10000>>mon))?30:29; }
+  }
+  const MN=['','正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','腊月'];
+  const DN=['','初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+  return (leap?'闰':'')+MN[mon]+DN[off+1];
+}
+// 系统信息页演示值（固件里由 diag_* 传感器 + on_load lambda 填充；参考 XS01 模拟数据）
+function applySystem(){
+  txt('sys_dev_id', 'ha-control-panel-a93720');
+  txt('sys_mac', 'A0:B7:65:A9:37:20');
+  txt('sys_ip', '192.168.1.86');
+  txt('sys_ssid', 'Home_2.4G');
+  txt('sys_wifi', '-52 dBm');
+  txt('sys_uptime', '0d2h31m');
+}
+
+function applyHome(){
+  const w=ST.weather, m=ST.media[0];
+  txt('home_weather_icon', WX_ICON[w.cond]||'\u{F0595}');
+  txt('home_wx_temp', (w.temp==='--'||!w.temp)?'--℃':w.temp+'℃');
+  txt('home_wx_cond', w.text||'晴');
+  txt('home_hum_label', (w.hum==='--'||!w.hum)?'--%':w.hum+'%');
+  // 语音助手状态
+  const vc=ST.voice==='聆听中'?'#4DD0E1':ST.voice==='执行中'?'#FFD54F':'#8AA6C8';
+  txt('home_voice_state', ST.voice); colr('home_voice_state', vc); colr('home_voice_icon', ST.voice==='等待语音指令'?'#5FE3A1':vc);
+  // 顶栏网络/校时
+  colr('home_wifi_icon', ST.wifi?'#5FE3A1':'#FF5252'); txt('home_wifi_icon', ST.wifi?'\u{F05A9}':'\u{F05AA}');
+  txt('home_wifi_text', ST.wifi?'已连接':'未连接'); colr('home_wifi_text', ST.wifi?'#BFD4EA':'#FF8A8A');
+  colr('home_sync_icon', ST.synced?'#5FE3A1':'#FF5252');
+  txt('home_sync_text', ST.synced?'已同步':'未同步'); colr('home_sync_text', ST.synced?'#BFD4EA':'#FF8A8A');
+  // 音乐大卡
+  let big='待机', col='#5FE3A1';
+  if(m.state==='playing'){ big='播放中'; col='#FFA726'; }
+  else if(m.state==='paused'){ big='已暂停'; col='#FFD54F'; }
+  else if(!m.state||m.state==='unavailable'||m.state==='unknown'){ big='设备离线'; col='#8AA6C8'; }
+  txt('home_music_big', big); colr('home_music_big', col);
+  const pl=(m.state==='playing');
+  txt('home_music_power_icon', pl?'\u{F03E4}':'\u{F040A}');
+  colr('home_music_power_icon', col);
+  // 圆键圆线与中间图标同色联动（播放橙/暂停黄/待机绿/离线灰蓝）
+  bdc('btn_music_play', col);
+  txt('home_music_sub', m.title||'未在播放');
+  // 设置大卡：系统音量 / 静音（与设置→声音→系统音量卡小框联动）
+  txt('home_settings_big', ST.mute?'静音':ST.alertVol+'%');
+  colr('home_settings_big', ST.mute?'#FF9DB0':'#4DD0E1');
+  txt('home_vol_icon', ST.mute?'\u{F075F}':'\u{F057E}');
+  colr('home_vol_icon', ST.mute?'#FF9DB0':'#4DD0E1');
+  bdc('btn_home_volume', ST.mute?'#FF9DB0':'#4DD0E1');
+}
+
+// 状态联动配色：逐条对应 ui_ha_control_panel/state_refresh.yaml
+function applyStates(){
+  const S=ST.states;
+  const SC_COL=['#FFA726','#59D98B','#B39DFF','#4FD8FA','#FF5252','#FFD54F'];
+  // 1) 场景页 6 键
+  for(let k=0;k<6;k++){
+    if(S[k]==='-') continue;
+    const on=S[k]==='1';
+    const act=(k===3||k===5)?!on:on;
+    const col=SC_COL[k];
+    const ic=act?'#FFFFFF':col;
+    box('hcp_btn_'+k, act?col:'#16345C', act?col:THEMES[ST.theme].edge, act);   // R42 激活背景不随卡片透明度
+    colr('hcp_icon_'+k, ic);
+    // 左侧竖线与图标完全同色，绕过卡片透明度
+    const bar=el('v2_bar_'+k); if(bar) bar.style.backgroundColor=ic;
+    colr('v2_scene_en_'+k, act?'#FFFFFF':THEMES[ST.theme].accent);
+    if(k===1) txt('hcp_icon_1', on?'\u{F0502}':'\u{F083B}');
+    if(k===3) txt('hcp_icon_3', on?'\u{F00E6}':'\u{F0581}');
+    if(k===5) txt('hcp_icon_5', on?'\u{F0D91}':'\u{F1435}');
+  }
+  // 2) 灯光二级 6 房间：图标颜色按对应三级灯格开启数联动，无状态小字
+  const ROOM_SLOTS=[[22,27],[28,31],[32,37],[38,40],[41,43],[44,46]];
+  for(let k=6;k<12;k++){
+    if(S[k]==='-') continue;
+    const [a,b]=ROOM_SLOTS[k-6];
+    let cnt=0; for(let s=a;s<=b;s++) if(S[s]==='1') cnt++;
+    colr('hcp_icon_'+k, cnt?'#FFA726':'#8AA6C8');
+  }
+  // 3) 窗帘二级 6 房间 + 三级大图标/状态文字
+  for(let k=12;k<18;k++){
+    if(S[k]==='-') continue;
+    const on=S[k]==='1';
+    const cloth=(k===12||k===14||k===16||k===17);
+    const ico=cloth?(on?'\u{F1846}':'\u{F1847}'):(on?'\u{F1A2B}':'\u{F1A2C}');
+    const col=on?'#FFD54F':'#B39DFF';
+    colr('hcp_icon_'+k, col);
+    bgc('hcp_line_'+k, col);
+    txt('hcp_icon_'+k, ico);
+    const big=el('hcp_cab_icon_'+k);
+    if(big && big._n && big._n.t==='image'){
+      // 三级大插画（R36）：共用 2 套 —— 书房(1)/次卧(3)用百叶图，其余 4 房用布帘图
+      const study=((k-12)===1||(k-12)===3);
+      big.style.backgroundImage=`url(bg/cab_${study?'blind':'cloth'}_${on?'open':'closed'}.png)`;
+    } else {
+      colr('hcp_cab_icon_'+k, col);
+      txt('hcp_cab_icon_'+k, ico);
+    }
+    txt('cab_detail_name_'+(k-12), on?'已打开':'已关闭');
+  }
+  // 4) 空调二级 4 房间
+  for(let k=18;k<22;k++){
+    if(S[k]==='-') continue;
+    let col='#8AA6C8';
+    if(S[k]==='H') col='#FFA726';
+    else if(S[k]==='C'||S[k]==='A') col='#00B0FF';
+    colr('hcp_icon_'+k, col);
+    bgc('hcp_line_'+k, col);
+  }
+  // 5) 灯光三级 25 格
+  for(let k=22;k<47;k++){
+    if(S[k]==='-') continue;
+    const on=S[k]==='1';
+    const j=k-22;
+    const fc=on?'#FFA726':'#8AA6C8';
+    colr('hcp_icon_'+k, fc);
+    colr('v2_power_'+k, fc);
+    // 竖线需要与灯图标完全同色，绕过卡片透明度
+    const bar=el('v2_bar_'+k); if(bar) bar.style.backgroundColor=fc;
+    colr(LG_IDS[j], '#FFFFFF');
+    bgc('hcp_btn_'+k, on?'#33270F':'#16345C', on);   // R42 激活背景不随卡片透明度
+    bdc('hcp_btn_'+k, on?'#FFA726':THEMES[ST.theme].edge);
+    // 三键顶部横线与灯图标完全同色，绕过卡片透明度
+    const ln=el('hcp_line_'+k); if(ln) ln.style.backgroundColor=fc;
+  }
+}
+
+// 空调三级（圆环版）刷新：弧色/进度/圆点、中心数值、温湿度、四键、顶栏提示音与屏显全部与 ST.ac 联动
+const AC_MODE={
+  off: {txt:'关闭', col:'#8AA6C8', arc:'#5A6472', ico:'\u{F0902}'},
+  cool:{txt:'制冷', col:'#00B0FF', arc:'#00B0FF', ico:'\u{F0717}'},
+  heat:{txt:'制热', col:'#FFA726', arc:'#FFA726', ico:'\u{F0238}'},
+  dry: {txt:'除湿', col:'#B39DFF', arc:'#B39DFF', ico:'\u{F058E}'},
+  fan: {txt:'送风', col:'#4FD8FA', arc:'#4FD8FA', ico:'\u{F0210}'},
+  auto:{txt:'自动', col:'#59D98B', arc:'#59D98B', ico:'\u{F006A}'}
+};
+const AC_FAN={auto:'自动',low:'低风',medium:'中风',high:'高风'};
+const AC_FAN_COL={auto:'#59D98B',low:'#00B0FF',medium:'#FFD54F',high:'#FF5252'};
+const AC_FAN_ICO={auto:'\u{F1A3A}',low:'\u{F1472}',medium:'\u{F1473}',high:'\u{F1474}'};
+function applyAc(){
+  for(let i=0;i<4;i++){
+    const a=ST.ac[i], mo=AC_MODE[a.mode]||AC_MODE.off, off=(a.mode==='off');
+    txt('v2ac_room_'+i, (a.room==='--'?'--':a.room)+'℃');
+    txt('v2ac_hum_'+i, (a.hum==null?'--':a.hum)+'%');
+    // 设定温度 16..32 → 弧 0..100；圆点落在弧上（圆心 240,224，半径 113）
+    const t=parseInt(a.temp,10)||26, pct=Math.max(0,Math.min(100,(t-16)/16*100));
+    const arc=el('v2ac_arc_'+i);
+    if(arc && arc._arc){ arc._arc.indc=mo.arc; arc._arc.trkc='#2A2B2E'; setArcVal(arc,pct); }
+    const ang=(225+270*pct/100)*Math.PI/180, kn=el('v2ac_kn_'+i);
+    if(kn){
+      const kx=240+113*Math.sin(ang)-9, ky=224-113*Math.cos(ang)-9;
+      if(kn._n){ kn._n.x=kx; kn._n.y=ky; }
+      kn.style.left=kx.toFixed(1)+'px'; kn.style.top=ky.toFixed(1)+'px';
+      kn.style.backgroundColor=off?'#D8DEE8':'#FFFFFF';
+    }
+    txt('v2ac_state_'+i, mo.txt); colr('v2ac_state_'+i, mo.col);
+    txt('v2ac_settemp_'+i, a.temp==='--'?'--':a.temp);
+    // 四键：模式（一键循环）/风速（一键循环）/睡眠/电源；激活只变图标与数值颜色，外框线固定 #3A404C 1px 不变
+    txt('v2ac_mode_val_'+i, mo.txt); colr('v2ac_mode_val_'+i, mo.col);
+    txt('v2ac_mode_icon_'+i, mo.ico); colr('v2ac_mode_icon_'+i, mo.col);
+    txt('v2ac_fan_val_'+i, AC_FAN[a.fan]||'自动');
+    txt('v2ac_fan_icon_'+i, AC_FAN_ICO[a.fan]||'\u{F1A3A}');
+    const fanCol=AC_FAN_COL[a.fan]||AC_FAN_COL.auto;
+    colr('v2ac_fan_icon_'+i, fanCol); colr('v2ac_fan_val_'+i, fanCol);
+    const slpCol=a.sleep?'#B39DFF':'#8AA6C8';
+    txt('v2ac_sleep_icon_'+i, a.sleep?'\u{F04B2}':'\u{F04B3}');
+    txt('v2ac_sleep_val_'+i, a.sleep?'开':'关');
+    colr('v2ac_sleep_icon_'+i, slpCol); colr('v2ac_sleep_val_'+i, slpCol);
+    const pwrCol=off?'#8AA6C8':'#FFA726';
+    txt('v2ac_power_val_'+i, off?'关':'开');
+    colr('v2ac_power_icon_'+i, pwrCol); colr('v2ac_power_val_'+i, pwrCol);
+    // 顶栏右上：提示音 / 屏显(LED)（纯图标，无外圈）
+    const beepOn=a.beep==='1', dispOn=a.disp==='1';
+    const bc=beepOn?'#FFA726':'#8AA6C8', dc=dispOn?'#FFA726':'#8AA6C8';
+    txt('v2ac_beep_icon_'+i, beepOn?'\u{F057E}':'\u{F075F}');
+    colr('v2ac_beep_icon_'+i, bc);
+    txt('v2ac_disp_icon_'+i, dispOn?'\u{F032C}':'\u{F032E}');
+    colr('v2ac_disp_icon_'+i, dc);
+  }
+}
+
+// 音乐三级刷新：对应 media_detail_refresh.yaml
+function applyMedia(){
+  ['music','audio'].forEach((pfx,i)=>{
+    const m=ST.media[i];
+    const col=i===0?'#59D98B':'#FF7EB3';
+    txt(pfx+'_vol_lbl', m.vol+'%');
+    const sl=el(pfx+'_vol_slider');
+    if(sl && sl._sl) setSliderVal(sl, m.vol);
+    if(m.state==='unavailable' || m.state==='unknown' || !m.state){
+      txt(pfx+'_state_lbl','设备离线'); colr(pfx+'_state_lbl','#8AA6C8');
+    } else if(m.state==='playing'){
+      txt(pfx+'_state_lbl','正在播放'); colr(pfx+'_state_lbl',col);
+    } else if(m.state==='paused'){
+      txt(pfx+'_state_lbl','已暂停'); colr(pfx+'_state_lbl','#FFD54F');
+    } else {
+      txt(pfx+'_state_lbl','点击播放'); colr(pfx+'_state_lbl',col);
+    }
+    // 播放/暂停键底色与状态联动（对应 media_detail_refresh.yaml）：播放中=主题激活底色，暂停/待机/离线=中性蓝底
+    const isPlaying=(m.state==='playing');
+    bgc(pfx+'_play_btn', isPlaying?(i===0?'#1A3328':'#3A1E2E'):'#16345C');
+    bdc(pfx+'_play_btn', isPlaying?(i===0?'#2E6B4A':'#7E3D5E'):'#2A5A8C');
+    txt(pfx+'_song_lbl', m.title? m.title : '未在播放');
+    const rpt=m.repeat==='all'?col:'#8AA6C8';
+    const one=m.repeat==='one'?col:'#8AA6C8';
+    const shf=m.shuffle?col:'#8AA6C8';
+    bdc(pfx+'_repeat_btn', rpt); colr(pfx+'_repeat_icon', rpt);
+    bdw(pfx+'_repeat_btn', m.repeat==='all'?2:1);
+    bdc(pfx+'_once_btn', one);   colr(pfx+'_once_icon', one);
+    bdw(pfx+'_once_btn', m.repeat==='one'?2:1);
+    bdc(pfx+'_shuffle_btn', shf);colr(pfx+'_shuffle_icon', shf);
+      bdw(pfx+'_shuffle_btn', m.shuffle?2:1);
+    if(i===1){
+      const pwr=m.power?col:'#8AA6C8';
+      bdc('audio_power_btn', pwr); colr('audio_power_icon', pwr);
+      bdw('audio_power_btn', m.power?2:1);
+    }
+  });
+  applyMusicPlayer();
+}
+
+// 沉浸式音乐播放页：全部元素与 ST.media[mediaZone] / 对应媒体实体联动
+function applyMusicPlayer(){
+  const z=ST.mediaZone||0, m=ST.media[z];
+  // 主题高亮色随当前 Zone 联动：客厅绿 #59D98B / 书房粉 #FF7EB3（与项目音乐配色约定一致）
+  const HI=['#59D98B','#FF7EB3'][z], LO='#A0A8B6', LIME='#C6E85A', GREY='#8A94A6', LIGHT='#D8DEE8';
+  // Zone 胶囊高亮
+  const ZONEC=['#59D98B','#FF7EB3'];   // 当前播放器主题色：客厅绿 / 书房粉
+  [0,1].forEach(i=>{
+    const on=(i===z), box=el('v2mp_zone'+(i+1));
+    // R39：两态底色不变（主题 unsel）+ 1px 框线主题 edge；激活只改图标/文字=当前播放器主题色，未激活 #93A9C4
+    if(box){
+      box.style.backgroundColor=THEMES[ST.theme].unsel;
+      box._bdC=THEMES[ST.theme].edge; box._bdW=1; applyBd(box);   // 预览的边框用 inset 阴影绘制
+    }
+    colr('v2mp_zone'+(i+1)+'_icon', on?ZONEC[i]:'#93A9C4');
+    colr('v2mp_zone'+(i+1)+'_lbl', on?ZONEC[i]:'#93A9C4');
+  });
+  colr('v2mp_src_icon', ZONEC[z]);
+  // 左右竖条 = Zone1 / Zone2 音量（轨道 180..330，按 150px 映射 0~100）
+  [['vl',0],['vr',1]].forEach(([pfx,i])=>{
+    const v=ST.media[i].vol, on=(i===z), h=Math.round(150*v/100), top=330-h;
+    const fill=el('v2mp_'+pfx+'_fill'), kn=el('v2mp_'+pfx+'_kn');
+    if(fill){ fill.style.height=h+'px'; fill.style.top=top+'px'; fill.style.backgroundColor=on?HI:LO; }
+    if(kn) kn.style.top=(top-16)+'px';
+    txt('v2mp_'+pfx+'_val', String(v));
+    colr('v2mp_'+pfx+'_val', on?LIGHT:GREY);
+    // R45 喇叭键 = 静音开关：正常白色喇叭 F057E / 静音红色打叉 F075F（两 Zone 同规则）
+    const mut=!!ST.media[i].mute;
+    txt('v2mp_'+pfx+'_icon', mut?'\u{F075F}':'\u{F057E}');
+    colr('v2mp_'+pfx+'_icon', mut?'#FF5252':'#FFFFFF');
+  });
+  const playing=(m.state==='playing');
+  // 封面三层随 Zone 主题色联动（客厅绿/书房粉），播放时亮、暂停或离线时压暗
+  const ZC=[['#2C6B48','#3F9263','#59D98B'],['#8E3B63','#C25A8C','#FF7EB3']][z];
+  [['v2mp_cover',0],['v2mp_cover2',1],['v2mp_cover3',2]].forEach(([id,j])=>{
+    const c=el(id); if(c) c.style.backgroundColor=dimHex(ZC[j], playing?1:0.62);
+  });
+  txt('v2mp_cover_icon', playing?'\u{F0387}':'\u{F03E4}');
+  // 播放中封面音符持续旋转（暂停/离线即停），Zone 切换后按当前 Zone 状态重算
+  const ci=el('v2mp_cover_icon'); if(ci) ci.classList.toggle('spin', playing);
+  txt('v2mp_song', m.title||'未在播放');   // w=200 + SCROLL_CIRCULAR：超长歌名自动跑马灯
+  txt('v2mp_play_icon', playing?'\u{F03E4}':'\u{F040A}');
+  txt('v2mp_repeat_icon', m.repeat==='one'?'\u{F0458}':'\u{F0456}');
+  colr('v2mp_repeat_icon', m.repeat!=='off'?ZONEC[z]:GREY);
+  // 原 NET 标签 → 无序/顺序播放键（当前 Zone 的 shuffle_set）
+  txt('v2mp_shuffle_icon', m.shuffle?'\u{F049D}':'\u{F049E}');
+  colr('v2mp_shuffle_icon', m.shuffle?ZONEC[z]:GREY);
+  // 原 USB 标签 → 书房音响电源开关（switch.cmpower_w1_slave_switch），无外卡片仅图标，与循环/顺序键一致
+  // R41：关=统一灰 GREY，开=当前播放器主题色 ZONEC[z]（客厅绿/书房粉），与循环/顺序/音源图标一致
+  const pwr=ST.media[1].power;
+  colr('v2mp_power_icon', pwr?ZONEC[z]:GREY);
+  const fg=el('v2mp_prog_fg');
+  if(fg){ fg.style.width=Math.round(448*(m.pos||0)/100)+'px'; fg.style.backgroundColor=playing?HI:LO; }
+}
+
+// 待机画面文字：对应 standby_refresh.yaml（日期/农历/大时钟/天气簇/语音状态）
+function envTexts(){
+  const d=new Date();
+  const wd=['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+  const ds=`${d.getMonth()+1}月${d.getDate()}日 ${wd}`;
+  const ls='农历'+lunarText(d);
+  ['env_s0_date','env_s1_date','env_s2_date'].forEach(i=>txt(i,ds));
+  ['env_s0_lunar','env_s1_lunar','env_s2_lunar'].forEach(i=>txt(i,ls));
+  let hr=d.getHours(); if(!ST.h24) hr=(hr%12===0?12:hr%12);
+  const ck=String(hr).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  txt('env_clock_label',ck); txt('env_s2_clock',ck);
+  const w=ST.weather;
+  const ts=(w.temp==='--'||!w.temp)?'--℃':w.temp+'℃';
+  const hs=(w.hum==='--'||!w.hum)?'--%':w.hum+'%';
+  const cond=w.text||'晴';
+  const ic=WX_ICON[w.cond]||'\u{F0595}';
+  txt('env_s0_wxicon',ic); txt('env_s2_wxicon',ic);
+  txt('env_s0_wxtemp',ts); txt('env_s2_wxtemp',ts);
+  txt('env_s0_wxcond',cond+' · 湿度 '+hs); txt('env_s2_wxcond',cond+' · 湿度 '+hs);
+  txt('env_s1_wx',cond+' '+ts+' · 湿度 '+hs);
+  const vc=ST.voice==='聆听中'?'#4DD0E1':ST.voice==='执行中'?'#FFD54F':'#8AA6C8';
+  txt('env_voice_label',ST.voice); colr('env_voice_label',vc); bgc('env_voice_dot',vc);
+  centerVoice();
+}
+// 环境样式语音状态条：圆点 + 文字整组水平居中（对应 standby_refresh 里按文字宽度重算 x）
+function centerVoice(){
+  const vl=el('env_voice_label'), vd=el('env_voice_dot');
+  if(!vl||!vd) return;
+  const tw=vl.offsetWidth||0;
+  const x0=Math.max(8, Math.round((300-(8+8+tw))/2));
+  vl.style.left=(x0+16)+'px'; vd.style.left=x0+'px';
+}
+// 待机样式：0 环境 / 1 时钟 / 2 背景图（显隐组与蒙层浓度同 standby_refresh.yaml）
+function applyStandby(){
+  const st=ST.standbyStyle;
+  const vis=(ids,on)=>{ (Array.isArray(ids)?ids:[ids]).forEach(i=>{ const e=el(i); if(e) e.style.display=on?'block':'none'; }); };
+  vis(['env_s0_date','env_s0_lunar','env_s0_wxicon','env_s0_wxtemp','env_s0_wxcond','env_s0_card','env_s0_bar','env_s0_tip'], st===0);
+  vis(['env_s1_wx','env_s1_date','env_s1_lunar','env_s1_tip'], st===1);
+  vis(['env_s2_date','env_s2_lunar','env_s2_tip','env_s2_bar'], st===2);
+  vis('env_clock_label', st!==2);
+  envTexts();
+  const dim=el('env_dim_obj');
+  if(dim) dim.style.background=hexA('#060911', st===0?0.40:st===1?0.50:0.12);
+  document.querySelectorAll('#spick button').forEach(b=>b.classList.toggle('sel', +b.dataset.i===st));
+  if(ST.page==='env_page'){
+    relayoutAll(); centerVoice();
+    // 环境样式：数字无降部，CSS 行框内墨迹偏低约 5px，上提 5px 与毛玻璃卡视觉居中（同 standby_refresh）
+    const ck=el('env_clock_label');
+    if(ck && st===0) ck.style.top=(parseFloat(ck.style.top)-5)+'px';
+  }
+}
+
+// 设置页控件状态：对应各 settings_* 页 on_load 样式
+function applySettings(){
+  // R42 开关按键整块保持实色（按钮+旋钮都不随卡片透明度）
+  const tog=(btnId,knobId,on)=>{ bgc(btnId, on?'#2BD98B':'#33445E', true); const k=el(knobId); if(k){ k._keepOpaque=true; const nx=on?23:3; if(k._n) k._n.x=nx; k.style.left=nx+'px'; } };
+  tog('disp_night_btn','disp_night_knob',ST.night);
+  tog('disp_autonight_btn','disp_autonight_knob',ST.autoNight);
+  tog('standby_auto_btn','standby_auto_knob',ST.autoSleep);
+  tog('std_24h_btn','std_24h_knob',ST.h24);
+  tog('sound_touch_btn','sound_touch_knob',ST.touchSound);
+  tog('sound_voice_btn','sound_voice_knob',ST.voiceSound);
+  const opt=(prefix,count,sel)=>{
+    for(let i=0;i<count;i++){
+      bgc(prefix+'_opt_'+i, i===sel?THEME_SEL[ST.theme]:THEME_UNSEL[ST.theme], i===sel);   // R42 仅激活态保持实色
+      colr(prefix+'_lbl_'+i, i===sel?'#FFFFFF':'#93A9C4');
+    }
+  };
+  opt('std_style',3,ST.standbyStyle);
+  const tIdx=[60,180,300,0].indexOf(ST.sleepTimeout);
+  opt('std_time',4,tIdx<0?3:tIdx);
+  // 唤醒方式（触摸/语音可切换；人体固定置灰）
+  bgc('std_wake_opt_0', ST.wakeTouch?THEME_SEL[ST.theme]:THEME_UNSEL[ST.theme], ST.wakeTouch); colr('std_wake_lbl_0', ST.wakeTouch?'#FFFFFF':'#93A9C4');
+  bgc('std_wake_opt_1', ST.wakeVoice?THEME_SEL[ST.theme]:THEME_UNSEL[ST.theme], ST.wakeVoice); colr('std_wake_lbl_1', ST.wakeVoice?'#FFFFFF':'#93A9C4');
+  opt('per_theme',4,ST.theme);
+  txt('per_theme_lbl_0','深蓝'); txt('per_theme_lbl_1','灰黑'); txt('per_theme_lbl_2','墨绿'); txt('per_theme_lbl_3','暮紫');
+  for(let i=0;i<4;i++) bdc('wp_btn_'+i, ST.wp===i?THEMES[ST.theme].accent:THEMES[ST.theme].edge);
+  txt('disp_bright_val', ST.bright+'%');
+  const bs=el('disp_brightness_slider'); if(bs&&bs._sl) setSliderVal(bs,ST.bright);
+  // 系统音量小框 = 静音开关：静音时「静音」+暗红底，正常显示音量%
+  txt('sound_vol_val', ST.mute?'静音':ST.alertVol+'%');
+  colr('sound_vol_val', ST.mute?'#FF9DB0':'#FFFFFF');
+  bgc('sound_vol_btn', ST.mute?'#3A2230':'#1D4372');
+  bdc('sound_vol_btn', ST.mute?'#7A4553':THEMES[ST.theme].edge);
+  const ss=el('sound_vol_slider'); if(ss&&ss._sl) setSliderVal(ss,ST.alertVol);
+  txt('card_opa_val', ST.cardOpa+'%');
+  const cs=el('card_opa_slider'); if(cs&&cs._sl) setSliderVal(cs,ST.cardOpa);
+  // R36 主题联动：三个滑块指示色 = 主题强调色；百分比小框描边 = 主题描边色（原写死蓝色）
+  ['disp_brightness_slider','card_opa_slider','sound_vol_slider'].forEach(sid=>{
+    const sl=el(sid); if(sl&&sl._sl) sl._sl.ind.style.background=THEMES[ST.theme].accent;
+  });
+  ['disp_bright_val','card_opa_val'].forEach(lid=>{
+    const l=el(lid), box=l&&l.parentElement;
+    if(box && box._bdW){ box._bdC=THEMES[ST.theme].edge; applyBd(box); }
+  });
+  applyCardOpa();
+}
+// 全局卡片透明度：遍历所有页面全部带底色的控件（含卡片内小卡/圆键/图标盒/开关等），
+// 按 原始 bg_opa × 卡片透明度% 计算；排除待机屏保页、首次引导页与顶栏返回键
+const OPA_SKIP_PAGES={env_page:1, provision_page:1};
+// R42：整块保持实色的按键（开关/保存退出/恢复出厂）；选项组与场景/灯光激活态用 _keepOpaque 标记
+const OPA_KEEP_IDS=new Set(['settings_save_btn','settings_reset_btn']);
+const OPA_AC6=/^v2ac_(down|up|mode_btn|fan_btn|sleep_btn|power_btn)_[0-3]$/;
+function applyCardOpa(){
+  const k=(ST.cardOpa==null?50:ST.cardOpa)/100;
+  document.querySelectorAll('[id^="pg_"] .w').forEach(e=>{
+    const n=e._n;
+    if(!n || e._baseBg==null) return;
+    const pg=e.closest('.page');
+    const skipPg=!!(pg && OPA_SKIP_PAGES[pg.dataset.page||'']);
+    const nid=String(n.id||'');
+    if(OPA_KEEP_IDS.has(nid)) return;
+    // 顶栏返回键（页面一级按钮 x8 y8 56×40）不随卡片透明度变化
+    if(!skipPg && pg && e.parentElement===pg && n.t==='button' && n.x===8 && n.y===8 && n.w===56 && n.h===40) return;
+    // 三级左侧状态竖线与三键顶部横线与灯图标同色，不随卡片透明度变淡；
+    // 沉浸式音乐页、空调圆环页保持实色（圆环与圆点尤其不能被冲淡）；空调三级六键背景随透明度
+    if(!skipPg && nid && (nid.startsWith('v2_bar_') || nid.startsWith('hcp_line_') ||
+                nid.startsWith('v2div_') || nid.startsWith('v2mp_') ||
+                (nid.startsWith('v2ac_') && !OPA_AC6.test(nid)))) return;
+    const a=(e._baseA==null?1:e._baseA)*((skipPg||e._keepOpaque)?1:k);
+    e.style.background=hexA(e._baseBg, a);
+  });
+}
+// 个性化主题切换：四套卡片配色（深蓝/灰黑/深绿/暮紫）统一作用于所有卡片
+const THEME_SEL=['#2A5A8C','#3D4552','#2C5A44','#5B3E86'];
+const THEME_UNSEL=['#0F2038','#1B2026','#142B21','#211632'];
+function applyCardTheme(){
+  document.querySelectorAll('[id^="pg_"] .w').forEach(e=>{
+    const n=e._n;
+    if(n && n.c4 && e._baseBg!=null && n.c4.indexOf(e._baseBg)>=0){
+      e._baseBg = n.c4[ST.theme] || n.c4[0];
+    }
+  });
+  applySettings();
+  for(let i=0;i<4;i++){
+    const e=el('per_theme_opt_'+i);
+    if(e){ e._keepOpaque=(i===ST.theme); e._baseBg=(i===ST.theme)?THEME_SEL[ST.theme]:THEME_UNSEL[ST.theme]; e.style.backgroundColor=cardBg(e,e._baseBg); }
+    colr('per_theme_lbl_'+i, i===ST.theme?'#FFFFFF':'#93A9C4');
+  }
+  // R47 场景二级英文副标题：激活白 / 未激活随主题强调色（主题切换立即生效，未下发状态按未激活）
+  for(let k=0;k<6;k++){
+    const sv=ST.states[k], has=(sv==='0'||sv==='1'), on=(sv==='1');
+    const act=has?((k===3||k===5)?!on:on):false;
+    colr('v2_scene_en_'+k, act?'#FFFFFF':THEMES[ST.theme].accent);
+  }
+  // R58 灯光/窗帘二级英文副标题：与场景一致，随主题强调色（房间入口无激活态）
+  for(let k=0;k<6;k++){
+    colr('v2_light_en_'+k, THEMES[ST.theme].accent);
+    colr('v2_cab_en_'+k, THEMES[ST.theme].accent);
+  }
+  applyCardOpa();
+  document.querySelectorAll('[data-softbd]').forEach(e=>applyBd(e));
+  applyMusicPlayer();
+}
+
+// 运行时配置名称（cfg_names[49]）同步到各标签；标题后缀取固件 on_load 里的拼接字面量
+function sfx(id, fb){ const b=MODEL.names&&MODEL.names[id]; return (b && b.suffix)?b.suffix:fb; }
+function updateNames(){
+  const N=ST.cfgNames;
+  for(let i=0;i<6;i++){ txt('scene_name_'+i, N[i]); txt('light_room_name_'+i, N[6+i]); txt('cab_name_'+i, N[12+i]); }
+  for(let i=0;i<6;i++) txt('cab_title_'+i, N[12+i]+'窗帘');
+  for(let i=0;i<4;i++){
+    txt('ac_name_'+i, N[18+i]);
+    txt('ac_detail_name_'+i, N[18+i]+sfx('ac_detail_name_'+i,'空调'));
+    txt('ac_detail_title_'+i, N[18+i]+sfx('ac_detail_title_'+i,'空调 · 控制'));
+  }
+  for(let i=0;i<25;i++) txt(LG_IDS[i], N[22+i]);
+  txt('music_name_0', N[47]); txt('music_name_1', N[48]);
+  txt('music_title_lbl', '音乐'); txt('audio_title_lbl', N[48]);
+}
+
+/* ================= 滑块 ================= */
+function setSliderVal(slEl, v){
+  const s=slEl._sl; if(!s) return;
+  const pct=Math.max(0,Math.min(1,(v-s.min)/(s.max-s.min||1)));
+  const w=slEl.clientWidth||0;
+  const pl=s.pl||0, pr=s.pr||0;       // 固件 MAIN 部件 pad_left/pad_right：指示区与圆钮行程按此内缩（lv_bar/lv_slider v9）
+  if(w>pl+pr+2){
+    const x=pl+pct*(w-pl-pr);         // 圆钮圆心 = 指示区端点（与 LVGL 一致，不再额外按圆钮半径内缩）
+    s.kn.style.left=x+'px';
+    s.ind.style.left=pl+'px';         // 蓝条起点与灰轨（含 padding）起点一致
+    s.ind.style.width=Math.max(0,x-pl)+'px';
+  } else {
+    s.kn.style.left=(pct*100)+'%';
+    s.ind.style.width=(pct*100)+'%';
+  }
+  s.val=v;
+}
+function bindSlider(slEl){
+  const n=slEl._n, s=slEl._sl;
+  setSliderVal(slEl, s.val);
+  const upd=(clientX,final)=>{
+    const r=slEl.getBoundingClientRect();
+    let pct=(clientX-r.left)/r.width; pct=Math.max(0,Math.min(1,pct));
+    const v=Math.round(s.min+pct*(s.max-s.min));
+    setSliderVal(slEl,v);
+    onSlide(n.id, v, final);
+  };
+  slEl.addEventListener('pointerdown',e=>{ e.preventDefault(); try{slEl.setPointerCapture(e.pointerId);}catch(_){} upd(e.clientX,false); });
+  slEl.addEventListener('pointermove',e=>{ if(e.buttons) upd(e.clientX,false); });
+  slEl.addEventListener('pointerup',e=>{ upd(e.clientX,true); });
+}
+function onSlide(id,v,final){
+  if(id==='disp_brightness_slider'){ ST.bright=v; txt('disp_bright_val',v+'%'); if(final) applyHome(); }
+  else if(id==='sound_vol_slider'){
+    ST.alertVol=v; if(v>0) ST.mute=false;   // 拖动音量自动解除静音
+    applySettings(); applyHome();
+    if(final) toast('系统音量 '+v+'%'+(ST.mute?'（静音）':''));
+  }
+  else if(id==='card_opa_slider'){ ST.cardOpa=v; txt('card_opa_val',v+'%'); applyCardOpa(); }
+  else if(id==='music_vol_slider'){ ST.media[0].vol=v; applyMedia(); if(final) toast('media_player.esplayer_main · volume_set '+(v/100).toFixed(2)); }
+  else if(id==='audio_vol_slider'){ ST.media[1].vol=v; applyMedia(); if(final) toast('media_player.hifi_usb_audio · volume_set '+(v/100).toFixed(2)); }
+}
+
+/* ================= 点击 / 事件分派 ================= */
+const TOGGLES={
+  disp_night_btn:['night','夜间模式'],
+  disp_autonight_btn:['autoNight','自动夜间模式'],
+  standby_auto_btn:['autoSleep','待机屏保'],
+  std_24h_btn:['h24','24 小时制'],
+  sound_touch_btn:['touchSound','触摸反馈音'],
+  sound_voice_btn:['voiceSound','语音识别提示音'],
+  sound_vol_btn:['mute','系统静音'],
+  btn_home_volume:['mute','系统静音']
+};
+function onNodeClick(n){
+  // 1) 设置页按 id 绑定
+  if(n.id && handleSettingId(n.id)) return;
+  // 2) 页面跳转
+  if(n.act){
+    for(const a of n.act){ if(a.go){ showPage(a.go); return; } }
+    for(const a of n.act){ if(a.ev){ handleEv(a); return; } }
+  }
+  // 3) 设置-系统信息两枚维护按钮（无 id，只有 lambda）
+  if(n.id==='__none__') return;
+  if(ST.page==='settings_system' && n.t==='button'){
+    let s=''; (n.k||[]).forEach(c=>{ if(c.t==='label') s+=c.text||''; });
+    if(s.indexOf('恢复出厂')>=0){ toast('hcp_cfg::clear_saved() + esp_restart()（清按键配置并重启）'); return; }
+    if(s.indexOf('重启设备')>=0){ toast('esp_restart()'); return; }
+  }
+}
+function handleSettingId(id){
+  let m;
+  if(TOGGLES[id]){
+    const [field,label]=TOGGLES[id];
+    ST[field]=!ST[field]; applySettings(); applyHome();
+    if(id==='std_24h_btn') tick();
+    toast(label+'：'+(ST[field]?'开':'关'));
+    return true;
+  }
+  // 沉浸式音乐播放页：Zone 切换 / 音源切换 / 交互热区（音量、进度由指针事件单独处理）
+  if(id==='v2mp_zone1'||id==='v2mp_zone2'){
+    ST.mediaZone=(id==='v2mp_zone2')?1:0; applyMedia();
+    toast('音源 Zone'+(ST.mediaZone+1)+' → '+ST.cfgEntities[47+ST.mediaZone]);
+    return true;
+  }
+  if(id==='v2mp_src_btn'){
+    ST.mediaZone=1-(ST.mediaZone||0); applyMedia();
+    toast('音源切换 → '+ST.cfgEntities[47+ST.mediaZone]);
+    return true;
+  }
+  if(id==='v2mp_power_btn'){
+    mediaEv(1,'audio_power');   // 书房音响电源固定关联 Zone2，不随当前 Zone 漂移
+    return true;
+  }
+  if(id==='v2mp_vl_mute_hot'){ mediaEv(0,'mute_toggle'); return true; }
+  if(id==='v2mp_vr_mute_hot'){ mediaEv(1,'mute_toggle'); return true; }
+  if(id==='v2mp_vl_hot'||id==='v2mp_vr_hot'||id==='v2mp_prog_hot') return true;
+  if((m=id.match(/^std_style_opt_(\d)$/))){ ST.standbyStyle=+m[1]; applySettings(); applyStandby(); toast('待机样式：'+['环境','时钟','背景图'][+m[1]]); return true; }
+  if((m=id.match(/^std_time_opt_(\d)$/))){ ST.sleepTimeout=[60,180,300,0][+m[1]]; applySettings(); toast('熄屏超时：'+['1分钟','3分钟','5分钟','从不'][+m[1]]); return true; }
+  if((m=id.match(/^std_wake_opt_(\d)$/))){
+    const i=+m[1];
+    if(i===2){ toast('人体存在传感器：本板无 PIR，已置灰不可用'); return true; }
+    if(i===0){ ST.wakeTouch=!ST.wakeTouch; } else { ST.wakeVoice=!ST.wakeVoice; }
+    applySettings(); toast((i===0?'触摸':'语音')+'唤醒：'+(i===0?ST.wakeTouch:ST.wakeVoice?'开':'关'));
+    return true;
+  }
+  if((m=id.match(/^per_theme_opt_(\d)$/))){ ST.theme=+m[1]; applyWall(); applyCardTheme(); applyHome(); applyStandby(); toast('主题：'+THEMES[+m[1]].name); return true; }
+  if((m=id.match(/^wp_btn_(\d)$/))){ ST.wp=+m[1]; applyWall(); applySettings(); toast('壁纸：'+WP_NAMES[+m[1]]); return true; }
+  return false;
+}
+function nameOfSlot(slot){
+  if(slot<6) return ST.cfgNames[slot];
+  if(slot<12) return ST.cfgNames[slot];
+  if(slot<18) return ST.cfgNames[slot];
+  if(slot<22) return ST.cfgNames[slot]+'空调';
+  return ST.cfgNames[slot];
+}
+function handleEv(a){
+  // 沉浸式音乐页的媒体事件（播控/封面/循环）统一作用于当前激活 Zone 的实体
+  if(ST.page==='player_music_page' && (a.slot===47||a.slot===48))
+    a={ev:a.ev, slot:47+(ST.mediaZone||0), value:a.value};
+  const ev=a.ev, slot=a.slot;
+  if(ev==='tap'){
+    if(slot<=5){
+      const S=ST.states;
+      if(slot===0||slot===2||slot===4){ [0,2,4].forEach(k=>S[k]=(k===slot)?'1':'0'); }
+      else S[slot]=S[slot]==='1'?'0':'1';
+      applyStates();
+      toast('esphome.hcp_scene_press · slot '+slot+' → '+svcOf(ST.cfgEntities[slot])+' '+ST.cfgEntities[slot]);
+      return;
+    }
+    if(slot>=22 && slot<=46){
+      ST.states[slot]=ST.states[slot]==='1'?'0':'1';
+      applyStates();
+      toast(ST.cfgEntities[slot]+' · '+(ST.states[slot]==='1'?'turn_on':'turn_off'));
+      return;
+    }
+  }
+  if(slot>=18 && slot<=21){ acEv(slot-18, ev); return; }
+  if(slot>=12 && slot<=17){ curtainEv(slot-12, ev); return; }
+  if(slot===47 || slot===48){ mediaEv(slot-47, ev, a.value); return; }
+}
+function svcOf(ent){
+  const d=(ent||'').split('.')[0];
+  if(d==='script') return 'script.turn_on';
+  if(d==='button'||d==='input_button') return d+'.press';
+  if(d==='scene') return 'scene.turn_on';
+  if(d==='media_player') return 'media_player.media_play_pause';
+  if(['switch','light','cover','fan','input_boolean'].includes(d)) return d+'.toggle';
+  return 'homeassistant.turn_on';
+}
+function acEv(i, ev, value){
+  const a=ST.ac[i];
+  const ACT={beep_toggle:'toggle_prompt_tone',disp_toggle:'toggle_screen_display',turn_off:'turn_off',temp_down:'temperature -1',temp_up:'temperature +1',
+             temp_arc:'temperature set',mode_cycle:'hvac_mode cycle',sleep_toggle:'toggle_sleep_mode',power_toggle:'turn_on/off',
+             mode_cool:'hvac_mode cool',mode_heat:'hvac_mode heat',fan_cycle:'fan_cycle',fan_low:'fan low',fan_medium:'fan medium',fan_high:'fan high'};
+  switch(ev){
+    case 'beep_toggle': a.beep=a.beep==='1'?'0':'1'; break;
+    case 'disp_toggle': a.disp=a.disp==='1'?'0':'1'; break;
+    case 'turn_off': a.mode='off'; ST.states[18+i]='0'; break;
+    case 'temp_down': a.temp=String(Math.max(16,(parseInt(a.temp,10)||26)-1)); break;
+    case 'temp_up': a.temp=String(Math.min(32,(parseInt(a.temp,10)||26)+1)); break;
+    case 'temp_arc': a.temp=String(Math.max(16,Math.min(32,parseInt(value||'26',10)))); if(a.mode==='off'){ a.mode='cool'; ST.states[18+i]='C'; } break;
+    case 'mode_cycle': {
+      const seq=['cool','heat','dry','fan','auto','off'];
+      a.mode=seq[(seq.indexOf(a.mode)+1)%seq.length];
+      ST.states[18+i]=a.mode==='heat'?'H':(a.mode==='off'?'0':'C');
+      if(a.mode!=='off') a.lastMode=a.mode;
+      break;
+    }
+    case 'sleep_toggle': a.sleep=!a.sleep; break;
+    case 'power_toggle':
+      if(a.mode==='off'){ a.mode=a.lastMode||'cool'; ST.states[18+i]=a.mode==='heat'?'H':'C'; }
+      else { a.lastMode=a.mode; a.mode='off'; ST.states[18+i]='0'; }
+      break;
+    case 'mode_cool': a.mode='cool'; ST.states[18+i]='C'; if(a.temp==='--') a.temp='26'; if(a.room==='--') a.room='27.0'; break;
+    case 'mode_heat': a.mode='heat'; ST.states[18+i]='H'; if(a.temp==='--') a.temp='24'; if(a.room==='--') a.room='22.0'; break;
+    case 'fan_cycle': a.fan={auto:'low',low:'medium',medium:'high',high:'auto'}[a.fan||'auto']; break;
+    case 'fan_low': a.fan='low'; break;
+    case 'fan_medium': a.fan='medium'; break;
+    case 'fan_high': a.fan='high'; break;
+  }
+  applyAc(); applyStates();
+  toast(ST.cfgEntities[18+i]+' · '+(ACT[ev]||ev));
+}
+function curtainEv(j, ev){
+  const k=12+j;
+  if(ev==='open_cover'){ ST.states[k]='1'; ST.states[k+0]=ST.states[k]; }
+  if(ev==='close_cover'){ ST.states[k]='0'; }
+  applyStates();
+  toast(ST.cfgEntities[12+j]+' · '+ev);
+}
+const TITLES=[[
+  '稻香 - 周杰伦','晴天 - 周杰伦','夜曲 - 周杰伦','七里香 - 周杰伦'
+],[
+  '天空之城 - 久石让','卡农 - 帕赫贝尔','菊次郎的夏天 - 久石让'
+]];
+function mediaEv(i, ev, value){
+  const m=ST.media[i];
+  const ent=ST.cfgEntities[47+i];
+  switch(ev){
+    case 'vol_up': m.vol=Math.min(100,m.vol+5); break;
+    case 'vol_down': m.vol=Math.max(0,m.vol-5); break;
+    case 'vol_set': m.vol=Math.max(0,Math.min(100,parseInt(value||'50',10))); break;
+    case 'repeat_all': m.repeat=(m.repeat==='all')?'off':'all'; break;
+    case 'repeat_one': m.repeat=(m.repeat==='one')?'off':'one'; break;
+    case 'shuffle_toggle': m.shuffle=!m.shuffle; break;
+    case 'play_pause': m.state=(m.state==='playing')?'paused':'playing'; break;
+    case 'previous': { const l=TITLES[i]; const idx=l.indexOf(m.title); m.title=l[(idx<0?0:idx-1+l.length)%l.length]; m.pos=0; break; }
+    case 'next':     { const l=TITLES[i]; const idx=l.indexOf(m.title); m.title=l[(idx<0?0:idx+1)%l.length]; m.pos=0; break; }
+    case 'audio_power': m.power=!m.power; applyMedia(); toast('switch.cmpower_w1_slave_switch · '+(m.power?'开':'关')); return;
+    case 'mute_toggle': m.mute=!m.mute; break;
+  }
+  applyMedia();
+  const evTxt={vol_up:'volume_set +5',vol_down:'volume_set -5',vol_set:'volume_set',repeat_all:'repeat_set',repeat_one:'repeat_set',shuffle_toggle:'shuffle_set',play_pause:'media_play_pause',previous:'media_previous_track',next:'media_next_track',mute_toggle:'volume_mute'}[ev]||ev;
+  toast(ent+' · '+evTxt);
+}
+
+/* ================= 时钟 / 日期 / 天气演示值 ================= */
+function tick(){
+  const d=new Date();
+  const wd=['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+  const md=`${d.getMonth()+1}月${d.getDate()}日 ${wd}`;
+  let hr=d.getHours(); if(!ST.h24) hr=(hr%12===0?12:hr%12);
+  const hh=String(hr).padStart(2,'0'), mm=String(d.getMinutes()).padStart(2,'0');
+  txt('home_date_label', `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${wd}`);
+  txt('home_clock_label', hh+':'+mm);
+  document.querySelectorAll('[id^="tb_time_"]').forEach(e=>txt(e.id, hh+':'+mm));
+  txt('home_lunar_label', '农历'+lunarText(d));
+  envTexts();
+  applyHome();
+}
+
+/* ================= 侧栏 & 配置后台 ================= */
+function buildSide(){
+  const jump=$('jump');
+  const quick=['boot_page','home_page','scene_page','light_page','light_keting_page','curtain_page','cab_0_page','climate_page','ac_0_page','player_music_page','settings_page','settings_display','settings_standby','settings_personal','settings_sound','settings_system','settings_hardware','env_page','provision_page'];
+  jump.innerHTML=quick.map(p=>`<button data-p="${p}" onclick="showPage('${p}')">${MODEL.titles[p]||p}</button>`).join('');
+  $('wpick').innerHTML=WALLPAPERS.map((w,i)=>`<button data-i="${i}" onclick="setWp(${i})">${WP_NAMES[i]}</button>`).join('');
+  $('tpick').innerHTML=THEMES.map((t,i)=>`<button data-i="${i}" onclick="setTheme(${i})">${t.name}</button>`).join('');
+  $('spick').innerHTML=['环境','时钟','背景图'].map((n,i)=>`<button data-i="${i}" onclick="setStandby(${i})">${n}</button>`).join('');
+}
+function setWp(i){ ST.wp=i; applyWall(); applySettings(); toast('壁纸：'+WP_NAMES[i]); }
+function setTheme(i){ ST.theme=i; applyWall(); applyCardTheme(); applyHome(); applyStandby(); toast('主题：'+THEMES[i].name); }
+function setStandby(i){ ST.standbyStyle=i; applySettings(); applyStandby(); showPage('env_page'); toast('待机样式：'+['环境','时钟','背景图'][i]); }
+
+/* 配置后台：49 键（与 include/hcp_config.h 槽位一致） */
+const CFG_KEY='hcp_runtime_cfg_v2';
+const CFG_GROUPS=[
+  {key:'scene', name:'场景', from:0, to:5},
+  {key:'light', name:'灯光房间', from:6, to:11},
+  {key:'curtain', name:'窗帘房间', from:12, to:17},
+  {key:'climate', name:'空调房间', from:18, to:21},
+  {key:'ldet', name:'灯光三级', from:22, to:46},
+  {key:'media', name:'音乐', from:47, to:48}
+];
+let cfgCur='scene';
+function cfgLoad(){
+  try{
+    const o=JSON.parse(localStorage.getItem(CFG_KEY)||'{}')||{};
+    if(Array.isArray(o.names)) o.names.forEach((v,i)=>{ if(typeof v==='string'&&v) ST.cfgNames[i]=v; });
+    if(Array.isArray(o.entities)) o.entities.forEach((v,i)=>{ if(typeof v==='string') ST.cfgEntities[i]=v; });
+  }catch(e){}
+}
+function renderCfgTabs(){
+  $('cfg-tabs').innerHTML=CFG_GROUPS.map(g=>`<button class="${g.key===cfgCur?'sel':''}" onclick="cfgCur='${g.key}';renderCfgTabs();renderCfgList()">${g.name}</button>`).join('');
+}
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function renderCfgList(){
+  const g=CFG_GROUPS.find(x=>x.key===cfgCur);
+  let rows='<div class="cfg-hd"><span>#</span><span>按键名称</span><span>关联实体（留空=未绑定）</span></div>';
+  for(let i=g.from;i<=g.to;i++){
+    rows+=`<div class="cfg-item"><span class="no">${i}</span>`+
+      `<input value="${esc(ST.cfgNames[i])}" data-i="${i}" data-f="name" placeholder="默认：${esc(CFG_DEF.names[i])}">`+
+      `<input class="ent-in" value="${esc(ST.cfgEntities[i])}" data-i="${i}" data-f="entity" placeholder="留空=未绑定">`+
+      `</div>`;
+  }
+  $('cfg-list').innerHTML=rows;
+}
+function cfgApply(){
+  document.querySelectorAll('#cfg-list input').forEach(inp=>{
+    const i=+inp.dataset.i, f=inp.dataset.f, v=inp.value.trim();
+    if(f==='name') ST.cfgNames[i]=v||CFG_DEF.names[i];
+    else ST.cfgEntities[i]=v;
+  });
+  localStorage.setItem(CFG_KEY, JSON.stringify({names:ST.cfgNames, entities:ST.cfgEntities}));
+  updateNames(); document.fonts.ready.then(relayoutAll);
+  toast('已应用 · 屏幕名称已按 set_panel_config 刷新');
+}
+function cfgReset(){
+  ST.cfgNames=CFG_DEF.names.slice(); ST.cfgEntities=CFG_DEF.entities.slice();
+  localStorage.setItem(CFG_KEY, JSON.stringify({names:ST.cfgNames, entities:ST.cfgEntities}));
+  renderCfgList(); updateNames(); document.fonts.ready.then(relayoutAll);
+  toast('已恢复参考工程默认配置（49 键）');
+}
+function cfgExport(){
+  const out=$('cfg-out');
+  const parts=[];
+  for(let i=0;i<49;i++) parts.push(`  ${i}: ${ST.cfgNames[i]} | ${ST.cfgEntities[i]}`);
+  out.textContent='# HCP 配置槽位（v1|名|实体;... 顺序 = include/hcp_config.h）\n'+parts.join('\n');
+  out.style.display='block';
+}
+
+/* ================= 初始化 ================= */
+buildAll();
+buildSide();
+cfgLoad();
+tick();
+applyWall();
+applySettings();
+applyCardTheme();
+applyStandby();
+applyStates();
+applyAc();
+applyMedia();
+updateNames();
+renderCfgTabs();
+renderCfgList();
+// 深链：index.html#ac_0_page 可直接打开指定页面
+function initialPage(){
+  const h=(location.hash||'').replace(/^#/,'');
+  if(h && MODEL.pages.some(p=>p.id===h)) return h;
+  const q=new URLSearchParams(location.search).get('page');
+  if(q && MODEL.pages.some(p=>p.id===q)) return q;
+  return 'home_page';
+}
+showPage(initialPage());
+window.addEventListener('hashchange',()=>{ const h=(location.hash||'').replace(/^#/,''); if(h) showPage(h); });
+setInterval(tick,1000);
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(()=>{ relayoutAll(); });
+}
+</script>
+</body>
+</html>

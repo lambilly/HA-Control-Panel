@@ -1,0 +1,433 @@
+# HCP page_scene — 场景二级（v2 改版 2026-12-25 已落地，自动生成勿手改）
+lvgl:
+  pages:
+  - id: scene_page
+    bg_color: 0x0A0F18
+    bg_opa: 0%
+    scrollbar_mode: 'OFF'
+    on_load:
+    - lambda: id(hcp_current_page) = 1;
+    - lvgl.label.update:
+        id: scene_name_0
+        text: !lambda 'return id(cfg_names)[0];'
+    - lvgl.label.update:
+        id: scene_name_1
+        text: !lambda 'return id(cfg_names)[1];'
+    - lvgl.label.update:
+        id: scene_name_2
+        text: !lambda 'return id(cfg_names)[2];'
+    - lvgl.label.update:
+        id: scene_name_3
+        text: !lambda 'return id(cfg_names)[3];'
+    - lvgl.label.update:
+        id: scene_name_4
+        text: !lambda 'return id(cfg_names)[4];'
+    - lvgl.label.update:
+        id: scene_name_5
+        text: !lambda 'return id(cfg_names)[5];'
+    widgets:
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        bg_opa: 80%
+        x: 16
+        y: 8
+        width: 56
+        height: 40
+        bg_color: 0x1B3A5E
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 5
+        on_press:
+        - lvgl.page.show: home_page
+        widgets:
+        - label:
+            text: 󰅁
+            align: CENTER
+            text_font: mdi_icons_36
+            text_color: 0xFFFFFF
+    - label:
+        text: 场景
+        align: TOP_MID
+        y: 12
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        id: hcp_btn_0
+        x: 28
+        y: 82
+        width: 200
+        height: 108
+        bg_color: 0x16345C
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 5
+        on_press:
+        - lambda: "// 按下即时反相高亮（button 类场景无持久状态，状态回灌不覆盖 0/2/4）\n{\n  const uint32_t sc_col[6] = {0xFFA726, 0x59D98B, 0xB39DFF, 0x4FD8FA, 0xFF5252, 0xFFD54F};\n  lv_obj_t *b[6] = {id(hcp_btn_0), id(hcp_btn_1), id(hcp_btn_2), id(hcp_btn_3), id(hcp_btn_4), id(hcp_btn_5)};\n  lv_obj_t *ln[6] = {id(v2_bar_0), id(v2_bar_1), id(v2_bar_2), id(v2_bar_3), id(v2_bar_4), id(v2_bar_5)};\n  lv_obj_t *ic[6] = {id(hcp_icon_0), id(hcp_icon_1), id(hcp_icon_2), id(hcp_icon_3), id(hcp_icon_4), id(hcp_icon_5)};\n  for (int k = 0; k < 6; k++) {\n    if (k != 0 && k != 2 && k != 4) continue;  // 只改回家/休息/离家，别覆盖电视/语音/感应状态色\n    bool act = (k == 0);\n    lv_obj_set_style_bg_color(b[k], lv_color_hex(act ? sc_col[k] : hcp_pal::map(id(hcp_theme), 0x16345C)), 0);\n    lv_obj_set_style_bg_opa(b[k], (lv_opa_t)(act ? 255 : (255 * id(hcp_card_opa) / 100)), 0);\n    lv_obj_set_style_border_color(b[k], lv_color_hex(act ? sc_col[k] : hcp_pal::pal(id(hcp_theme)).edge), 0);\n    lv_obj_set_style_bg_color(ln[k], lv_color_hex(act ? 0xFFFFFF : sc_col[k]), 0);\n    lv_obj_set_style_text_color(ic[k], lv_color_hex(act ? 0xFFFFFF : sc_col[k]), 0);\n  }\n}"
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '0'
+              entity: return id(cfg_entities)[0];
+        widgets:
+        - label:
+            align: CENTER
+            y: 0
+            id: hcp_icon_0
+            text: 󰠦
+            text_font: mdi_icons_44
+            text_color: 0xFFA726
+            x: -33
+        - label:
+            align: RIGHT_MID
+            y: -10
+            id: scene_name_0
+            text: 回家
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+            x: -20
+        - label:
+            id: v2_scene_en_0
+            text: Back Home
+            align: RIGHT_MID
+            x: -20
+            y: 18
+            text_font: ui_font_small
+            text_color: 0x4FC3F7
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: LEFT_MID
+            x: 18
+            y: 0
+            width: 3
+            height: 72
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: v2_bar_0
+            bg_color: 0x8AA6C8
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        id: hcp_btn_1
+        x: 252
+        y: 82
+        width: 200
+        height: 108
+        bg_color: 0x16345C
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 5
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '1'
+              entity: return id(cfg_entities)[1];
+        widgets:
+        - label:
+            align: CENTER
+            y: 0
+            id: hcp_icon_1
+            text: 󰠻
+            text_font: mdi_icons_44
+            text_color: 0x59D98B
+            x: -33
+        - label:
+            align: RIGHT_MID
+            y: -10
+            id: scene_name_1
+            text: 电视
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+            x: -20
+        - label:
+            id: v2_scene_en_1
+            text: TV Time
+            align: RIGHT_MID
+            x: -20
+            y: 18
+            text_font: ui_font_small
+            text_color: 0x4FC3F7
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: LEFT_MID
+            x: 18
+            y: 0
+            width: 3
+            height: 72
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: v2_bar_1
+            bg_color: 0x8AA6C8
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        id: hcp_btn_2
+        x: 28
+        y: 214
+        width: 200
+        height: 108
+        bg_color: 0x16345C
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 5
+        on_press:
+        - lambda: "// 按下即时反相高亮（button 类场景无持久状态，状态回灌不覆盖 0/2/4）\n{\n  const uint32_t sc_col[6] = {0xFFA726, 0x59D98B, 0xB39DFF, 0x4FD8FA, 0xFF5252, 0xFFD54F};\n  lv_obj_t *b[6] = {id(hcp_btn_0), id(hcp_btn_1), id(hcp_btn_2), id(hcp_btn_3), id(hcp_btn_4), id(hcp_btn_5)};\n  lv_obj_t *ln[6] = {id(v2_bar_0), id(v2_bar_1), id(v2_bar_2), id(v2_bar_3), id(v2_bar_4), id(v2_bar_5)};\n  lv_obj_t *ic[6] = {id(hcp_icon_0), id(hcp_icon_1), id(hcp_icon_2), id(hcp_icon_3), id(hcp_icon_4), id(hcp_icon_5)};\n  for (int k = 0; k < 6; k++) {\n    if (k != 0 && k != 2 && k != 4) continue;  // 只改回家/休息/离家，别覆盖电视/语音/感应状态色\n    bool act = (k == 2);\n    lv_obj_set_style_bg_color(b[k], lv_color_hex(act ? sc_col[k] : hcp_pal::map(id(hcp_theme), 0x16345C)), 0);\n    lv_obj_set_style_bg_opa(b[k], (lv_opa_t)(act ? 255 : (255 * id(hcp_card_opa) / 100)), 0);\n    lv_obj_set_style_border_color(b[k], lv_color_hex(act ? sc_col[k] : hcp_pal::pal(id(hcp_theme)).edge), 0);\n    lv_obj_set_style_bg_color(ln[k], lv_color_hex(act ? 0xFFFFFF : sc_col[k]), 0);\n    lv_obj_set_style_text_color(ic[k], lv_color_hex(act ? 0xFFFFFF : sc_col[k]), 0);\n  }\n}"
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '2'
+              entity: return id(cfg_entities)[2];
+        widgets:
+        - label:
+            align: CENTER
+            y: 0
+            id: hcp_icon_2
+            text: 󰖔
+            text_font: mdi_icons_44
+            text_color: 0xB39DFF
+            x: -33
+        - label:
+            align: RIGHT_MID
+            y: -10
+            id: scene_name_2
+            text: 休息
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+            x: -20
+        - label:
+            id: v2_scene_en_2
+            text: Rest Time
+            align: RIGHT_MID
+            x: -20
+            y: 18
+            text_font: ui_font_small
+            text_color: 0x4FC3F7
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: LEFT_MID
+            x: 18
+            y: 0
+            width: 3
+            height: 72
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: v2_bar_2
+            bg_color: 0x8AA6C8
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        id: hcp_btn_3
+        x: 252
+        y: 214
+        width: 200
+        height: 108
+        bg_color: 0x16345C
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 5
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '3'
+              entity: return id(cfg_entities)[3];
+        widgets:
+        - label:
+            align: CENTER
+            y: 0
+            id: hcp_icon_3
+            text: 󰃦
+            text_font: mdi_icons_44
+            text_color: 0x4FD8FA
+            x: -33
+        - label:
+            align: RIGHT_MID
+            y: -10
+            id: scene_name_3
+            text: 语音
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+            x: -20
+        - label:
+            id: v2_scene_en_3
+            text: Voice Switch
+            align: RIGHT_MID
+            x: -20
+            y: 18
+            text_font: ui_font_small
+            text_color: 0x4FC3F7
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: LEFT_MID
+            x: 18
+            y: 0
+            width: 3
+            height: 72
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: v2_bar_3
+            bg_color: 0x8AA6C8
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        id: hcp_btn_4
+        x: 28
+        y: 346
+        width: 200
+        height: 108
+        bg_color: 0x16345C
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 5
+        on_press:
+        - lambda: "// 按下即时反相高亮（button 类场景无持久状态，状态回灌不覆盖 0/2/4）\n{\n  const uint32_t sc_col[6] = {0xFFA726, 0x59D98B, 0xB39DFF, 0x4FD8FA, 0xFF5252, 0xFFD54F};\n  lv_obj_t *b[6] = {id(hcp_btn_0), id(hcp_btn_1), id(hcp_btn_2), id(hcp_btn_3), id(hcp_btn_4), id(hcp_btn_5)};\n  lv_obj_t *ln[6] = {id(v2_bar_0), id(v2_bar_1), id(v2_bar_2), id(v2_bar_3), id(v2_bar_4), id(v2_bar_5)};\n  lv_obj_t *ic[6] = {id(hcp_icon_0), id(hcp_icon_1), id(hcp_icon_2), id(hcp_icon_3), id(hcp_icon_4), id(hcp_icon_5)};\n  for (int k = 0; k < 6; k++) {\n    if (k != 0 && k != 2 && k != 4) continue;  // 只改回家/休息/离家，别覆盖电视/语音/感应状态色\n    bool act = (k == 4);\n    lv_obj_set_style_bg_color(b[k], lv_color_hex(act ? sc_col[k] : hcp_pal::map(id(hcp_theme), 0x16345C)), 0);\n    lv_obj_set_style_bg_opa(b[k], (lv_opa_t)(act ? 255 : (255 * id(hcp_card_opa) / 100)), 0);\n    lv_obj_set_style_border_color(b[k], lv_color_hex(act ? sc_col[k] : hcp_pal::pal(id(hcp_theme)).edge), 0);\n    lv_obj_set_style_bg_color(ln[k], lv_color_hex(act ? 0xFFFFFF : sc_col[k]), 0);\n    lv_obj_set_style_text_color(ic[k], lv_color_hex(act ? 0xFFFFFF : sc_col[k]), 0);\n  }\n}"
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '4'
+              entity: return id(cfg_entities)[4];
+        widgets:
+        - label:
+            align: CENTER
+            y: 0
+            id: hcp_icon_4
+            text: 󰩈
+            text_font: mdi_icons_44
+            text_color: 0xFF5252
+            x: -33
+        - label:
+            align: RIGHT_MID
+            y: -10
+            id: scene_name_4
+            text: 离家
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+            x: -20
+        - label:
+            id: v2_scene_en_4
+            text: Away Home
+            align: RIGHT_MID
+            x: -20
+            y: 18
+            text_font: ui_font_small
+            text_color: 0x4FC3F7
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: LEFT_MID
+            x: 18
+            y: 0
+            width: 3
+            height: 72
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: v2_bar_4
+            bg_color: 0x8AA6C8
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        id: hcp_btn_5
+        x: 252
+        y: 346
+        width: 200
+        height: 108
+        bg_color: 0x16345C
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 5
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '5'
+              entity: return id(cfg_entities)[5];
+        widgets:
+        - label:
+            align: CENTER
+            y: 0
+            id: hcp_icon_5
+            text: 󰶑
+            text_font: mdi_icons_44
+            text_color: 0xFFD54F
+            x: -33
+        - label:
+            align: RIGHT_MID
+            y: -10
+            id: scene_name_5
+            text: 感应
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+            x: -20
+        - label:
+            id: v2_scene_en_5
+            text: Motion Switch
+            align: RIGHT_MID
+            x: -20
+            y: 18
+            text_font: ui_font_small
+            text_color: 0x4FC3F7
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: LEFT_MID
+            x: 18
+            y: 0
+            width: 3
+            height: 72
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: v2_bar_5
+            bg_color: 0x8AA6C8
+    - label:
+        id: tb_time_scene
+        align: TOP_RIGHT
+        x: -16
+        y: 16
+        text: '20:58'
+        text_font: ui_font_song_sm
+        text_color: 0xBFD4EA

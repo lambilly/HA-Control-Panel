@@ -1,0 +1,673 @@
+# HCP 音乐（2026-12-25 沉浸式改版落地；原 music_page 音乐二级 / player_audio_page 书房音响三级并入本页）
+#   · 全屏无外框：左上透明返回热区与真实返回键同区域（x16 y8 56×40），整页空白处可下滑返回首页（v2mp_swipe_bg 手势）
+#   · 顶部条：Zone1 客厅 / Zone2 书房胶囊 + 右上 playlist 圆键（仅切换当前 Zone；槽位 47/48）
+#   · 左右竖音量条 = Zone1 / Zone2 音量（点按/拖动实时改本地缓存，松手 commit vol_set）；当前 Zone 高亮绿/粉
+#   · 中部 200px 三层圆封面（随 Zone 绿/粉、播放亮/暂停暗，点按播放暂停）；信息行循环/顺序播放/书房排插电源
+#   · 曲名 16px 全字库 ui_font_song_sm 超长跑马灯；底部进度条 + 上一首/播放暂停/下一首
+#   · 运行时 hcp_media::players[0..1] + hcp_media_zone（默认 0 客厅）由 media_detail_refresh 刷新
+
+lvgl:
+  pages:
+    - id: player_music_page
+      bg_color: 0x0A0F18
+      bg_opa: 0%   # 透出 bottom_layer 全局壁纸（所有页面共用）
+      scrollbar_mode: "OFF"
+      on_load:
+        - lambda: |-
+            id(hcp_current_page) = 5;
+            hcp_media::dirty = true;
+        - script.execute: hcp_media_detail_refresh
+      widgets:
+        - button:
+            id: v2mp_swipe_bg
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 0
+            y: 0
+            width: 480
+            height: 480
+            bg_opa: 0%
+            border_width: 0
+            outline_width: 0
+            radius: 0
+            on_press:
+              - lambda: |-
+                  id(hcp_swipe_x0) = (int) point.x;
+                  id(hcp_swipe_y0) = (int) point.y;
+            on_pressing:
+              - lambda: |-
+                  if (id(hcp_swipe_y0) < 0) return;
+                  int dy = (int) point.y - id(hcp_swipe_y0);
+                  int dx = (int) point.x - id(hcp_swipe_x0);
+                  if (dx < 0) dx = -dx;
+                  if (dy > 70 && dx < 90) {
+                    id(hcp_swipe_y0) = -1;
+                    id(hcp_music_swipe_back).execute();
+                  }
+            on_release:
+              - lambda: |-
+                  id(hcp_swipe_y0) = 0;
+        - button:
+            id: v2mp_back_hot
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 16
+            y: 8
+            width: 56
+            height: 40
+            bg_opa: 0%
+            border_width: 0
+            outline_width: 0
+            radius: 0
+            on_press:
+              - lvgl.page.show: home_page
+        - button:
+            id: v2mp_zone1
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 153
+            y: 26
+            width: 94
+            height: 36
+            bg_color: 0x0F2038
+            bg_opa: cover
+            border_width: 1
+            border_color: 0x34557A
+            outline_width: 0
+            radius: 18
+            on_press:
+              - lambda: |-
+                  id(hcp_media_zone) = 0;
+                  hcp_media::dirty = true;
+              - script.execute: hcp_media_detail_refresh
+            widgets:
+            - label:
+                id: v2mp_zone1_icon
+                text: "󰎇"
+                x: 18
+                y: 0
+                align: LEFT_MID
+                text_font: mdi_icons_20
+                text_color: 0x93A9C4
+            - label:
+                id: v2mp_zone1_lbl
+                text: "客厅"
+                x: 42
+                y: 0
+                align: LEFT_MID
+                text_font: ui_font_song_sm
+                text_color: 0x93A9C4
+        - button:
+            id: v2mp_zone2
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 267
+            y: 26
+            width: 94
+            height: 36
+            bg_color: 0x0F2038
+            bg_opa: cover
+            border_width: 1
+            border_color: 0x34557A
+            outline_width: 0
+            radius: 18
+            on_press:
+              - lambda: |-
+                  id(hcp_media_zone) = 1;
+                  hcp_media::dirty = true;
+              - script.execute: hcp_media_detail_refresh
+            widgets:
+            - label:
+                id: v2mp_zone2_icon
+                text: "󰓃"
+                x: 18
+                y: 0
+                align: LEFT_MID
+                text_font: mdi_icons_20
+                text_color: 0x93A9C4
+            - label:
+                id: v2mp_zone2_lbl
+                text: "书房"
+                x: 42
+                y: 0
+                align: LEFT_MID
+                text_font: ui_font_song_sm
+                text_color: 0x93A9C4
+        - button:
+            id: v2mp_src_btn
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 408
+            y: 20
+            width: 48
+            height: 48
+            bg_opa: 0%
+            border_width: 0
+            outline_width: 0
+            radius: 0
+            on_press:
+              - lambda: |-
+                  id(hcp_media_zone) = (id(hcp_media_zone) == 0) ? 1 : 0;
+                  hcp_media::dirty = true;
+              - script.execute: hcp_media_detail_refresh
+            widgets:
+            - label:
+                id: v2mp_src_icon
+                text: "󰲸"
+                align: CENTER
+                text_font: mdi_icons_28
+                text_color: 0xC6E85A
+        - label:
+            id: v2mp_vl_icon
+            text: "󰕾"
+            x: 24
+            y: 96
+            text_font: mdi_icons_28
+            text_color: 0xD8DEE8
+        - label:
+            id: v2mp_vl_val
+            text: "80"
+            x: 28
+            y: 134
+            text_font: ui_font_large
+            text_color: 0xD8DEE8
+        - obj:
+            id: v2mp_vl_trk
+            x: 36
+            y: 180
+            width: 8
+            height: 150
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            bg_color: 0x2A303C
+            bg_opa: cover
+            radius: 4
+            border_width: 0
+            outline_width: 0
+        - obj:
+            id: v2mp_vl_fill
+            x: 36
+            y: 210
+            width: 8
+            height: 120
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            bg_color: 0x59D98B
+            bg_opa: cover
+            radius: 4
+            border_width: 0
+            outline_width: 0
+        - obj:
+            id: v2mp_vl_kn
+            x: 24
+            y: 194
+            width: 32
+            height: 32
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            bg_color: 0xFFFFFF
+            bg_opa: cover
+            radius: 16
+            border_width: 0
+            outline_width: 0
+        - button:
+            id: v2mp_vl_hot
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 12
+            y: 170
+            width: 56
+            height: 170
+            bg_opa: 0%
+            border_width: 0
+            outline_width: 0
+            radius: 0
+            on_press:
+              - lambda: |-
+                  int v = (int) lroundf((160.0f - point.y) * 100.0f / 150.0f);
+                  if (v < 0) v = 0; if (v > 100) v = 100;
+                  hcp_media::players[0].vol = v;
+                  id(hcp_media_zone) = 0;
+                  hcp_media::dirty = true;
+            on_pressing:
+              - lambda: |-
+                  int v = (int) lroundf((160.0f - point.y) * 100.0f / 150.0f);
+                  if (v < 0) v = 0; if (v > 100) v = 100;
+                  hcp_media::players[0].vol = v;
+                  id(hcp_media_zone) = 0;
+                  hcp_media::dirty = true;
+            on_release:
+              - lambda: |-
+                  int v = hcp_media::players[0].vol;
+                  hcp_media::dirty = true;
+              - homeassistant.event:
+                  event: esphome.hcp_scene_press
+                  data:
+                    slot: '47'
+                    entity: !lambda 'return id(cfg_entities)[47];'
+                    action: vol_set
+                    value: !lambda 'return std::to_string(hcp_media::players[0].vol);'
+        - label:
+            id: v2mp_vr_icon
+            text: "󰕾"
+            x: -24
+            y: 96
+            align: TOP_RIGHT
+            text_font: mdi_icons_28
+            text_color: 0x8A94A6
+        - label:
+            id: v2mp_vr_val
+            text: "50"
+            x: -28
+            y: 134
+            align: TOP_RIGHT
+            text_font: ui_font_large
+            text_color: 0x8A94A6
+        - obj:
+            id: v2mp_vr_trk
+            x: 436
+            y: 180
+            width: 8
+            height: 150
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            bg_color: 0x2A303C
+            bg_opa: cover
+            radius: 4
+            border_width: 0
+            outline_width: 0
+        - obj:
+            id: v2mp_vr_fill
+            x: 436
+            y: 255
+            width: 8
+            height: 75
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            bg_color: 0xA0A8B6
+            bg_opa: cover
+            radius: 4
+            border_width: 0
+            outline_width: 0
+        - obj:
+            id: v2mp_vr_kn
+            x: 424
+            y: 239
+            width: 32
+            height: 32
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            bg_color: 0xFFFFFF
+            bg_opa: cover
+            radius: 16
+            border_width: 0
+            outline_width: 0
+        - button:
+            id: v2mp_vr_hot
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 412
+            y: 170
+            width: 56
+            height: 170
+            bg_opa: 0%
+            border_width: 0
+            outline_width: 0
+            radius: 0
+            on_press:
+              - lambda: |-
+                  int v = (int) lroundf((160.0f - point.y) * 100.0f / 150.0f);
+                  if (v < 0) v = 0; if (v > 100) v = 100;
+                  hcp_media::players[1].vol = v;
+                  id(hcp_media_zone) = 1;
+                  hcp_media::dirty = true;
+            on_pressing:
+              - lambda: |-
+                  int v = (int) lroundf((160.0f - point.y) * 100.0f / 150.0f);
+                  if (v < 0) v = 0; if (v > 100) v = 100;
+                  hcp_media::players[1].vol = v;
+                  id(hcp_media_zone) = 1;
+                  hcp_media::dirty = true;
+            on_release:
+              - lambda: |-
+                  int v = hcp_media::players[1].vol;
+                  hcp_media::dirty = true;
+              - homeassistant.event:
+                  event: esphome.hcp_scene_press
+                  data:
+                    slot: '48'
+                    entity: !lambda 'return id(cfg_entities)[48];'
+                    action: vol_set
+                    value: !lambda 'return std::to_string(hcp_media::players[1].vol);'
+        - button:
+            id: v2mp_vl_mute_hot
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 14
+            y: 86
+            width: 48
+            height: 48
+            bg_opa: 0%
+            border_width: 0
+            outline_width: 0
+            radius: 0
+            on_press:
+              - lambda: |-
+                  hcp_media::players[0].mute = !hcp_media::players[0].mute;
+                  hcp_media::dirty = true;
+              - script.execute: hcp_media_detail_refresh
+              - homeassistant.event:
+                  event: esphome.hcp_scene_press
+                  data:
+                    slot: '47'
+                    entity: !lambda 'return id(cfg_entities)[47];'
+                    action: mute_toggle
+        - button:
+            id: v2mp_vr_mute_hot
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            align: TOP_RIGHT
+            x: -14
+            y: 86
+            width: 48
+            height: 48
+            bg_opa: 0%
+            border_width: 0
+            outline_width: 0
+            radius: 0
+            on_press:
+              - lambda: |-
+                  hcp_media::players[1].mute = !hcp_media::players[1].mute;
+                  hcp_media::dirty = true;
+              - script.execute: hcp_media_detail_refresh
+              - homeassistant.event:
+                  event: esphome.hcp_scene_press
+                  data:
+                    slot: '48'
+                    entity: !lambda 'return id(cfg_entities)[48];'
+                    action: mute_toggle
+        - button:
+            id: v2mp_cover
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 140
+            y: 112
+            width: 200
+            height: 200
+            bg_color: 0x2C6B48
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            radius: 100
+            on_press:
+              - homeassistant.event:
+                  event: esphome.hcp_scene_press
+                  data:
+                    slot: '47'
+                    entity: !lambda 'return id(cfg_entities)[47 + id(hcp_media_zone)];'
+                    action: play_pause
+            widgets:
+                - obj:
+                    id: v2mp_cover2
+                    x: 14
+                    y: 14
+                    width: 172
+                    height: 172
+                    pad_all: 0
+                    scrollable: false
+                    scrollbar_mode: "OFF"
+                    bg_color: 0x3F9263
+                    bg_opa: cover
+                    radius: 86
+                    border_width: 0
+                    outline_width: 0
+                    widgets:
+                    - obj:
+                        id: v2mp_cover3
+                        x: 14
+                        y: 14
+                        width: 144
+                        height: 144
+                        pad_all: 0
+                        scrollable: false
+                        scrollbar_mode: "OFF"
+                        bg_color: 0x59D98B
+                        bg_opa: cover
+                        radius: 72
+                        border_width: 0
+                        outline_width: 0
+                        widgets:
+                        - label:
+                            id: v2mp_cover_icon
+                            text: "󰎇"
+                            align: CENTER
+                            text_font: mdi_icons_72
+                            text_color: 0xFFFFFF
+        - button:
+            id: v2mp_repeat_btn
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 50
+            y: 352
+            width: 44
+            height: 44
+            bg_opa: 0%
+            border_width: 0
+            outline_width: 0
+            radius: 0
+            on_press:
+              - homeassistant.event:
+                  event: esphome.hcp_scene_press
+                  data:
+                    slot: '47'
+                    entity: !lambda 'return id(cfg_entities)[47 + id(hcp_media_zone)];'
+                    action: repeat_all
+            widgets:
+                - label:
+                    id: v2mp_repeat_icon
+                    text: "󰑖"
+                    align: CENTER
+                    text_font: mdi_icons_28
+                    text_color: 0xFFFFFF
+        - button:
+            id: v2mp_shuffle_btn
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 94
+            y: 352
+            width: 44
+            height: 44
+            bg_opa: 0%
+            border_width: 0
+            outline_width: 0
+            radius: 0
+            on_press:
+              - homeassistant.event:
+                  event: esphome.hcp_scene_press
+                  data:
+                    slot: '47'
+                    entity: !lambda 'return id(cfg_entities)[47 + id(hcp_media_zone)];'
+                    action: shuffle_toggle
+            widgets:
+                - label:
+                    id: v2mp_shuffle_icon
+                    text: "󰒞"
+                    align: CENTER
+                    text_font: mdi_icons_28
+                    text_color: 0x8A94A6
+        - label:
+            id: v2mp_song
+            text: "Without You"
+            x: 0
+            y: 365
+            width: 200
+            align: TOP_MID
+            text_align: CENTER
+            long_mode: SCROLL_CIRCULAR
+            text_font: ui_font_song_sm
+            text_color: 0xFFFFFF
+        - button:
+            id: v2mp_power_btn
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 386
+            y: 352
+            width: 44
+            height: 44
+            bg_opa: 0%
+            border_width: 0
+            outline_width: 0
+            radius: 0
+            on_press:
+              - homeassistant.event:
+                  event: esphome.hcp_scene_press
+                  data:
+                    slot: '48'
+                    entity: !lambda 'return id(cfg_entities)[48];'
+                    action: audio_power
+            widgets:
+                - label:
+                    id: v2mp_power_icon
+                    text: "󰐥"
+                    align: CENTER
+                    text_font: mdi_icons_28
+                    text_color: 0x8A94A6
+        - obj:
+            id: v2mp_prog_bg
+            x: 16
+            y: 404
+            width: 448
+            height: 3
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            bg_color: 0x3A404C
+            bg_opa: cover
+            radius: 2
+            border_width: 0
+            outline_width: 0
+        - obj:
+            id: v2mp_prog_fg
+            x: 16
+            y: 404
+            width: 224
+            height: 3
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            bg_color: 0x59D98B
+            bg_opa: cover
+            radius: 2
+            border_width: 0
+            outline_width: 0
+        - button:
+            id: v2mp_prog_hot
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 16
+            y: 396
+            width: 448
+            height: 20
+            bg_opa: 0%
+            border_width: 0
+            outline_width: 0
+            radius: 0
+        - button:
+            id: v2mp_prev_btn
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 64
+            y: 414
+            width: 96
+            height: 58
+            bg_opa: 0%
+            border_width: 0
+            outline_width: 0
+            radius: 0
+            on_press:
+              - homeassistant.event:
+                  event: esphome.hcp_scene_press
+                  data:
+                    slot: '47'
+                    entity: !lambda 'return id(cfg_entities)[47 + id(hcp_media_zone)];'
+                    action: previous
+            widgets:
+                - label:
+                    text: "󰒮"
+                    align: CENTER
+                    text_font: mdi_icons_44
+                    text_color: 0xFFFFFF
+        - button:
+            id: v2mp_play_btn
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 192
+            y: 414
+            width: 96
+            height: 58
+            bg_opa: 0%
+            border_width: 0
+            outline_width: 0
+            radius: 0
+            on_press:
+              - homeassistant.event:
+                  event: esphome.hcp_scene_press
+                  data:
+                    slot: '47'
+                    entity: !lambda 'return id(cfg_entities)[47 + id(hcp_media_zone)];'
+                    action: play_pause
+            widgets:
+                - label:
+                    id: v2mp_play_icon
+                    text: "󰐊"
+                    align: CENTER
+                    text_font: mdi_icons_44
+                    text_color: 0xFFFFFF
+        - button:
+            id: v2mp_next_btn
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 320
+            y: 414
+            width: 96
+            height: 58
+            bg_opa: 0%
+            border_width: 0
+            outline_width: 0
+            radius: 0
+            on_press:
+              - homeassistant.event:
+                  event: esphome.hcp_scene_press
+                  data:
+                    slot: '47'
+                    entity: !lambda 'return id(cfg_entities)[47 + id(hcp_media_zone)];'
+                    action: next
+            widgets:
+                - label:
+                    text: "󰒭"
+                    align: CENTER
+                    text_font: mdi_icons_44
+                    text_color: 0xFFFFFF

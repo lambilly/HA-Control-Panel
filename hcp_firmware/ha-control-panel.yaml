@@ -1,0 +1,1054 @@
+# ==========================================================
+# HCP (HA Control Panel) — 86 型智能控制面板主固件
+#   硬件：见 board/board_hcp.yaml（ESP32-S3-N16R8 + ST7701S 480x480 RGB + FT6336）
+#   固件：ESPHome + LVGL，480x480 方屏
+#   通信：全部走 Native API（无 MQTT）—— 本机设置实体 HA 直接读写
+#   ★ 通用固件：一份 bin 刷所有设备，无需为每台单独编译
+#     - esphome.name = ha-control-panel，name_add_mac_suffix 自动追加 MAC 后 3 字节
+#       → 设备名 ha-control-panel-xxxxxx，entity_id 如 sensor.ha_control_panel_xxxxxx_wifi
+#     - 中文房间名只在屏幕 UI 显示，存在本机 preferences（每台各自设置，互不影响）
+#   页面：12 页（首页 + 宫格/详情/音频/环境 + 设置中心 7 页），见 ui_ha_control_panel/
+#   ★ 命名铁律：按键名称与关联实体一律照抄参考面板工程 ui_ha_home_portal/*.yaml，
+#     不自行产生；映射表见 hardware_docs/HCP_页面排版规范.md §二.0
+#
+#   编译（一次编译，刷多台）：
+#     esphome compile ha-control-panel.yaml
+#     esphome upload ha-control-panel.yaml        # 每次刷一台，固件完全相同
+#   刷机后在第一台上进入 设置 → 系统信息 → 设备名称，改成该房间中文名（存本机）。
+#   ⚠烧录前务必核对 board/board_hcp.yaml 里所有 [待核对] 引脚
+# ==========================================================
+
+substitutions:
+  # 通用固件无逐机差异项；所有标识由 MAC 后缀自动生成。
+  # 保留空段仅为兼容 packages 里可能引用的 substitution。
+  device_model: "HCP-86"
+
+# ★ 2026-12-23：覆盖内置 mipi_rgb 驱动，专治「整屏跳 / 彩色闪线」（定稿已并入 components/）
+#   内置 mipi_rgb 的 loop() 每圈都调 esp_lcd_rgb_panel_restart()，IDF 在 VSYNC_END 用
+#   restart link 重启 GDMA（跳过前 17 像素 + 复位 FIFO）→ 每帧强行 restart，实测就是
+#   整屏上下跳的直接来源；bounce=20 行实测两次触发 Task WDT 并 OTA 回滚。
+#   定稿补丁（components/mipi_rgb/，基线 = ESPHome 2026.12.2 原版）：
+#     1) loop() 去掉每圈 restart，改为每秒打印 vsync/frame_complete/lost 丢帧计数
+#     2) num_fbs = 1、bounce_buffer_size_px = width*10、pclk_frequency = 12MHz
+#     3) LVGL buffer_size = 6%、关闭 web_server、WiFi power_save_mode = none
+#   ★ components: [mipi_rgb] 过滤必留：W:/esphome/components/ 下还有旧 i2c 覆盖，
+#     不限定组件名会把 2026-12 内置 i2c 顶掉，导致黑屏重启。
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [mipi_rgb, uart_read_line_sensor]
+
+packages:
+  board: !include board/board_hcp.yaml
+  boot_page: !include ui_ha_control_panel/page_boot.yaml
+  ui_common: !include ui_ha_control_panel/ui_common.yaml
+  page_home: !include ui_ha_control_panel/page_home.yaml
+  page_scene: !include ui_ha_control_panel/page_scene.yaml
+  page_light: !include ui_ha_control_panel/page_light.yaml
+  page_curtain: !include ui_ha_control_panel/page_curtain.yaml
+  page_climate: !include ui_ha_control_panel/page_climate.yaml
+  page_music: !include ui_ha_control_panel/page_music.yaml
+  page_audio: !include ui_ha_control_panel/page_audio.yaml
+  page_env: !include ui_ha_control_panel/page_env.yaml
+  page_settings: !include ui_ha_control_panel/page_settings.yaml
+
+font: !include ui_ha_control_panel/fonts.yaml
+
+esphome:
+  name: ha-control-panel
+  name_add_mac_suffix: true     # 一份固件刷多台：自动加 -xxxxxx（MAC 后 3 字节）区分
+  # ★ HA 前端显示名 = friendly_name + 空格 + MAC后缀 → "HA Control Panel a93720"
+  #   （esphome.name 只能小写+连字符，不能带空格；实体 ID 仍按 name 规则，不受影响）
+  #   底层 name / entity_id 前缀不变：ha-control-panel-xxxxxx / sensor.ha_control_panel_xxxxxx_*
+  friendly_name: "HA Control Panel"
+  comment: "${device_model} 86型面板 — ESPHome/Native API"
+  includes:
+    - include/hcp_prefs.h
+    - include/hcp_config.h   # 运行时配置槽位表（49 键默认值 + 索引）
+    - include/hcp_cfg_runtime.h  # 单通道配置下发解析 + 本机 NVS 分块持久化
+    - include/hcp_runtime_state.h  # 状态/天气运行时内存（零配置 text 实体 / globals）
+    - include/hcp_ac_runtime.h     # 空调三级页运行时数据（4 台设定/室温/风速/模式/提示音/屏显）
+    - include/hcp_theme.h          # 个性化四主题（深蓝/灰黑/墨绿/暮紫）色板与蓝系卡片映射
+    - include/hcp_media_runtime.h  # 音乐三级页运行时数据（播放状态/曲名/音量，HA 实时下发）
+    - include/hcp_lunar.h          # 农历换算查表（首页大时钟下的「冬月十六」，纯整数）
+  on_boot:
+    priority: -100
+    then:
+      # 固件标识：不依赖 mipi_rgb 启动日志，HA 日志中搜索 HCP_BUILD 即可确认版本
+      - lambda: ESP_LOGI("hcp_build", "HCP_BUILD=20261226-R61 RGB=12MHz/B10/F1 WDT=30s");
+      # 固定配置模式：先用内置 49 键默认表，再尝试读回上次 HA 下发的本机 NVS 配置
+      - lambda: |-
+          hcp_cfg_init_defaults(id(cfg_names), id(cfg_entities));
+          std::string saved;
+          if (hcp_cfg::load_payload(saved) &&
+              hcp_cfg::apply_payload(saved, id(cfg_names), id(cfg_entities))) {
+            ESP_LOGI("hcp_cfg", "restored panel config from NVS (%u bytes)", (unsigned) saved.size());
+          } else {
+            ESP_LOGI("hcp_cfg", "no saved panel config; using built-in defaults");
+          }
+          id(hcp_cfg_dirty) = true;
+      # （固定配置模式：cfg_names/cfg_entities 直接用 hcp_config.h 默认表，无需 boot sync）
+      # 通知 HA 本面板上线 → 触发 hcp_config_push 把这台的配置下发过来
+      - homeassistant.event:
+          event: esphome.hcp_panel_online
+      - delay: 1s
+      # ★ R36：配置迁移改到 delay 之后执行（priority -100 时 NVS 的 restore_value 可能还没灌进来，
+      #   之前的 R34/R35 迁移会被旧值盖掉 → 待机屏保默认off/超时旧值，表现为「默认待机进屏保无效」）。
+      #   R36 再强制一次 auto_sleep=on / sleep_timeout=60，并重置无操作计时起点。
+      - lambda: |-
+          if (id(hcp_cfg_rev) < 34) {
+            id(hcp_auto_sleep) = true;
+            id(hcp_sleep_timeout) = 60;
+            id(hcp_cfg_rev) = 34;
+            ESP_LOGI("hcp_build", "cfg migrate R34: auto_sleep=on sleep_timeout=60");
+          }
+          // R35 主题语义重排：旧 0深蓝/1暮紫/2极简 → 新 0深蓝/1灰黑/2深绿/3暮紫（一次性迁移 NVS 旧值）
+          if (id(hcp_cfg_rev) < 35) {
+            int t = id(hcp_theme);
+            if (t == 1) id(hcp_theme) = 3;
+            else if (t == 2) id(hcp_theme) = 1;
+            else if (t < 0 || t > 3) id(hcp_theme) = 0;
+            id(hcp_cfg_rev) = 35;
+            ESP_LOGI("hcp_build", "cfg migrate R35: theme=%d", id(hcp_theme));
+          }
+          // R36：待机屏保强制回默认（开启 + 60s），覆盖可能残留的旧 NVS（auto_sleep=false / 180s 等）
+          if (id(hcp_cfg_rev) < 36) {
+            id(hcp_auto_sleep) = true;
+            id(hcp_sleep_timeout) = 60;
+            id(hcp_cfg_rev) = 36;
+            ESP_LOGI("hcp_build", "cfg migrate R36: auto_sleep=on sleep_timeout=60");
+          }
+          id(hcp_last_touch_ms) = millis();
+          ESP_LOGI("hcp_build", "cfg now: auto_sleep=%s sleep_timeout=%ds theme=%d rev=%d",
+                   id(hcp_auto_sleep) ? "on" : "off", id(hcp_sleep_timeout), id(hcp_theme), id(hcp_cfg_rev));
+      - script.execute: hcp_apply_theme
+      - script.execute: hcp_apply_wallpaper
+      # 先显示开机加载页，再开背光，保证亮屏第一帧就是 "Connecting to Home Assistant..."（HA 就绪后切首页）
+      - lvgl.page.show: boot_page
+      - light.turn_on:
+          id: lcd_backlight
+          brightness: !lambda return id(hcp_brightness) / 100.0f;
+      - lambda: ESP_LOGI("hcp_build", "HCP_HOME_READY build=20261226-R61 setup_ms=%u", (unsigned) millis());
+
+logger:
+  level: INFO
+  # 2026-12-22：本板 USB-C 直连 S3 原生 USB-Serial-JTAG（与 HPH/HSR 相同）；默认 UART0
+  #   的 43/44 脚没接 USB，之前只能看到 ROM 引导日志、看不到应用/panic 日志。
+  hardware_uart: USB_SERIAL_JTAG
+  logs:
+    lvgl: WARN
+
+# 诊断数据来源：重启原因 / Loop 时间（屏幕系统信息页 + HA 诊断实体）
+debug:
+
+api:
+  encryption:
+    key: !secret api_key
+  reboot_timeout: 0s
+  # 开机加载页：HA 已订阅并就绪后，至少展示 1.2s 加载动画再切首页
+  on_client_synced:
+    - if:
+        condition:
+          lambda: 'return client_info.starts_with("Home Assistant") && id(hcp_boot_loading);'
+        then:
+          - delay: 1.2s
+          - if:
+              condition:
+                lambda: 'return id(hcp_boot_loading);'
+              then:
+                - lambda: 'id(hcp_boot_loading) = false;'
+                - lvgl.page.show: home_page
+  # ★ 2026-12-22 新方案：面板配置单通道下发（ESPHome 侧 0 个配置 text 实体）
+  #   HA 侧 hcp_config_push.yaml 把整台 49 键配置打包成一条 payload 调用本 action：
+  #     payload = "v1|名|实体;名|实体;..."（最多 49 段，name 留空=用默认名，entity 留空=未绑定）
+  #   固件解析进 cfg_names/cfg_entities → 标脏重绘，并分块存本机 NVS（下次开机自动恢复）。
+  actions:
+    - action: set_panel_config
+      description: "下发本面板 49 键配置：v1|名称|实体;名称|实体;...（最多 49 段）"
+      variables:
+        payload: string
+      then:
+        - lambda: |-
+            std::string p = payload.str();
+            ESP_LOGI("hcp_cfg", "set_panel_config rx %u bytes (t=%u ms)", (unsigned) p.size(), (unsigned) millis());
+            if (hcp_cfg::apply_payload(p, id(cfg_names), id(cfg_entities))) {
+              id(hcp_cfg_dirty) = true;
+              ESP_LOGI("hcp_cfg", "payload parsed ok, saving to nvs...");
+              bool saved = hcp_cfg::save_payload(p);
+              ESP_LOGI("hcp_cfg", "panel config applied from HA: %u bytes, %d slots, nvs=%s",
+                       (unsigned) p.size(), (int) CFG_COUNT, saved ? "ok" : "FAIL");
+            } else {
+              ESP_LOGW("hcp_cfg", "invalid panel config payload (%u bytes), ignored", (unsigned) p.size());
+            }
+    # 2026-12-23：状态串与天气也改走 action（替代 cfg_fixed.yaml 的 2 个 text 实体）
+    - action: set_panel_states
+      description: "下发 49 槽位实体状态串（'-'/'0'/'1'/'C'/'H'/'A'），驱动 HPH 状态联动配色"
+      variables:
+        payload: string
+      then:
+        - lambda: |-
+            hcp_rt::states = payload.str();
+            hcp_rt::state_dirty = true;
+            ESP_LOGI("hcp_cfg", "set_panel_states rx %u chars", (unsigned) hcp_rt::states.size());
+    - action: set_panel_weather
+      description: "下发首页天气卡 <cond>|<temp>|<湿度>|<天气中文>，如 sunny|23|45|晴（兼容旧两段 sunny|18）"
+      variables:
+        payload: string
+      then:
+        - lambda: |-
+            hcp_rt::weather = payload.str();
+    - action: set_panel_climate
+      description: "下发 4 台空调详情：v2|设定温度|当前室温|湿度|风速|模式|睡眠|提示音|屏显;...（兼容 v1 6 字段）"
+      variables:
+        payload: string
+      then:
+        - lambda: |-
+            hcp_ac::apply_payload(payload.str());
+    - action: set_panel_media
+      description: "下发 2 台播放器状态：v2|<state>|<title>|<vol>|<repeat>|<shuffle>|<power>;...（power 可选，书房排插开关）"
+      variables:
+        payload: string
+      then:
+        - lambda: |-
+            hcp_media::apply_payload(payload.str());
+
+ota:
+  - platform: esphome
+    encryption:
+      key: !secret api_key
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # 2026-12-21：三色条 TEST 证明底层 RGB 时序/PSRAM/帧缓冲/通道全干净、静止不跳；
+  # 整屏上下漂只来自上层负载。light 省电使 WiFi modem 周期性休眠唤醒，瞬间抢占
+  # PSRAM 带宽卡住 RGB DMA 扫描 → 整屏漂移（乐鑫官方 FAQ：ESP32-S3 RGB 屏头号现场故障）。
+  # 改 none 让 WiFi 常驻不休眠，把带宽稳定让给 RGB 扫描；面板常插电，功耗无所谓。
+  power_save_mode: none
+  ap:
+    ssid: "HCP Fallback"
+    password: !secret ap_password
+
+captive_portal:
+
+# 2026-12-23：关闭 web_server 给 RGB 补数让出内存/中断/CPU 余量（触摸闪影优化）。
+#   保留 captive_portal 供配网，HA 与 Native API 不受影响；需要网页调试时取消下面注释即可。
+# web_server:
+#   port: 80
+#   version: 3
+#   auth:
+#     type: digest
+#     username: admin
+#     password: <web_password>
+
+# ---------- globals ----------
+globals:
+  - id: hcp_current_page
+    type: uint8_t
+    restore_value: false
+    initial_value: '255'
+  # 开机加载页：true 期间 150ms 巡检旋转圆环与 WiFi 图标，HA 就绪或 12s 超时后置 false
+  - id: hcp_boot_loading
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: hcp_boot_angle
+    type: uint16_t
+    restore_value: false
+    initial_value: '0'
+
+  - id: hcp_touch_active
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: hcp_screen_off
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: hcp_standby
+    type: bool
+    restore_value: false
+    initial_value: 'false'   # 待机/屏保画面（低亮显示，非熄屏）
+  - id: hcp_standby_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: hcp_wake_suppress
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: hcp_last_touch_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  # 音乐页下滑返回手势：按下起点坐标（-1=本次触摸已触发过返回，防重复触发）
+  - id: hcp_swipe_x0
+    type: int
+    restore_value: false
+    initial_value: '0'
+  - id: hcp_swipe_y0
+    type: int
+    restore_value: false
+    initial_value: '0'
+  - id: hcp_last_beep_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: hcp_brightness
+    type: int
+    restore_value: true
+    initial_value: '80'
+  # 首页卡片透明度 %（显示与亮度→卡片透明度，0-100，默认 50%）
+  - id: hcp_card_opa
+    type: int
+    restore_value: true
+    initial_value: '50'
+  - id: hcp_sleep_timeout
+    type: int
+    restore_value: true
+    initial_value: '60'   # R34 默认 1 分钟（原 180）
+  - id: hcp_auto_sleep
+    type: bool
+    restore_value: true
+    initial_value: 'true'
+  # 配置迁移版本（R34 起）：升级时一次性把旧 NVS 的待机/熄屏默认值刷成新版，之后不再覆盖
+  - id: hcp_cfg_rev
+    type: int
+    restore_value: true
+    initial_value: '0'
+  - id: hcp_wallpaper
+    type: int
+    restore_value: true
+    initial_value: '0'   # 0=星空 1=山水 2=极光 3=深海（首页与待机页同步切换）
+  # 个性化主题（0=深蓝默认 / 1=灰黑 / 2=墨绿 / 3=暮紫；R35 迁移旧 NVS）
+  - id: hcp_theme
+    type: int
+    restore_value: true
+    initial_value: '0'
+  # 待机样式（0=环境 1=时钟 2=背景图）
+  - id: hcp_standby_style
+    type: int
+    restore_value: true
+    initial_value: '2'
+  # 唤醒方式（多选）
+  - id: hcp_wake_touch
+    type: bool
+    restore_value: true
+    initial_value: 'true'
+  - id: hcp_wake_voice
+    type: bool
+    restore_value: true
+    initial_value: 'true'
+  - id: hcp_wake_motion
+    type: bool
+    restore_value: true
+    initial_value: 'false'
+  # 声音：系统音量 % / 触摸反馈音 / 语音识别提示音
+  - id: hcp_alert_vol
+    type: int
+    restore_value: true
+    initial_value: '5'
+  # 静音开关（设置→声音→系统音量卡右侧小框；静音不改音量值，只屏蔽提示音输出）
+  - id: hcp_alert_mute
+    type: bool
+    restore_value: true
+    initial_value: 'false'
+  - id: hcp_touch_sound
+    type: bool
+    restore_value: true
+    initial_value: 'false'   # R12：触摸反馈音默认关闭
+  - id: hcp_voice_sound
+    type: bool
+    restore_value: true
+    initial_value: 'true'
+  # 显示与亮度设置（本面板无光感，故无自动亮度）
+  - id: hcp_night_mode
+    type: bool
+    restore_value: true
+    initial_value: 'false'   # 手动夜间模式：亮度压到 50%
+  - id: hcp_auto_night
+    type: bool
+    restore_value: true
+    initial_value: 'true'    # 22:00-6:00 自动夜间降亮
+  - id: hcp_24h
+    type: bool
+    restore_value: true
+    initial_value: 'true'    # 24 小时制
+  # 播放器音量本地缓存（0..100，滑杆与 ± 键即时同步）
+  - id: hcp_media_vol
+    type: int
+    restore_value: false
+    initial_value: '50'
+  - id: hcp_media2_vol
+    type: int
+    restore_value: false
+    initial_value: '50'
+  # 沉浸式音乐播放页当前 Zone（0=客厅音乐播放器 0 / 1=书房音响播放器 1；不持久化）
+  - id: hcp_media_zone
+    type: int
+    restore_value: false
+    initial_value: '0'
+  # ---- 运行时配置槽位（B 档）：49 键 × (显示名, 实体)，见 include/hcp_config.h ----
+  - id: cfg_names
+    type: std::vector<std::string>   # 按钮显示名，索引=槽位号
+    restore_value: false
+  - id: cfg_entities
+    type: std::vector<std::string>   # 关联实体 ID，索引=槽位号；空串=未绑定
+    restore_value: false
+  - id: hcp_cfg_dirty
+    type: bool
+    restore_value: false
+    initial_value: 'true'   # 上电先按配置重绘一次
+  # ---- 49 槽位状态串 / 天气：已移出 globals，见 include/hcp_runtime_state.h ----
+
+# ---------- 本机设置实体（Native API，HA 直接读写） ----------
+number:
+  - platform: template
+    id: hcp_brightness_num
+    name: "Brightness"
+    icon: mdi:brightness-7
+    min_value: 10
+    max_value: 100
+    step: 5
+    lambda: return id(hcp_brightness);
+    set_action:
+      - lambda: id(hcp_brightness) = (int) x;
+      - if:
+          condition:
+            lambda: return !id(hcp_screen_off) && !id(hcp_standby);
+          then:
+            - light.turn_on:
+                id: lcd_backlight
+                brightness: !lambda return id(hcp_brightness) / 100.0f;
+
+  - platform: template
+    id: hcp_sleep_timeout_num
+    name: "Sleep Timeout"
+    icon: mdi:timer-sand
+    min_value: 15
+    max_value: 900
+    step: 5
+    unit_of_measurement: "s"
+    lambda: return id(hcp_sleep_timeout);
+    set_action:
+      - lambda: id(hcp_sleep_timeout) = (int) x;
+
+switch:
+  - platform: template
+    id: hcp_auto_sleep_sw
+    name: "Auto Sleep"
+    icon: mdi:sleep
+    lambda: return id(hcp_auto_sleep);
+    turn_on_action:
+      - lambda: id(hcp_auto_sleep) = true;
+    turn_off_action:
+      - lambda: id(hcp_auto_sleep) = false;
+
+button:
+  - platform: template
+    id: hcp_sleep_btn
+    name: "Sleep Screen"
+    icon: mdi:power-off
+    on_press:
+      - script.execute: sleep_screen
+  - platform: template
+    id: hcp_wake_btn
+    name: "Wake Screen"
+    icon: mdi:power
+    on_press:
+      - script.execute: wake_screen
+
+sensor:
+  - platform: uptime
+    name: "Uptime"              # → sensor.ha_control_panel_xxxxxx_uptime
+    id: diag_uptime
+    entity_category: diagnostic
+  - platform: wifi_signal
+    name: "WiFi"                # → sensor.ha_control_panel_xxxxxx_wifi (RSSI)
+    id: diag_rssi
+    update_interval: 60s
+    entity_category: diagnostic
+  - platform: debug
+    loop_time:
+      name: "Loop Time"
+      id: diag_loop
+      entity_category: diagnostic
+
+
+# ---------- 蜂鸣器 / NS4150B 功放提示音（IO42 LEDC 变频 PWM）----------
+# 板载无 I2S/DAC，故不用 media_player.speaker 播 WAV；用 rtttl 播放短音符：
+#   hcp_touch_beep = 触控反馈音（受 hcp_touch_sound / hcp_alert_vol 控制）
+#   hcp_asr_ding   = ASR 指令反馈音（模拟 ding.wav 提示，受 hcp_voice_sound / hcp_alert_vol 控制）
+#   真正的 ding.wav 播放由外接 ASRPRO 核心板自带功放/喇叭完成（见 HCP_实板引脚核对.md）
+rtttl:
+  - id: hcp_tone_player
+    output: hcp_buzzer_pwm
+    gain: 50%
+
+# ---------- 诊断文本实体（HA「诊断」类别；供屏幕系统信息页读取） ----------
+text_sensor:
+  - platform: debug
+    reset_reason:
+      name: "Last Reset Reason"
+      id: diag_reset
+      entity_category: diagnostic
+  - platform: wifi_info
+    ip_address:
+      name: "IP Address"
+      id: diag_ip
+      entity_category: diagnostic
+    mac_address:
+      name: "MAC Address"
+      id: diag_mac
+      entity_category: diagnostic
+    ssid:
+      name: "WiFi SSID"
+      id: diag_ssid
+      entity_category: diagnostic
+    bssid:
+      name: "WiFi BSSID"
+      id: diag_bssid
+      entity_category: diagnostic
+  # ASRPRO 串口指令（按行收，\r 或 \r\n 结尾；115200bps）
+  #   本地组件 components/uart_read_line_sensor（与 HPH/HSR 同源），
+  #   走 Native API 暴露为 text_sensor.ha_control_panel_<mac>_asr_cmd，HA 自动化可直接订阅。
+  #   ⚠ 同一 uart_id 只能有一个读取者，故不再使用 event.platform: uart（已移除）。
+  - platform: uart_read_line_sensor
+    id: hcp_asr_cmd
+    name: "ASR CMD"
+    icon: mdi:account-voice
+    uart_id: asr_uart
+    on_value:
+      - script.execute:
+          id: hcp_asr_dispatch
+          asrtext: !lambda 'return x;'
+      # 首页语音助手状态条：LISTEN→聆听中；其它非 idle 指令→执行中（3 秒后回落等待语音指令，见 home_status_refresh）
+      - lambda: |-
+          std::string v = "等待语音指令";
+          if (x.find("LISTEN") != std::string::npos || x.find("listening") != std::string::npos) v = "聆听中";
+          else if (x.find_first_not_of(" \r\n\t") != std::string::npos && x.find("idle") == std::string::npos) v = "执行中";
+          if (v != hcp_rt::voice) { hcp_rt::voice = v; hcp_rt::voice_ms = (uint32_t) millis(); }
+      # 设置→声音页实时显示最新 ASR CMD（仅指令到达时写一次 LVGL；R14 由系统信息页迁入）
+      - lambda: |-
+          if (lv_display_get_default() == nullptr || id(sys_asr_cmd) == nullptr) return;
+          std::string c = x;
+          if (c.empty()) c = "等待语音指令";
+          if (c.size() > 22) c = c.substr(0, 22);
+          lv_label_set_text(id(sys_asr_cmd), c.c_str());
+
+# ============================================================
+# 运行时配置接入（方案 A / 配置在 HA 侧，按设备下发，存本机 NVS）
+# ------------------------------------------------------------
+# ★ 与旧做法的区别：旧做法是固件用 homeassistant text_sensor 去读 HA 里
+#   一批【全局共享】的 input_text.hcp_*，四台面板读同一份 → 无法各自配置。
+#   方案 A 反过来：固件【暴露本机 text 实体】，entity_id 自动带 MAC 后缀，
+#   四台天然隔离；HA 按设备名把配置下发到对应面板，面板存 NVS，重启不丢。
+#
+#   - 显示名/关联实体各 49 项，共 98 个 text 实体（entity_category=config，HA 里折叠）。
+#   - HA 侧 ha/hcp_config_push.yaml 按设备名下发；on_value → 写 cfg 数组 + 标脏重绘。
+#   - restore_value: true → 存本机 NVS；开机由 cfg_boot_sync.yaml 把 state 灌回数组。
+#   - 留空 = 未绑定 → UI 画虚线格；按钮点击发 hcp_scene_press，
+#     由 HA 侧 hcp_scene_dispatch.yaml 按实体 domain 自动选服务。
+#   - 改配置只在 HA 侧改、下发，固件不重编译 → 一份通用 BIN 直刷所有面板。
+#
+#   98 个实体自动生成，勿手改：python tools/gen_cfg_text_inputs.py
+#   输入 ha/hcp_input_text.yaml（仅作默认值/槽位顺序基线），
+#   输出 ui_ha_control_panel/cfg_text_inputs.yaml + ui_ha_control_panel/cfg_boot_sync.yaml。
+# ============================================================
+# 2026-12-23：ESPHome 侧 0 个配置 text 实体（Room Name / cfg_states / cfg_weather 全删）。
+#   配置：set_panel_config action（NVS 持久化）
+#   状态：set_panel_states action（include/hcp_runtime_state.h）
+#   天气：set_panel_weather action（include/hcp_runtime_state.h）
+#   原 cfg_fixed.yaml / cfg_text_inputs.yaml / cfg_boot_sync.yaml 已作废。
+
+# ---------- 壁纸切换 / 待机 / 熄屏 / 亮屏脚本 ----------
+script:
+  # 按 hcp_wallpaper 切换全局壁纸（bottom_layer，所有页面共用）+ 首页/待机页图层显隐
+  - id: hcp_apply_wallpaper
+    then:
+      - lambda: |-
+          int wp = id(hcp_wallpaper);
+          if (wp < 0 || wp > 3) wp = 0;
+          auto *disp = lv_display_get_default();
+          if (disp != nullptr) {
+            lv_obj_t *layer = lv_display_get_layer_bottom(disp);
+            image::Image *imgs[4] = {id(bg_starry), id(bg_mountain), id(bg_aurora), id(bg_ocean)};
+            lv_obj_set_style_bg_image_src(layer, imgs[wp], 0);
+          }
+  # 2026-12-25 R35：四主题生效——① 全局壁纸重着色（tint/opa/bg）
+  #   ② 全部页面蓝系卡片底色按当前主题重映射（首层卡片底色/C4 同源规则，与模拟页 c4 一致；
+  #      首次运行把各控件编译期底色记入 theme_base，切换主题时从原始色重算，避免累积偏色）
+  #   ③ 第一层卡片 1px 淡描边改主题 edge 色 ④ 设置页个性化/待机屏保选项选中色跟随主题
+  - id: hcp_apply_theme
+    then:
+      - lambda: |-
+          int th = id(hcp_theme);
+          if (th < 0 || th > 3) th = 0;
+          const auto &p = hcp_pal::pal(th);
+          auto *disp = lv_display_get_default();
+          if (disp != nullptr) {
+            lv_obj_t *layer = lv_display_get_layer_bottom(disp);
+            lv_obj_set_style_bg_color(layer, lv_color_hex(p.bg), 0);
+            lv_obj_set_style_bg_image_recolor(layer, lv_color_hex(p.tint), 0);
+            lv_obj_set_style_bg_image_recolor_opa(layer, p.opa, 0);
+          }
+          lv_obj_t *PGS[] = {
+              ::boot_page->obj, ::env_page->obj, ::home_page->obj, ::scene_page->obj,
+              ::light_page->obj, ::light_keting_page->obj, ::light_canting_page->obj,
+              ::light_zhuwu_page->obj, ::light_ciwo_page->obj, ::light_shufang_page->obj,
+              ::light_yangtai_page->obj, ::curtain_page->obj,
+              ::cab_0_page->obj, ::cab_1_page->obj, ::cab_2_page->obj,
+              ::cab_3_page->obj, ::cab_4_page->obj, ::cab_5_page->obj,
+              ::climate_page->obj, ::ac_0_page->obj, ::ac_1_page->obj,
+              ::ac_2_page->obj, ::ac_3_page->obj,
+              ::settings_page->obj, ::settings_display->obj, ::settings_standby->obj,
+              ::settings_sound->obj, ::settings_personal->obj, ::settings_system->obj,
+              ::settings_hardware->obj,
+          };
+          // 原始底色表（仅首次见到的控件登记；进程内一直保留）
+          static std::vector<std::pair<lv_obj_t *, uint32_t>> base;
+          auto base_of = [&](lv_obj_t *c) -> uint32_t {
+            for (auto &e : base)
+              if (e.first == c) return e.second;
+            uint32_t cur = lv_color_to_u32(lv_obj_get_style_bg_color(c, LV_PART_MAIN)) & 0xFFFFFF;
+            base.push_back({c, cur});
+            return cur;
+          };
+          for (auto *pg : PGS) {
+            if (pg == nullptr) continue;
+            // R49 关键：未显示过的页面子控件 coords 未计算 → lv_obj_get_width/height 返回 0，② 的尺寸过滤会把整页跳过
+            //   （实机表现：声音/系统信息/硬件信息/空调二级整页、灯光三级返回键 不随主题）。先强制排版再遍历。
+            lv_obj_update_layout(pg);
+            // ① 第一层卡片 1px 淡描边（圆钮/无边框控件跳过）
+            uint32_t cnt = lv_obj_get_child_count(pg);
+            for (uint32_t j = 0; j < cnt; j++) {
+              lv_obj_t *c = lv_obj_get_child(pg, j);
+              if (c == nullptr) continue;
+              if (pg == ::boot_page->obj) continue;   // R43 启动页底部品牌框线保持原色不随主题
+              if (lv_obj_get_style_border_width(c, LV_PART_MAIN) > 0) {
+                int w = (int) lv_obj_get_width(c), hh = (int) lv_obj_get_height(c);
+                uint32_t obd = lv_color_to_u32(lv_obj_get_style_border_color(c, LV_PART_MAIN)) & 0xFFFFFF;
+                if (w != hh || obd == 0x34557A) lv_obj_set_style_border_color(c, lv_color_hex(p.edge), 0);
+              }
+            }
+            // ② 全部卡片/子控件底色按主题重映射（跳过 3px 细条/竖线与透明控件）
+            lv_obj_t *stack[48];
+            int top = 0;
+            stack[top++] = pg;
+            while (top > 0) {
+              lv_obj_t *o = stack[--top];
+              uint32_t n = lv_obj_get_child_count(o);
+              for (uint32_t j = 0; j < n; j++) {
+                lv_obj_t *c = lv_obj_get_child(o, j);
+                if (c == nullptr) continue;
+                int cw = (int) lv_obj_get_width(c), chh = (int) lv_obj_get_height(c);
+                if (cw > 4 && chh > 4) {
+                  if (lv_obj_get_style_bg_opa(c, LV_PART_MAIN) != LV_OPA_TRANSP) {
+                    uint32_t orig = base_of(c);
+                    lv_obj_set_style_bg_color(c, lv_color_hex(hcp_pal::map(th, orig)), 0);
+                  }
+                }
+                if (n > 0 && top < 46) stack[top++] = c;
+              }
+            }
+          }
+          // ③ 设置页选项选中态底色/文字色跟随主题
+          lv_obj_t *TO[4] = {id(per_theme_opt_0), id(per_theme_opt_1), id(per_theme_opt_2), id(per_theme_opt_3)};
+          lv_obj_t *TL[4] = {id(per_theme_lbl_0), id(per_theme_lbl_1), id(per_theme_lbl_2), id(per_theme_lbl_3)};
+          for (int i = 0; i < 4; i++) {
+            bool sel = (i == th);
+            lv_obj_set_style_bg_color(TO[i], lv_color_hex(sel ? p.sel : p.unsel), 0);
+            lv_obj_set_style_text_color(TL[i], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+          }
+          lv_obj_t *SO[3] = {id(std_style_opt_0), id(std_style_opt_1), id(std_style_opt_2)};
+          lv_obj_t *SL[3] = {id(std_style_lbl_0), id(std_style_lbl_1), id(std_style_lbl_2)};
+          int sst = id(hcp_standby_style);
+          for (int i = 0; i < 3; i++) {
+            bool sel = (i == sst);
+            lv_obj_set_style_bg_color(SO[i], lv_color_hex(sel ? p.sel : p.unsel), 0);
+            lv_obj_set_style_text_color(SL[i], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+          }
+          lv_obj_t *MO[4] = {id(std_time_opt_0), id(std_time_opt_1), id(std_time_opt_2), id(std_time_opt_3)};
+          lv_obj_t *ML[4] = {id(std_time_lbl_0), id(std_time_lbl_1), id(std_time_lbl_2), id(std_time_lbl_3)};
+          int stime = id(hcp_sleep_timeout), tidx = 3;
+          if (stime == 60) tidx = 0;
+          else if (stime == 180) tidx = 1;
+          else if (stime == 300) tidx = 2;
+          for (int i = 0; i < 4; i++) {
+            bool sel = (i == tidx);
+            lv_obj_set_style_bg_color(MO[i], lv_color_hex(sel ? p.sel : p.unsel), 0);
+            lv_obj_set_style_text_color(ML[i], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+          }
+          lv_obj_t *WO[2] = {id(std_wake_opt_0), id(std_wake_opt_1)};
+          lv_obj_t *WL[2] = {id(std_wake_lbl_0), id(std_wake_lbl_1)};
+          bool won[2] = {id(hcp_wake_touch), id(hcp_wake_voice)};
+          for (int i = 0; i < 2; i++) {
+            lv_obj_set_style_bg_color(WO[i], lv_color_hex(won[i] ? p.sel : p.unsel), 0);
+            lv_obj_set_style_text_color(WL[i], lv_color_hex(won[i] ? 0xFFFFFF : 0x93A9C4), 0);
+          }
+          // ④ 设置页三个滑块指示色 + 百分比小框描边跟随主题（原来写死 0x4FC3F7 / 0x2A5A8C 蓝）
+          lv_obj_t *SLD[3] = {id(disp_brightness_slider), id(card_opa_slider), id(sound_vol_slider)};
+          for (auto *sl : SLD) lv_obj_set_style_bg_color(sl, lv_color_hex(p.accent), LV_PART_INDICATOR);
+          lv_obj_t *VBX[3] = {lv_obj_get_parent(id(disp_bright_val)), lv_obj_get_parent(id(card_opa_val)), id(sound_vol_btn)};
+          for (auto *vb : VBX) lv_obj_set_style_border_color(vb, lv_color_hex(p.edge), 0);
+          // ④b 设置页壁纸缩略图外框线随主题：选中=强调色 accent，未选中=描边色 edge（原写死蓝 4FC3F7 / 2C4464）
+          lv_obj_t *WPB[4] = {id(wp_btn_0), id(wp_btn_1), id(wp_btn_2), id(wp_btn_3)};
+          for (int i = 0; i < 4; i++) lv_obj_set_style_border_color(WPB[i], lv_color_hex(i == id(hcp_wallpaper) ? p.accent : p.edge), 0);
+          // ⑤ 空调三级（圆环页）：环内 ± 圆键 / 下排四键原为中性灰（不参与蓝系映射），显式按主题着色；1px 边框随主题 edge
+          lv_obj_t *AC_PM[8] = {id(v2ac_down_0), id(v2ac_up_0), id(v2ac_down_1), id(v2ac_up_1),
+                                id(v2ac_down_2), id(v2ac_up_2), id(v2ac_down_3), id(v2ac_up_3)};
+          for (auto *b : AC_PM) {
+            lv_obj_set_style_bg_color(b, lv_color_hex(p.ac_pm), 0);
+            lv_obj_set_style_border_color(b, lv_color_hex(p.edge), 0);
+          }
+          lv_obj_t *AC_KEY[16] = {id(v2ac_mode_btn_0), id(v2ac_fan_btn_0), id(v2ac_sleep_btn_0), id(v2ac_power_btn_0),
+                                  id(v2ac_mode_btn_1), id(v2ac_fan_btn_1), id(v2ac_sleep_btn_1), id(v2ac_power_btn_1),
+                                  id(v2ac_mode_btn_2), id(v2ac_fan_btn_2), id(v2ac_sleep_btn_2), id(v2ac_power_btn_2),
+                                  id(v2ac_mode_btn_3), id(v2ac_fan_btn_3), id(v2ac_sleep_btn_3), id(v2ac_power_btn_3)};
+          for (auto *b : AC_KEY) {
+            lv_obj_set_style_bg_color(b, lv_color_hex(p.ac_key), 0);
+            lv_obj_set_style_border_color(b, lv_color_hex(p.edge), 0);
+          }
+          // ⑥ 音乐播放页顶部 Zone 胶囊（音乐页不在通用页面表内，R39）：
+          //    两态底色均=主题 unsel，框线=主题 edge；激活只把图标/文字改成当前播放器主题色（客厅绿 59D98B / 书房粉 FF7EB3），
+          //    未激活 #93A9C4；右上角音源图标同色。与 media_detail_refresh 一致
+          int mz = id(hcp_media_zone);
+          if (mz < 0 || mz > 1) mz = 0;
+          const uint32_t mhi = (mz == 0) ? 0x59D98B : 0xFF7EB3;
+          lv_obj_set_style_bg_color(id(v2mp_zone1), lv_color_hex(p.unsel), 0);
+          lv_obj_set_style_bg_color(id(v2mp_zone2), lv_color_hex(p.unsel), 0);
+          lv_obj_set_style_border_color(id(v2mp_zone1), lv_color_hex(p.edge), 0);
+          lv_obj_set_style_border_color(id(v2mp_zone2), lv_color_hex(p.edge), 0);
+          lv_obj_set_style_text_color(id(v2mp_zone1_icon), lv_color_hex(mz == 0 ? mhi : 0x93A9C4), 0);
+          lv_obj_set_style_text_color(id(v2mp_zone1_lbl), lv_color_hex(mz == 0 ? mhi : 0x93A9C4), 0);
+          lv_obj_set_style_text_color(id(v2mp_zone2_icon), lv_color_hex(mz == 0 ? 0x93A9C4 : mhi), 0);
+          lv_obj_set_style_text_color(id(v2mp_zone2_lbl), lv_color_hex(mz == 0 ? 0x93A9C4 : mhi), 0);
+          lv_obj_set_style_text_color(id(v2mp_src_icon), lv_color_hex(mhi), 0);
+          // ⑦ 场景/灯光/窗帘二级英文副标题（Back Home / Living Room / Dining Room 等）：与场景一样随主题强调色
+          //    （场景激活白由 state_refresh 覆盖；灯光/窗帘为房间入口，固定用主题强调色）
+          lv_obj_t *SE[18] = {
+            id(v2_scene_en_0), id(v2_scene_en_1), id(v2_scene_en_2), id(v2_scene_en_3), id(v2_scene_en_4), id(v2_scene_en_5),
+            id(v2_light_en_0), id(v2_light_en_1), id(v2_light_en_2), id(v2_light_en_3), id(v2_light_en_4), id(v2_light_en_5),
+            id(v2_cab_en_0), id(v2_cab_en_1), id(v2_cab_en_2), id(v2_cab_en_3), id(v2_cab_en_4), id(v2_cab_en_5)
+          };
+          for (auto *e : SE) lv_obj_set_style_text_color(e, lv_color_hex(p.accent), 0);
+          // 主题重映射覆盖了状态联动刷新的语义色（激活场景键/灯光三级卡/状态竖线等）→ 置脏让 1s 巡检按当前状态串重刷
+          hcp_rt::state_dirty = true;
+  # 音乐页下滑返回首页（v2mp_swipe_bg 的 on_pressing 判定后调用）
+  - id: hcp_music_swipe_back
+    then:
+      - lambda: ESP_LOGI("hcp_build", "music swipe-down -> home_page");
+      - lvgl.page.show: home_page
+  # 进入待机/屏保画面：低亮显示大时钟+当前壁纸，不暂停 LVGL
+  - id: enter_standby
+    then:
+      - lambda: |-
+          id(hcp_standby) = true;
+          id(hcp_standby_ms) = millis();
+          ESP_LOGI("hcp_build", "enter_standby after %u ms idle (timeout=%ds style=%d)",
+                   (unsigned) (millis() - id(hcp_last_touch_ms)), id(hcp_sleep_timeout), id(hcp_standby_style));
+          int eff = id(hcp_brightness) * 25 / 100;
+          if (eff < 10) eff = 10;
+          auto call = id(lcd_backlight).make_call();
+          call.set_brightness(eff / 100.0f);
+          call.perform();
+      - script.execute: hcp_apply_wallpaper
+      # 切到待机页前先按当前样式把三套显隐组 + 蒙层摆好（否则 1s 巡检到来前会短暂叠着三套内容）
+      - lambda: |-
+          if (id(env_s0_card) == nullptr) return;
+          int st = id(hcp_standby_style);
+          if (st < 0 || st > 2) st = 2;
+          lv_obj_t *s0[] = {id(env_s0_date), id(env_s0_lunar), id(env_s0_wxicon), id(env_s0_wxtemp),
+                            id(env_s0_wxcond), id(env_s0_card), id(env_s0_bar), id(env_s0_tip)};
+          for (auto *o : s0) lv_obj_set_hidden(o, st != 0);
+          lv_obj_t *s1[] = {id(env_s1_wx), id(env_s1_date), id(env_s1_lunar), id(env_s1_tip)};
+          for (auto *o : s1) lv_obj_set_hidden(o, st != 1);
+          lv_obj_t *s2[] = {id(env_s2_date), id(env_s2_lunar), id(env_s2_tip), id(env_s2_bar)};
+          for (auto *o : s2) lv_obj_set_hidden(o, st != 2);
+          lv_obj_set_hidden(id(env_clock_label), st == 2);
+          int dim = (st == 0) ? 40 : (st == 1 ? 50 : 12);
+          lv_obj_set_style_bg_opa(id(env_dim_obj), (lv_opa_t) (dim * 255 / 100), 0);
+      - lvgl.page.show: env_page
+  # 真正熄屏：关背光 + 暂停 LVGL（"立即熄屏"按钮与二段超时调用）
+  - id: sleep_screen
+    then:
+      - lambda: |-
+          id(hcp_standby) = false;
+          id(hcp_screen_off) = true;
+          ESP_LOGI("hcp_build", "sleep_screen (standby %u ms)", (unsigned) (millis() - id(hcp_standby_ms)));
+      - light.turn_off: lcd_backlight
+      - lvgl.pause:
+  - id: wake_screen
+    then:
+      - lambda: |-
+          id(hcp_screen_off) = false;
+          id(hcp_standby) = false;
+          id(hcp_last_touch_ms) = millis();
+      - light.turn_on:
+          id: lcd_backlight
+          brightness: !lambda return id(hcp_brightness) / 100.0f;
+      - lvgl.page.show: home_page
+      - if:
+          condition:
+            lambda: return !id(hcp_wake_suppress);
+          then:
+            - lvgl.resume:
+
+  # 触控反馈音（IO42 PWM 短促轻"嘀"；250ms 去抖，避免按住屏幕连响）
+  - id: hcp_touch_beep
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: 'return id(hcp_touch_sound) && !id(hcp_alert_mute) && id(hcp_alert_vol) > 0 && (millis() - id(hcp_last_beep_ms)) > 250;'
+          then:
+            - lambda: |-
+                id(hcp_last_beep_ms) = millis();
+                id(hcp_tone_player).set_gain(id(hcp_alert_vol) / 100.0f * 0.45f);
+            - rtttl.play:
+                id: hcp_tone_player
+                rtttl: "touch:d=32,o=6,b=900:c"
+
+  # ASR 指令反馈音：面板侧合成 ding（真实 ding.wav 由 ASRPRO 自带功放/喇叭播）
+  - id: hcp_asr_ding
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: 'return id(hcp_voice_sound) && !id(hcp_alert_mute) && id(hcp_alert_vol) > 0;'
+          then:
+            - lambda: 'id(hcp_tone_player).set_gain(id(hcp_alert_vol) / 100.0f * 0.5f);'
+            - rtttl.play:
+                id: hcp_tone_player
+                rtttl: "ding:d=16,o=6,b=600:c,e,g"
+
+  # ASR 唤醒亮屏（移植自 HPH hph_asr_dispatch 的「唤醒词亮屏」分支）
+  - id: hcp_wake_on_asr
+    then:
+      - if:
+          condition:
+            lambda: 'return id(hcp_screen_off) || id(hcp_standby);'
+          then:
+            - script.execute: wake_screen
+
+  # ASR 指令统一调度（与 HPH/HSR 同构；控制/查询类由 HA 订阅 ASR CMD 实体处理）
+  - id: hcp_asr_dispatch
+    mode: restart
+    parameters:
+      asrtext: string
+    then:
+      # 非 idle 行统一响 ding（面板侧合成音；ASRPRO 可再播 ding.wav）
+      - if:
+          condition:
+            lambda: 'return asrtext.find_first_not_of(" \r\n\t") != std::string::npos && asrtext.find("idle") == std::string::npos;'
+          then:
+            - script.execute: hcp_asr_ding
+      - if:
+          condition:
+            lambda: 'return asrtext.find("LISTEN") != std::string::npos || asrtext.find("listening") != std::string::npos || asrtext.find("PAGE_HOME") != std::string::npos;'
+          then:
+            - script.execute: hcp_wake_on_asr
+      - if:
+          condition:
+            lambda: 'return asrtext.find("PAGE_HOME") != std::string::npos;'
+          then:
+            - lvgl.page.show: home_page
+      - if:
+          condition:
+            lambda: 'return asrtext.find("SCREEN_SLEEP") != std::string::npos;'
+          then:
+            - script.execute: sleep_screen
+  # 空调三级页：设定温度/室温/风速/提示音/屏显/模式高亮刷新（签名缓存）
+  - !include ui_ha_control_panel/ac_detail_refresh.yaml
+  # 音乐三级页：播放状态/曲名/音量刷新（签名缓存）
+  - !include ui_ha_control_panel/media_detail_refresh.yaml
+
+# ---------- 自动息屏巡检（移植自 HPH 的 hold_until 机制，改为固件自判定）----------
+#   每 1s 检查：auto_sleep 开启 且 未熄屏 且 距上次触摸超过 sleep_timeout → 熄屏。
+#   HPH 原本由 HA 侧定时下发 /sleep 实现（集中式），HCP 走 Native API 无 MQTT，
+#   故把判定收进固件，autosleep/sleep_timeout 仍是 HA 可写的本机实体。
+interval:
+  # 开机加载页：150ms 驱动旋转圆环（比原 80ms 慢，12°/步 → 4.5s/圈）+ WiFi 图标状态；HA 就绪后 hcp_boot_loading=false，零开销
+  - interval: 150ms
+    then:
+      - if:
+          condition:
+            lambda: 'return id(hcp_boot_loading);'
+          then:
+            - lambda: |-
+                id(hcp_boot_angle) = (uint16_t) ((id(hcp_boot_angle) + 12) % 360);
+                lv_arc_set_rotation(id(boot_spinner), id(hcp_boot_angle));
+                static bool last_wifi = false;
+                static bool init_wifi = false;
+                bool ok = wifi::global_wifi_component != nullptr && wifi::global_wifi_component->is_connected();
+                if (!init_wifi || ok != last_wifi) {
+                  init_wifi = true;
+                  last_wifi = ok;
+                  lv_label_set_text(id(boot_wifi_icon), ok ? "\U000F05A9" : "\U000F05AA");
+                  lv_obj_set_style_text_color(id(boot_wifi_icon), lv_color_hex(ok ? 0xE8F6FF : 0xFF8A8A), 0);
+                }
+
+  - interval: 1s
+    then:
+      # HPH 全套状态联动配色（签名缓存，状态不变 0 次 LVGL 写）
+      - !include ui_ha_control_panel/state_refresh.yaml
+      # 首页顶栏：日期星期 / 天气温度时间 / WiFi 信号（签名缓存）
+      - !include ui_ha_control_panel/home_status_refresh.yaml
+      # 空调三级页全控件刷新（仅 HA 下发变化时才写 LVGL）
+      - script.execute: hcp_ac_detail_refresh
+      # 音乐三级页全控件刷新（仅 HA 下发变化时才写 LVGL）
+      - script.execute: hcp_media_detail_refresh
+      # 待机/屏保画面：日期 / 大时钟 / 天气（签名缓存，仅待机时写）
+      - !include ui_ha_control_panel/standby_refresh.yaml
+      # 全局壁纸：按 hcp_wallpaper 切换 bottom_layer 与首页/待机页图层（签名缓存，开机恢复也生效）
+      - lambda: |-
+          static int last_wp = -1;
+          int wp = id(hcp_wallpaper);
+          if (wp < 0 || wp > 3) wp = 0;
+          if (wp != last_wp) {
+            last_wp = wp;
+            id(hcp_apply_wallpaper).execute();
+          }
+      # 主题风格：按 hcp_theme 重着色壁纸（签名缓存）
+      - lambda: |-
+          static int last_th = -1;
+          int th = id(hcp_theme);
+          if (th != last_th) {
+            last_th = th;
+            id(hcp_apply_theme).execute();
+          }
+      # 显示与亮度：手动夜间模式或 22:00-6:00 自动降亮（50%），变化才写背光
+      #   待机/熄屏时由 enter_standby / sleep_screen 掌管背光，此处不覆盖
+      - lambda: |-
+          if (id(hcp_screen_off) || id(hcp_standby)) return;
+          auto now = id(system_time).now();
+          bool auto_night = id(hcp_auto_night) && now.is_valid() && (now.hour >= 22 || now.hour < 6);
+          bool night = id(hcp_night_mode) || auto_night;
+          int eff = night ? (id(hcp_brightness) * 50 / 100) : id(hcp_brightness);
+          if (eff < 10) eff = 10;
+          static int last_eff = -1;
+          if (eff != last_eff) {
+            last_eff = eff;
+            auto call = id(lcd_backlight).make_call();
+            call.set_brightness(eff / 100.0f);
+            call.perform();
+          }
+      # 两段式无操作判定：先进入待机/屏保画面（低亮），再无操作则真正熄屏
+      - if:
+          condition:
+            lambda: |-
+              return id(hcp_auto_sleep)
+                  && !id(hcp_standby) && !id(hcp_screen_off)
+                  && (millis() - id(hcp_last_touch_ms)) >= (uint32_t) id(hcp_sleep_timeout) * 1000;
+          then:
+            - script.execute: enter_standby
+      - if:
+          condition:
+            lambda: |-
+              return id(hcp_auto_sleep)
+                  && id(hcp_standby) && !id(hcp_screen_off)
+                  && (millis() - id(hcp_standby_ms)) >= (uint32_t) id(hcp_sleep_timeout) * 1000;
+          then:
+            - script.execute: sleep_screen
+
+  # 音乐播放中：二级/沉浸页中心图标缓慢旋转（LVGL transform_rotation，约 60°/s；暂停/离开页面即停）
+  - interval: 160ms
+    then:
+      - lambda: |-
+          if (lv_display_get_default() == nullptr) return;
+          if (id(hcp_current_page) != 5 || id(hcp_screen_off) || id(hcp_standby)) return;
+          int z = id(hcp_media_zone);
+          if (z < 0 || z > 1) z = 0;
+          bool playing = (hcp_media::players[z].state == "playing");
+          lv_obj_t *ci = id(v2mp_cover_icon);
+          static int ang = 0;
+          if (!playing) {
+            if (ang != 0) {
+              ang = 0;
+              lv_obj_set_style_transform_rotation(ci, 0, LV_PART_MAIN);
+            }
+            return;
+          }
+          ang = (ang + 10) % 3600;   // 10 = 1.0°（LVGL 单位 0.1°）；160ms → 约 62°/s
+          lv_obj_set_style_transform_pivot_x(ci, lv_obj_get_width(ci) / 2, LV_PART_MAIN);
+          lv_obj_set_style_transform_pivot_y(ci, lv_obj_get_height(ci) / 2, LV_PART_MAIN);
+          lv_obj_set_style_transform_rotation(ci, ang, LV_PART_MAIN);
+
+# 背景图：4 张 480x480 PNG（2 深色 + 2 亮丽），生成脚本见 assets/backgrounds/
+# 深色：bg_starry / bg_mountain；亮丽：bg_aurora / bg_ocean
+# 另附 4 张 142x120 缩略图供设置→个性化页显示
+image:
+  - platform: file
+    file: "assets/backgrounds/bg_starry.png"
+    id: bg_starry
+    type: RGB565
+    resize: 480x480
+  - platform: file
+    file: "assets/backgrounds/bg_mountain.png"
+    id: bg_mountain
+    type: RGB565
+    resize: 480x480
+  - platform: file
+    file: "assets/backgrounds/bg_aurora.png"
+    id: bg_aurora
+    type: RGB565
+    resize: 480x480
+  - platform: file
+    file: "assets/backgrounds/bg_ocean.png"
+    id: bg_ocean
+    type: RGB565
+    resize: 480x480
+  - platform: file
+    file: "assets/backgrounds/thumbs/thumb_starry.png"
+    id: thumb_starry
+    type: RGB565
+  - platform: file
+    file: "assets/backgrounds/thumbs/thumb_mountain.png"
+    id: thumb_mountain
+    type: RGB565
+  - platform: file
+    file: "assets/backgrounds/thumbs/thumb_aurora.png"
+    id: thumb_aurora
+    type: RGB565
+  - platform: file
+    file: "assets/backgrounds/thumbs/thumb_ocean.png"
+    id: thumb_ocean
+    type: RGB565
+  # 首次接入引导页品牌行：官方 HA 标志（44x44 透明 RGBA，assets/backgrounds/icon_ha.png）
+  - platform: file
+    file: "assets/backgrounds/icon_ha.png"
+    id: icon_ha
+    type: RGB
+    transparency: alpha_channel
+  # 首页空调一级图标：最早版的挂机样式（44x44 透明 RGBA，assets/backgrounds/icon_ac_home.png）
+  - platform: file
+    file: "assets/backgrounds/icon_ac_home.png"
+    id: icon_ac_home
+    type: RGB
+    transparency: alpha_channel
+  # 窗帘三级插画（R36：12 张改 2 套共用 —— 布帘=餐厅图，供 餐厅/主卧/阳台左/阳台右；百叶=书房图，供 书房/次卧）
+  - platform: file
+    file: "assets/curtain_icons/cab_cloth_open.png"
+    id: cab_img_cloth_open
+    type: RGB
+    transparency: alpha_channel
+    resize: 254x230
+  - platform: file
+    file: "assets/curtain_icons/cab_cloth_closed.png"
+    id: cab_img_cloth_closed
+    type: RGB
+    transparency: alpha_channel
+    resize: 254x230
+  - platform: file
+    file: "assets/curtain_icons/cab_blind_open.png"
+    id: cab_img_blind_open
+    type: RGB
+    transparency: alpha_channel
+    resize: 254x230
+  - platform: file
+    file: "assets/curtain_icons/cab_blind_closed.png"
+    id: cab_img_blind_closed
+    type: RGB
+    transparency: alpha_channel
+    resize: 254x230

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HCP 面板配置生成器</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--sub:#8b949e;--acc:#58a6ff;--ok:#3fb950;--warn:#d29922}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 -apple-system,"Microsoft YaHei",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:20px;margin:0 0 4px}
+.lead{color:var(--sub);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:0 0 18px}
+label{display:block;color:var(--sub);margin:0 0 6px}
+input[type=text]{width:100%;background:#0d1117;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:8px 10px;font:14px ui-monospace,Consolas,monospace}
+input:focus{outline:none;border-color:var(--acc)}
+.mac{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mac input{width:180px}
+.hint{color:var(--sub);font-size:12px}
+.grp{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0}
+.grp h3{margin:0 0 8px;font-size:13px;color:var(--acc);font-weight:600}
+.row{display:grid;grid-template-columns:140px 1fr 1fr;gap:8px;align-items:center;margin:4px 0}
+.slug{font:11px/1.4 ui-monospace,monospace;color:var(--sub);overflow:hidden;text-overflow:ellipsis}
+.row input{background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--fg);padding:6px 8px;font-size:13px;width:100%}
+.row input:focus{outline:none;border-color:var(--acc)}
+.groups-tip{color:var(--warn);font-size:12px}
+.ops{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+button{background:#21262d;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px 14px;cursor:pointer;font:14px inherit}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:#06121f;border-color:var(--acc);font-weight:600}
+#out{display:none;margin-top:16px}
+pre{background:#010409;border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto;max-height:460px;font:12px/1.5 ui-monospace,Consolas,monospace;color:#c9d1d9}
+.steps{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:6px;padding:12px 16px;margin-bottom:18px}
+.steps ol{margin:6px 0 0;padding-left:20px}
+.steps li{margin:3px 0}
+code{background:#010409;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font:12px ui-monospace,monospace;color:var(--acc)}
+.err{color:#f85149;font-size:12px;margin-top:4px}
+.opt{display:flex;gap:10px;align-items:flex-start;margin:8px 0 0;color:var(--fg)}
+.opt input{margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>HCP 面板配置生成器</h1>
+  <p class="lead">给每一块 HCP 面板做配置：填 MAC 后缀 → 改按键名 / 关联到你自己 HA 的实体 → 导出 YAML 放进 HA，<b>不用刷机</b>。</p>
+
+  <div class="steps">
+    <b>使用顺序</b>
+    <ol>
+      <li>面板刷发行版固件、配好自家 WiFi；在 HA → 设置 → 应用 → ESPHome 里发现并采用设备（HA 自动生成独立 key，此后屏幕进主界面）。</li>
+      <li>记下设备名后缀，如 <code>ha-control-panel-a1b2c3</code> → 后缀填 <code>a1b2c3</code>。</li>
+      <li>在下方填后缀，逐键改名、填你 HA 里的实体 ID；<b>名称留空 = 固件默认名，实体留空 = 未绑定</b>（未绑定的键不动作）。</li>
+      <li>点「导出 YAML」→ 下载/复制成一个 yaml 文件，放进 HA 的 <code>automations/</code>（或 <code>packages/</code>）目录 → 重载「自动化」。</li>
+      <li>面板在线时配置会自动下发并存入面板（断电不丢）。以后改完再导出、重载自动化，或触发 <code>hcp_config_push_now</code> 事件即可，无需重新刷机。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <label for="mac">面板 MAC 后缀（设备名 ha-control-panel-XXXXXX 的 XXXXXX）</label>
+    <div class="mac">
+      <input type="text" id="mac" maxlength="6" placeholder="a1b2c3" oninput="onMac()">
+      <span class="hint" id="macHint">6 位小写十六进制（0-9、a-f）。在 HA → 设置 → 设备与服务 → ESPHome 里能看到完整设备名。</span>
+    </div>
+    <div class="err" id="macErr"></div>
+  </div>
+
+  <div class="card">
+    <div class="ops" style="margin:0 0 6px">
+      <button onclick="resetAll()">恢复默认名称与实体</button>
+      <button onclick="clearEntities()">清空全部实体（只留名称）</button>
+    </div>
+    <div class="groups-tip">下面是出厂默认的 49 个按键（与固件 <code>include/hcp_config.h</code> 槽位一一对应：0~5 场景、6~11 灯光房间、12~17 窗帘、18~21 空调、22~46 灯光三级、47~48 音乐）。默认实体是作者的参考工程实体，<b>请全部改成你自己 HA 里的实体，或清空自己填</b>。</div>
+    <div id="groups"></div>
+  </div>
+
+  <div class="card">
+    <div class="opt"><input type="checkbox" id="withState" checked>
+      <div><b>同时生成「状态联动」自动化</b>（推荐）<br>
+      <span class="hint">没有它：按键能控制，但屏幕不会变色（灯开=橙、窗帘开=黄/关=紫、空调制冷蓝/制热橙、音乐状态等）。它按你上面填的实体自动生成，另需在 YAML 里把两个实体改成你自己的：居家模式 <code>sensor.ju_jia_mo_shi</code>（回家/休息/离家状态）、天气 <code>weather.tian_qi</code>。</span></div>
+    </div>
+  </div>
+
+  <div class="ops">
+    <button class="pri" onclick="buildYaml()">导出 YAML</button>
+    <button onclick="copyOut()">复制</button>
+    <button onclick="downloadOut()">下载 .yaml</button>
+  </div>
+
+  <div id="out"><pre id="yaml"></pre></div>
+</div>
+
+<script>
+// 49 槽位基线：slug / 默认名 / 默认实体（与 include/hcp_config.h 完全一致）
+const GROUPS=[
+  {t:"场景（二级 6 键 · 槽位 0~5）",rows:[
+    ["scene_0","回家","button.quick_home"],["scene_1","电视","switch.dian_shi_kai_guan"],
+    ["scene_2","休息","button.quick_rest"],["scene_3","语音","switch.voice_auto"],
+    ["scene_4","离家","button.quick_leave"],["scene_5","感应","switch.motion_auto"]]},
+  {t:"灯光房间（二级 6 键 · 槽位 6~11）",rows:[
+    ["light_0","客厅","light.ke_ting_deng_guang"],["light_1","餐厅","light.can_ting_deng_guang"],
+    ["light_2","主卧","light.zhu_wo_deng_guang"],["light_3","次卧","light.ci_wo_deng_guang"],
+    ["light_4","书房","light.shu_fang_deng_guang"],["light_5","阳台","light.yang_tai_deng_guang"]]},
+  {t:"窗帘（二级 6 键 · 槽位 12~17）",rows:[
+    ["curtain_0","餐厅","cover.sonoff_100237ed13"],["curtain_1","书房","cover.shufang_curtain"],
+    ["curtain_2","主卧","cover.lumi_cn_1009897011_hmcn02_s_2_2"],["curtain_3","次卧","cover.ciwo_curtain"],
+    ["curtain_4","阳台左","cover.ronco_rc120_aef1_curtain"],["curtain_5","阳台右","cover.ronco_rc120_aff2_curtain"]]},
+  {t:"空调（二级 4 键 · 槽位 18~21）",rows:[
+    ["climate_0","客厅","climate.208907215082288_climate"],["climate_1","主卧","climate.208907213270301_climate"],
+    ["climate_2","次卧","climate.210006724901473_climate"],["climate_3","书房","climate.210006724901502_climate"]]},
+  {t:"灯光三级 · 客厅 6（槽位 22~27）",rows:[
+    ["light_keting_0","客厅灯","light.leishi_cn_694931244_eps127_s_2_light"],["light_keting_1","灯带","light.ke_ting_deng_dai_switch"],
+    ["light_keting_2","筒灯","light.ke_ting_tong_deng_switch"],["light_keting_3","电视柜灯","light.giot_cn_1164944634_v8ssm_s_2_light"],
+    ["light_keting_4","橱柜灯","light.chu_gui_deng_switch"],["light_keting_5","过道灯","light.yeelink_cn_1080427331_light3_s_2"]]},
+  {t:"灯光三级 · 餐厅 4（槽位 28~31）",rows:[
+    ["light_canting_0","餐厅灯","light.leishi_cn_675034737_eps127_s_2_light"],["light_canting_1","灯带","light.can_ting_deng_dai_switch"],
+    ["light_canting_2","酒柜灯","light.jiu_gui_deng_switch"],["light_canting_3","筒灯","light.can_ting_tong_deng_switch"]]},
+  {t:"灯光三级 · 主卧 6（槽位 32~37）",rows:[
+    ["light_zhuwu_0","主卧灯","light.leishi_cn_572941863_eps127_s_2_light"],["light_zhuwu_1","灯带","light.zhu_wo_deng_dai_switch"],
+    ["light_zhuwu_2","筒灯","light.zhu_wo_tong_deng_switch"],["light_zhuwu_3","玄关灯","light.zhu_wo_xuan_guan_deng"],
+    ["light_zhuwu_4","床头灯","light.tuodi_cn_1200065207_tdssd_s_2_light"],["light_zhuwu_5","主卫灯","light.zhu_wei_deng_guang"]]},
+  {t:"灯光三级 · 次卧 3（槽位 38~40）",rows:[
+    ["light_ciwo_0","次卧灯","light.leishi_cn_672677652_eps127_s_2_light"],["light_ciwo_1","床头灯","light.tuodi_cn_1200065230_tdssd_s_2_light"],
+    ["light_ciwo_2","筒灯","light.ci_wo_tong_deng_switch"]]},
+  {t:"灯光三级 · 书房 3（槽位 41~43）",rows:[
+    ["light_shufang_0","书房灯","light.leishi_cn_672663904_eps127_s_2_light"],["light_shufang_1","床头灯","light.tuodi_cn_1200065997_tdssd_s_2_light"],
+    ["light_shufang_2","台灯","light.yeelink_cn_61869209_lamp1_s_2_light"]]},
+  {t:"灯光三级 · 阳台 3（槽位 44~46）",rows:[
+    ["light_yangtai_0","灯带","light.yang_tai_deng_dai_switch"],["light_yangtai_1","阳台灯","light.mrbond_m33a_a862_light"],
+    ["light_yangtai_2","晾衣架","cover.mrbond_m33a_a862_airer"]]},
+  {t:"音乐（2 键 · 槽位 47~48）",rows:[
+    ["player_music","客厅音乐","media_player.esplayer_main"],["player_audio","书房音响","media_player.hifi_usb_audio"]]}
+];
+const FLAT=[].concat(...GROUPS.map(g=>g.rows));
+
+const HOME_MODE_SENSOR='sensor.ju_jia_mo_shi';   // 居家模式三态（在家/休息/离家），用户自行替换
+const WEATHER_ENTITY='weather.tian_qi';          // 天气实体，用户自行替换
+
+function esc(s){return String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"');}
+function render(){
+  document.getElementById('groups').innerHTML=GROUPS.map(g=>
+    '<div class="grp"><h3>'+g.t+'</h3>'+g.rows.map(r=>{
+      const i=FLAT.findIndex(x=>x[0]===r[0]);
+      return '<div class="row"><span class="slug">'+r[0]+'</span>'+
+        '<input id="n'+i+'" value="'+esc(r[1])+'" placeholder="显示名（留空=默认名）">'+
+        '<input id="e'+i+'" value="'+esc(r[2])+'" placeholder="实体 ID，留空=未绑定"></div>';
+    }).join('')+'</div>').join('');
+}
+function onMac(){
+  const m=document.getElementById('mac').value.trim().toLowerCase();
+  document.getElementById('mac').value=m;
+  const ok=/^[0-9a-f]{6}$/.test(m);
+  document.getElementById('macErr').textContent=(m&&!ok)?'⚠ 应为 6 位十六进制（0-9、a-f），例如 a1b2c3':'';
+  document.getElementById('macHint').style.color=ok?'var(--ok)':'var(--sub)';
+}
+function resetAll(){FLAT.forEach((r,i)=>{document.getElementById('n'+i).value=r[1];document.getElementById('e'+i).value=r[2];});}
+function clearEntities(){FLAT.forEach((r,i)=>{document.getElementById('e'+i).value='';});}
+
+function curRows(){
+  return FLAT.map((r,i)=>{
+    const nm=document.getElementById('n'+i).value.trim();
+    const en=document.getElementById('e'+i).value.trim();
+    return [r[0], nm, en];
+  });
+}
+
+function configPushYaml(mac, rows){
+  const L=[
+    '# ==========================================================',
+    '# HCP 面板配置下发（由 release/config-builder.html 生成）',
+    '# 面板 MAC 后缀：'+mac+'   →  设备 ha-control-panel-'+mac,
+    '# 部署：本文件放进 HA 的 automations/（或 packages/）目录，重载自动化/重启 HA 后生效',
+    '# 原理：固件只暴露一个 API action set_panel_config，本自动化把 49 键打包成一条',
+    '#       payload（v1|名|实体;...）一次下发，面板存本机 NVS，断电不丢。',
+    '# 触发：HA 启动 / 面板上线 / 手动 hcp_config_push_now 事件',
+    '# 注意：同一 HA 里每块面板请各存一个文件（文件名不同、id 已带 MAC 后缀，互不冲突）',
+    '# ==========================================================',
+    'automation:',
+    '  - id: hcp_config_push_'+mac,
+    '    alias: "HCP 配置下发 '+mac+'"',
+    '    description: "把 49 键配置下发给 ha-control-panel-'+mac+'"',
+    '    mode: restart',
+    '    triggers:',
+    '      - trigger: homeassistant',
+    '        event: start',
+    '      - trigger: event',
+    '        event_type: esphome.hcp_panel_online',
+    '      - trigger: event',
+    '        event_type: hcp_config_push_now',
+    '    variables:',
+    '      slots:',
+    '        - [slug, name, entity]'
+  ];
+  rows.forEach(r=>{ L.push('        - ['+r[0]+', "'+esc(r[1])+'", "'+esc(r[2])+'"]'); });
+  L.push(
+    '    actions:',
+    '      # 面板在线才下发（离线时跳过，等它上线事件再推）',
+    '      - condition: template',
+    '        value_template: >-',
+    "          {{ states('sensor.ha_control_panel_"+mac+"_wifi') not in ['unavailable', 'unknown'] }}",
+    '      - action: esphome.ha_control_panel_'+mac+'_set_panel_config',
+    '        data:',
+    '          payload: >-',
+    "            {% set ns = namespace(p=[]) %}{% for s, n, e in slots %}{% set ns.p = ns.p + [n ~ '|' ~ e] %}{% endfor %}v1|{{ ns.p | join(';') }}"
+  );
+  return L;
+}
+
+function statePushYaml(mac, rows){
+  const ents=rows.map(r=>r[2]).filter(e=>e);
+  const extra=[];
+  ents.filter(e=>e.startsWith('climate.')).forEach(e=>{
+    const dev=e.split('.')[1].split('_')[0];
+    ['prompt_tone','screen_display_alternate'].forEach(s=>{
+      const sw='switch.'+dev+'_'+s;
+      if(ents.indexOf(sw)<0 && extra.indexOf(sw)<0) extra.push(sw);
+    });
+  });
+  if(ents.indexOf(HOME_MODE_SENSOR)<0) extra.push(HOME_MODE_SENSOR);
+  if(ents.indexOf(WEATHER_ENTITY)<0) extra.push(WEATHER_ENTITY);
+  if(ents.indexOf('switch.cmpower_w1_slave_switch')<0) extra.push('switch.cmpower_w1_slave_switch');
+  const triggers=ents.concat(extra);
+  const acs=rows.filter(r=>r[0].startsWith('climate_')).map(r=>r[2]).filter(e=>e);
+  const pls=[rows.find(r=>r[0]==='player_music')[2], rows.find(r=>r[0]==='player_audio')[2]];
+  const L=[
+    '# ==========================================================',
+    '# HCP 状态联动下发（由 release/config-builder.html 生成，可选但推荐）',
+    '# 作用：把 49 槽位关联实体的状态编码成 49 字符状态串 → set_panel_states，',
+    '#       驱动屏幕变色（场景高亮 / 灯光橙灰 / 窗帘黄紫 / 空调蓝橙 / 音乐状态等）；',
+    '#       并同步首页天气、空调三级详情、音乐三级播放信息。',
+    '# 注意：下面 triggers 里若出现你 HA 里没有的实体（如小米空调的 switch.<dev>_prompt_tone），',
+    '#       删掉对应行即可；居家模式/天气两个实体请改成你自己的。',
+    '# 手动补发：触发 hcp_state_push_now 事件',
+    '# ==========================================================',
+    '  - id: hcp_state_push_'+mac,
+    '    alias: "HCP 状态联动 '+mac+'"',
+    '    description: "把实体状态下发到 ha-control-panel-'+mac+'（颜色联动/天气/空调/音乐）"',
+    '    mode: restart',
+    '    triggers:',
+    '      - trigger: state',
+    '        entity_id:'
+  ];
+  triggers.forEach(e=>{ L.push('          - '+e); });
+  L.push(
+    '      - trigger: homeassistant',
+    '        event: start',
+    '      - trigger: event',
+    '        event_type: esphome.hcp_panel_online',
+    '      - trigger: event',
+    '        event_type: hcp_state_push_now',
+    '      - trigger: time_pattern',
+    '        minutes: "/1"',
+    '    variables:',
+    '      slots:',
+    '        - [slug, name, entity]'
+  );
+  rows.forEach(r=>{ L.push('        - ['+r[0]+', "'+esc(r[1])+'", "'+esc(r[2])+'"]'); });
+  L.push(
+    '      states_str: >-',
+    "        {% set ns = namespace(out='') %}",
+    '        {% for s, n, e in slots %}',
+    '          {% if not e %}',
+    "            {% set ns.out = ns.out ~ '-' %}",
+    "          {% elif s == 'scene_0' %}",
+    "            {% set ns.out = ns.out ~ ('1' if '在家' in states('"+HOME_MODE_SENSOR+"') else '0') %}",
+    "          {% elif s == 'scene_2' %}",
+    "            {% set ns.out = ns.out ~ ('1' if '休息' in states('"+HOME_MODE_SENSOR+"') else '0') %}",
+    "          {% elif s == 'scene_4' %}",
+    "            {% set ns.out = ns.out ~ ('1' if '离家' in states('"+HOME_MODE_SENSOR+"') else '0') %}",
+    "          {% elif e.startswith('climate.') %}",
+    "            {% set m = state_attr(e, 'hvac_mode') %}",
+    "            {% set c = '0' if m in [none, 'unknown', 'unavailable', 'off'] else ('H' if m == 'heat' else ('C' if m == 'cool' else 'A')) %}",
+    '            {% set ns.out = ns.out ~ c %}',
+    '          {% else %}',
+    '            {% set v = states(e) %}',
+    "            {% set ns.out = ns.out ~ ('1' if v in ['on', 'open', 'opening', 'true'] else '0') %}",
+    '          {% endif %}',
+    '        {% endfor %}',
+    '        {{ ns.out | trim }}',
+    '      weather_str: >-',
+    "        {% set w = states('"+WEATHER_ENTITY+"') %}",
+    "        {% set t = state_attr('"+WEATHER_ENTITY+"', 'temperature') %}",
+    "        {% set h = state_attr('"+WEATHER_ENTITY+"', 'humidity') %}",
+    "        {% set ic = 'night' if w == 'clear-night'",
+    "           else ('cloudy' if w in ['partlycloudy', 'mostlycloudy', 'cloudy', 'rainy', 'snowy', 'fog', 'haze']",
+    "           else ('windy' if w == 'windy' else 'sunny')) %}",
+    "        {% set wm = {'sunny':'晴','clear-night':'晴','partlycloudy':'多云','mostlycloudy':'多云','cloudy':'阴',",
+    "                     'rainy':'雨','pouring':'暴雨','snowy':'雪','snowy-rainy':'雨夹雪','fog':'雾','haze':'霾',",
+    "                     'windy':'风','windy-variant':'风','lightning':'雷','lightning-rainy':'雷阵雨','exceptional':'异常'} %}",
+    "        {{ ic }}|{{ (t | float(0)) | round(0) | int if t not in [none, 'unknown', 'unavailable'] else '--' }}|{{ (h | float(0)) | round(0) | int if h not in [none, 'unknown', 'unavailable'] else '--' }}|{{ wm.get(w, '晴') }}",
+    '      climate_str: >-',
+    "        {% set acs = ['"+acs.join("', '")+"'] %}",
+    "        {% set ns = namespace(out='v1|') %}",
+    '        {% for e in acs %}',
+    "          {% set dev = e.split('.')[1].split('_')[0] %}",
+    "          {% set t = state_attr(e, 'temperature') %}",
+    "          {% set r = state_attr(e, 'current_temperature') %}",
+    "          {% set f = state_attr(e, 'fan_mode') or 'silent' %}",
+    '          {% set m = states(e) %}',
+    "          {% set bp = states('switch.' ~ dev ~ '_prompt_tone') %}",
+    "          {% set dp = states('switch.' ~ dev ~ '_screen_display_alternate') %}",
+    "          {% set ns.out = ns.out ~ (t | round(0) | int if t not in [none, 'unknown', 'unavailable'] else '--')",
+    "             ~ '|' ~ (r | round(0) | int if r not in [none, 'unknown', 'unavailable'] else '--')",
+    "             ~ '|' ~ f ~ '|' ~ m ~ '|'",
+    "             ~ ('1' if bp == 'on' else '0') ~ '|' ~ ('1' if dp == 'on' else '0')",
+    "             ~ (';' if not loop.last else '') %}",
+    '        {% endfor %}',
+    '        {{ ns.out | trim }}',
+    '      media_str: >-',
+    "        {% set pls = ['"+pls.join("', '")+"'] %}",
+    "        {% set ns = namespace(out='v2|') %}",
+    '        {% for e in pls %}',
+    '          {% set st = states(e) %}',
+    "          {% set ti = (state_attr(e, 'media_title') or '') | string %}",
+    "          {% set vl = state_attr(e, 'volume_level') %}",
+    "          {% set rp = state_attr(e, 'repeat') or 'off' %}",
+    "          {% set sh = 1 if (state_attr(e, 'shuffle') | bool(false)) else 0 %}",
+    "          {% set pw = '1' if (loop.first or is_state('switch.cmpower_w1_slave_switch', 'on')) else '0' %}",
+    "          {% set ns.out = ns.out ~ st ~ '|'",
+    "             ~ ti | replace('|', ' ') | replace(';', ' ') | replace('\\n', ' ')",
+    "             ~ '|' ~ ((vl | float(0)) * 100 | round(0) | int if vl not in [none, 'unknown', 'unavailable'] else 50)",
+    "             ~ '|' ~ rp ~ '|' ~ sh ~ '|' ~ pw",
+    "             ~ (';' if not loop.last else '') %}",
+    '        {% endfor %}',
+    '        {{ ns.out | trim }}',
+    '    conditions:',
+    '      # 面板在线才下发（离线时跳过，等它上线事件再推）',
+    '      - condition: template',
+    '        value_template: >-',
+    "          {{ states('sensor.ha_control_panel_"+mac+"_wifi') not in ['unavailable', 'unknown'] }}",
+    '    actions:',
+    '      - action: esphome.ha_control_panel_'+mac+'_set_panel_states',
+    '        data:',
+    '          payload: "{{ states_str }}"',
+    '      - action: esphome.ha_control_panel_'+mac+'_set_panel_weather',
+    '        data:',
+    '          payload: "{{ weather_str }}"',
+    '      - action: esphome.ha_control_panel_'+mac+'_set_panel_climate',
+    '        data:',
+    '          payload: "{{ climate_str }}"',
+    '      - action: esphome.ha_control_panel_'+mac+'_set_panel_media',
+    '        data:',
+    '          payload: "{{ media_str }}"'
+  );
+  return L;
+}
+
+function buildYaml(){
+  const mac=document.getElementById('mac').value.trim().toLowerCase();
+  if(!/^[0-9a-f]{6}$/.test(mac)){document.getElementById('macErr').textContent='请先填有效的 6 位 MAC 后缀';document.getElementById('mac').focus();return;}
+  const rows=curRows();
+  let L=configPushYaml(mac, rows);
+  if(document.getElementById('withState').checked) L=L.concat(statePushYaml(mac, rows));
+  document.getElementById('yaml').textContent=L.join('\n');
+  document.getElementById('out').style.display='block';
+}
+function copyOut(){const t=document.getElementById('yaml').textContent;if(!t)return;navigator.clipboard.writeText(t);}
+function downloadOut(){
+  const t=document.getElementById('yaml').textContent;if(!t)return;
+  const mac=document.getElementById('mac').value.trim();
+  const b=new Blob([t],{type:'text/yaml;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download='hcp_panel_'+mac+'.yaml';a.click();URL.revokeObjectURL(a.href);
+}
+render();
+</script>
+</body>
+</html>

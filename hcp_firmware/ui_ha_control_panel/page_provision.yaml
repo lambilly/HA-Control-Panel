@@ -1,0 +1,152 @@
+# HCP 发行版专用：首次接入引导页（仅发行版 include，自用版不加载）
+# 参考 AVATTO HA-XS01 的开箱引导交互，但通信保持 Native API：
+#   步骤1 未配网：手机连热点 HCP Setup / 密码 hcp12345 → captive portal 填 WiFi
+#   步骤2 已配网未 adopt：浏览器访问屏幕显示的设备 IP（admin/hcp12345）→ HA 采用设备
+#   adopt 成功后由 api.on_client_connected 自动切到 home_page，此后不再显示本页
+lvgl:
+  pages:
+    - id: provision_page
+      bg_color: 0x0A0F18
+      bg_opa: 0%   # 透出 bottom_layer 全局壁纸（所有页面共用）
+      scrollbar_mode: "OFF"
+      on_load:
+        - lambda: id(hcp_current_page) = 11;
+        - lvgl.label.update:
+            id: prov_ip
+            text: !lambda |-
+              return id(diag_ip).state;
+      widgets:
+        # 品牌行：官方 Home Assistant 圆角标志（assets/backgrounds/icon_ha.png）+ 白色字样，图标底与文字底对齐
+        - image:
+            src: icon_ha
+            x: 93
+            y: 4
+            width: 44
+            height: 44
+            clickable: false
+        - label:
+            text: "Home Assistant"
+            x: 145
+            y: 5
+            text_font: ui_font_ha
+            text_color: 0xFFFFFF
+        # 标题
+        - label:
+            text: "首次使用 · 快速接入"
+            x: 16
+            y: 58
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+        - label:
+            text: "\U000F08BB"
+            x: 448
+            y: 16
+            text_font: mdi_icons_20
+            text_color: 0x90A4AE
+        # 步骤 1 卡片：配网
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 17
+            y: 90
+            width: 446
+            height: 150
+            bg_color: 0x16345C
+            border_width: 1
+            border_color: 0x34557A
+            radius: 5
+            widgets:
+              - label:
+                  text: "\U000F05A9"
+                  x: 14
+                  y: 14
+                  text_font: mdi_icons_20
+                  text_color: 0x59D98B
+              - label:
+                  text: "步骤 1 · 连接配网热点"
+                  x: 44
+                  y: 14
+                  text_font: ui_font_song_sm
+                  text_color: 0x59D98B
+              - label:
+                  text: "热点名称：HCP Setup"
+                  x: 44
+                  y: 48
+                  text_font: ui_font_small
+                  text_color: 0xE8F0FA
+              - label:
+                  text: "密码：hcp12345"
+                  x: 44
+                  y: 74
+                  text_font: ui_font_small
+                  text_color: 0xE8F0FA
+              - label:
+                  text: "手机连上后自动弹出配网页，填入家里 WiFi 密码"
+                  x: 44
+                  y: 102
+                  text_font: ui_font_small
+                  text_color: 0x90A4AE
+        # 步骤 2 卡片：访问设备 IP + HA 采用
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 17
+            y: 248
+            width: 446
+            height: 196
+            bg_color: 0x16345C
+            border_width: 1
+            border_color: 0x34557A
+            radius: 5
+            widgets:
+              - label:
+                  text: "\U000F0003"
+                  x: 14
+                  y: 14
+                  text_font: mdi_icons_20
+                  text_color: 0x4FC3F7
+              - label:
+                  text: "步骤 2 · 打开设备配置页"
+                  x: 44
+                  y: 14
+                  text_font: ui_font_song_sm
+                  text_color: 0x4FC3F7
+              - label:
+                  text: "在手机或电脑浏览器访问："
+                  x: 44
+                  y: 48
+                  text_font: ui_font_small
+                  text_color: 0xE8F0FA
+              - label:
+                  id: prov_ip
+                  text: "192.168.4.1"
+                  x: 44
+                  y: 72
+                  text_font: ui_font_large
+                  text_color: 0x59D98B
+              - label:
+                  text: "页面账号 admin / 密码 hcp12345"
+                  x: 44
+                  y: 108
+                  text_font: ui_font_small
+                  text_color: 0xE8F0FA
+              - label:
+                  text: "然后在 HA → 设置 → 应用 → ESPHome"
+                  x: 44
+                  y: 136
+                  text_font: ui_font_small
+                  text_color: 0x90A4AE
+              - label:
+                  text: "采用设备，屏幕会自动进入主界面"
+                  x: 44
+                  y: 160
+                  text_font: ui_font_small
+                  text_color: 0x90A4AE
+        - label:
+            text: "首次接入完成后，本页不再显示"
+            x: 16
+            y: 452
+            text_font: ui_font_small
+            text_color: 0x60798F

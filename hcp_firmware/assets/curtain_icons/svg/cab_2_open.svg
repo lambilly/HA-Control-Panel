@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="400" viewBox="0 0 440 400">
+  
+  <g id="window">
+    <rect x="96" y="62" width="248" height="268" rx="6" fill="#97A3B8" stroke="#67738A" stroke-width="3.5"/>
+    <rect x="108" y="74" width="224" height="240" rx="2" fill="#CFE7FB" stroke="#67738A" stroke-width="2.5"/>
+    <clipPath id="glassclip"><rect x="110" y="76" width="220" height="236" rx="2"/></clipPath>
+    <g clip-path="url(#glassclip)" fill="#E8F5FF" opacity="0.85">
+      <path d="M 150,70 L 196,70 L 112,318 L 108,318 Z" transform="rotate(0)"/>
+      <path d="M 206,70 L 222,70 L 138,318 L 124,318 Z" opacity="0.7"/>
+    </g>
+    <rect x="216.5" y="74" width="7" height="240" fill="#97A3B8" stroke="#67738A" stroke-width="2.5"/>
+    <rect x="108" y="152" width="224" height="7" fill="#97A3B8" stroke="#67738A" stroke-width="2.5"/>
+    <rect x="108" y="234" width="224" height="7" fill="#97A3B8" stroke="#67738A" stroke-width="2.5"/>
+    <rect x="86" y="330" width="268" height="15" rx="4" fill="#DDE4EF" stroke="#67738A" stroke-width="3.5"/>
+    <rect x="94" y="345" width="252" height="7" rx="3.5" fill="#A9B4C6" stroke="#67738A" stroke-width="2.5"/>
+  </g>
+  <g id="rod">
+  <circle cx="70" cy="36" r="7" fill="#F4EFF0" stroke="#6E7A90" stroke-width="2.5"/>
+  <circle cx="90" cy="36" r="7" fill="#F4EFF0" stroke="#6E7A90" stroke-width="2.5"/>
+  <circle cx="110" cy="36" r="7" fill="#F4EFF0" stroke="#6E7A90" stroke-width="2.5"/>
+  <circle cx="130" cy="36" r="7" fill="#F4EFF0" stroke="#6E7A90" stroke-width="2.5"/>
+  <circle cx="150" cy="36" r="7" fill="#F4EFF0" stroke="#6E7A90" stroke-width="2.5"/>
+  <circle cx="290" cy="36" r="7" fill="#F4EFF0" stroke="#6E7A90" stroke-width="2.5"/>
+  <circle cx="310" cy="36" r="7" fill="#F4EFF0" stroke="#6E7A90" stroke-width="2.5"/>
+  <circle cx="330" cy="36" r="7" fill="#F4EFF0" stroke="#6E7A90" stroke-width="2.5"/>
+  <circle cx="350" cy="36" r="7" fill="#F4EFF0" stroke="#6E7A90" stroke-width="2.5"/>
+  <circle cx="370" cy="36" r="7" fill="#F4EFF0" stroke="#6E7A90" stroke-width="2.5"/>
+  <line x1="34" y1="36" x2="406" y2="36" stroke="#6A411F" stroke-width="11" stroke-linecap="round"/>
+  <line x1="34" y1="36" x2="406" y2="36" stroke="#B5773F" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="34" cy="36" r="11" fill="#C98F52" stroke="#6A411F" stroke-width="3.5"/>
+  <circle cx="31" cy="32" r="2.6" fill="#F3D3A6" opacity="0.9"/>
+  <circle cx="406" cy="36" r="11" fill="#C98F52" stroke="#6A411F" stroke-width="3.5"/>
+  <circle cx="403" cy="32" r="2.6" fill="#F3D3A6" opacity="0.9"/>
+  </g>
+  <g id="curtain">
+    <path d="M 62,41 L 160,41 C 112,112 104,176 100,236 C 108,278 122,322 132,356
+             C 106,370 68,372 48,352 C 44,312 58,278 66,236 C 54,190 52,110 62,41 Z"
+          fill="#A57BEA" stroke="#4E3391" stroke-width="3.5" stroke-linejoin="round"/>
+    <g fill="none" stroke="#8A5FD4" stroke-width="3" stroke-linecap="round">
+      <path d="M 84,43 C 78,110 82,180 86,226"/>
+      <path d="M 112,43 C 104,120 98,180 93,228"/>
+      <path d="M 136,43 C 126,120 112,180 100,230"/>
+      <path d="M 68,246 C 64,285 60,320 58,350"/>
+      <path d="M 84,246 C 84,290 88,325 94,360"/>
+      <path d="M 98,246 C 108,290 116,325 122,352"/>
+    </g>
+    <g fill="none" stroke="#CDB4F6" stroke-width="2.6" stroke-linecap="round" opacity="0.9">
+      <path d="M 74,246 C 69,285 67,318 66,346"/>
+      <path d="M 126,50 C 116,110 106,170 96,214"/>
+    </g>
+    <path d="M 64,224 L 104,230 Q 110,232 108,240 L 106,246 Q 104,250 98,248 L 60,240 Q 56,236 58,230 Z"
+          fill="#7D52CC" stroke="#452C86" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 72,226 L 70,244" fill="none" stroke="#452C86" stroke-width="2" opacity="0.55"/>
+    <path d="M 92,231 L 90,248" fill="none" stroke="#452C86" stroke-width="2" opacity="0.55"/>
+  </g>
+  <g id="curtain-r" transform="translate(440,0) scale(-1,1)">
+    <path d="M 62,41 L 160,41 C 112,112 104,176 100,236 C 108,278 122,322 132,356
+             C 106,370 68,372 48,352 C 44,312 58,278 66,236 C 54,190 52,110 62,41 Z"
+          fill="#A57BEA" stroke="#4E3391" stroke-width="3.5" stroke-linejoin="round"/>
+    <g fill="none" stroke="#8A5FD4" stroke-width="3" stroke-linecap="round">
+      <path d="M 84,43 C 78,110 82,180 86,226"/>
+      <path d="M 112,43 C 104,120 98,180 93,228"/>
+      <path d="M 136,43 C 126,120 112,180 100,230"/>
+      <path d="M 68,246 C 64,285 60,320 58,350"/>
+      <path d="M 84,246 C 84,290 88,325 94,360"/>
+      <path d="M 98,246 C 108,290 116,325 122,352"/>
+    </g>
+    <g fill="none" stroke="#CDB4F6" stroke-width="2.6" stroke-linecap="round" opacity="0.9">
+      <path d="M 74,246 C 69,285 67,318 66,346"/>
+      <path d="M 126,50 C 116,110 106,170 96,214"/>
+    </g>
+    <path d="M 64,224 L 104,230 Q 110,232 108,240 L 106,246 Q 104,250 98,248 L 60,240 Q 56,236 58,230 Z"
+          fill="#7D52CC" stroke="#452C86" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M 72,226 L 70,244" fill="none" stroke="#452C86" stroke-width="2" opacity="0.55"/>
+    <path d="M 92,231 L 90,248" fill="none" stroke="#452C86" stroke-width="2" opacity="0.55"/>
+  </g>
+</svg>

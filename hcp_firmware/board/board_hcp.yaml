@@ -1,0 +1,240 @@
+# ==========================================================
+# HCP (HA Control Panel) 板级配置 — 86 型 3.95" 智能面板
+#   主控：ESP32-S3-WROOM-1-N16R8（16MB flash + 8MB octal PSRAM）
+#   屏：  YDP395BT009-V1（3.95" 480x480 ST7701S，Normally Black，RGB 垂直条纹，
+#         模组原生 18-bit 并口；本板按厂家 demo 只接了 16 根数据线 → RGB565 16bit）
+#         ESPHome mipi_rgb 平台；背光 8 颗白光 LED，12V / 40mA（板载驱动，BK=GPIO13 PWM）
+#   触摸：FT6336U，I2C addr 0x38（SDA=GPIO5 / SCL=GPIO4）
+#   背光：GPIO13 高电平点亮
+#   UART1：GPIO2=TX / GPIO1=RX —— 原理图上经 R9/R14(0R) 接到 RS485 收发器 U4(THVD1406)，
+#          接 ASRPRO 前须拆 R9(RO→IO1，必拆) 与 R14(DI←IO2)，再焊 ASR 侧飞线；详见 HCP_实板引脚核对.md
+#   音频：IO42 一路 PWM 同时驱动蜂鸣器与 NS4150B 功放(经 C31+R29)，J3 接喇叭；板载无麦
+#   供电：24V→TPS54302(+5V)→LM66200(USB/+5V→VIN_5V)→TLV62569(+3V3)；背光 SY7200 独立恒流 40mA
+#
+#   ★ 引脚已核对（2026-12-20 实板到货）：三方印证
+#     1) 厂家原理图 YuYue LCD_V1.0.pdf / schematic-overview.jpg（CN1 34脚定义）
+#     2) 厂家 demo examples/.../hw_init/lcd/lcd_init_rgb.c（GPIO 宏定义）
+#     3) 实板照片（主控丝印 ESP32-S3-WROOM-1-N16R8、屏排线 YDP395BT009-V1、
+#        板丝印 Yuyu LCD 20200312 V0.5 = 原理图标题 V1.0 同款）
+#     以下所有引脚均为原理图原厂值，不再是通用 example 占位。
+#     ESPHome 官方 mipi_rgb 支持 ST7701S 480x480，驱动层面无兼容风险。
+# ==========================================================
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: ESP32S3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    # 2026-12-21 备注：曾尝试 execute_from_psram: true（XIP on PSRAM）配合修复整屏跳动，
+    #   但刷机后用户反馈「全部按键无效 + 汉字方框」。乐鑫官方警告：PSRAM 中的代码在
+    #   flash 写操作（cache 禁用）时不可访问，会影响触摸 I2C 中断回调等实时路径。
+    #   已回退该项；抗跳动改由 ui_common 的 buffer_size: 12%（draw buffer 进内部 RAM）承担。
+    #   若跳动复现，下一步用完整 sdkconfig 三件套或 external component 改 num_fbs=2，
+    #   不要单独开 execute_from_psram。
+  # ★ 2026-12-23 R5（重启排查）：Task WDT 超时 5s → 30s。
+  #   R4 实机每 ~8s 循环重启，Saved PC 解析到 task_wdt_isr（5s Task WDT panic）。
+  #   ESPHome 在生成 setup() 一开始就把 loopTask 挂到 TWDT（arch_init），而 772 个
+  #   LVGL 控件 + 12 张图片全在 setup() 里一次性创建、App.setup() 之前全程不喂狗；
+  #   只要 setup 超过 5s 就会被当"卡死"直接 panic 复位。
+  #   先放宽到 30s：若 R5 正常开机 → 就是启动耗时超 5s（日志里有 setup_ms）；
+  #   若仍每 ~33s 重启 → 是运行期死循环，看串口最后打印的 HCP_TICK / hcp_cfg 定位。
+  watchdog_timeout: 30s
+
+# RGB 屏帧缓冲必须放 PSRAM（480x480x2 ≈ 450KB）
+psram:
+  mode: octal
+  speed: 80MHz
+
+# ST7701S 的配置口（3 线 SPI：CS/SCK/SDA）仅下发初始化序列；图像走 RGB 并口
+# 原理图：IO45=LCD-CS, IO38=LCD-SCK, IO39=LCD-MOSI
+spi:
+  id: lcd_config_spi
+  clk_pin: GPIO38
+  mosi_pin: GPIO39
+  # CS 由 mipi_rgb 用 3-wire SPI 控制，见 display.cs_pin（若有）或 init 期占用
+
+# 触摸 I2C：原理图 IO4=I2C-SCL, IO5=I2C-SDA（CN1 pin36/37，板载 FT6336U）
+i2c:
+  id: touch_i2c
+  sda: GPIO5
+  scl: GPIO4
+  frequency: 400kHz
+
+# 背光：原理图 IO13=LCD-BK，厂家 demo EXAMPLE_PIN_NUM_BK_LIGHT=GPIO13，高电平亮
+output:
+  - platform: ledc
+    id: lcd_backlight_pwm
+    pin: GPIO13
+    frequency: 20kHz
+  # 蜂鸣器 + NS4150B 功放输入（IO42，经 C31+R29 → U8 PA_INL+；J3 接喇叭）
+  # ESP32-S3 无 I2S 音频 DAC，故此处用 LEDC 变频 PWM 驱动音符（rtttl），不能播 WAV/TTS
+  - platform: ledc
+    id: hcp_buzzer_pwm
+    pin: GPIO42
+    frequency: 1kHz
+
+# ASRPRO 语音模块 UART1：IO2=TX → ASR RX，IO1=RX ← ASR TX
+#   原理图上 IO2/IO1 经 R9(RO→IO1)/R14(DI←IO2) 接到 RS485 收发器 U4，
+#   接 ASRPRO 前须拆 R9（必拆）、建议拆 R14，再从 ESP 侧焊盘飞线到 ASR 核心板。
+#   波特率 115200（天问 Block 串口输出设 115200、指令以 \r 结尾）。
+#   ESP32-S3 的 UART1 默认引脚是 GPIO17/18，此处显式指定为 IO2/IO1。
+uart:
+  - id: asr_uart
+    tx_pin: GPIO2
+    rx_pin: GPIO1
+    baud_rate: 115200
+    parity: NONE
+    stop_bits: 1
+
+light:
+  - platform: monochromatic
+    id: lcd_backlight
+    name: "Screen Light"
+    icon: mdi:monitor
+    output: lcd_backlight_pwm
+    restore_mode: ALWAYS_OFF
+
+display:
+  - platform: mipi_rgb
+    id: lcd_display
+    model: ST7701S
+    dimensions:
+      width: 480
+      height: 480
+    # --- RGB 同步脚（原理图原厂值）---
+    # 厂家 demo: VSYNC=IO21, HSYNC=IO14, DE=IO47, PCLK=IO48
+    de_pin: GPIO47
+    hsync_pin: GPIO14
+    vsync_pin: GPIO21
+    pclk_pin: GPIO48
+    # GPIO45 是 ESP32-S3 strapping pin（VDD_SPI 电压选择），需显式豁免
+    cs_pin:
+      number: GPIO45
+      ignore_strapping_warning: true
+    # --- 16-bit 数据线，red[5]/green[6]/blue[5] 均为 LSB→MSB ---
+    # 厂家 demo DATA0..15 → 屏 DB1..11,DB13..17（DB12 NC），按 RGB565 拆位：
+    #   R0-4 = DATA0..4 = IO0,IO12,IO11,IO10,IO9
+    #   G0-5 = DATA5..10 = IO46,IO3,IO20,IO19,IO8,IO18
+    #   B0-4 = DATA11..15 = IO17,IO16,IO15,IO7,IO6
+    data_pins:
+      red:   [GPIO0, GPIO12, GPIO11, GPIO10, GPIO9]
+      green: [GPIO46, GPIO3, GPIO20, GPIO19, GPIO8, GPIO18]
+      blue:  [GPIO17, GPIO16, GPIO15, GPIO7, GPIO6]
+    # 时序：HSYNC/HBP/HFP=10/10/20, VSYNC/VBP/VFP=10/10/10（行 520px × 帧 510 行）
+    # 2026-12-24 二次定稿：pclk 12MHz（刷新约 45.3Hz），bounce 10 行，num_fbs=1（bounce 16 行单次 ISR memcpy 15.3KB，偶发整屏跳动，已回退）。S3 无 transfer buffer、FIFO 仅 16 像素、
+    #   无 underrun 中断；bounce 每 10 行要在 EOF ISR 里从 PSRAM memcpy 9.6KB 进内部 RAM，
+    #   16MHz 下窗口仅 325us，WiFi/触摸重绘抢 PSRAM 带宽时补数迟到 → 偶发彩线/错位。
+    #   bounce*20 会把 ISR 单次工作量翻倍、超过扫描间隔而触发 Task WDT（两次实测），
+    #   故保持 bounce=10，改用降 pclk 拉长窗口：18MHz(289us) → 16MHz(325us) → 12MHz(433us)，
+    #   同时把 DMA 读 PSRAM 带宽从 36MB/s 压到 24MB/s。固件每秒打印 vsync/frame_complete/lost
+    #   计数，可直接量化失步帧数。
+    pclk_frequency: 12MHz
+    pclk_inverted: false
+    hsync_pulse_width: 10
+    hsync_back_porch: 10
+    hsync_front_porch: 20
+    vsync_pulse_width: 10
+    vsync_back_porch: 10
+    vsync_front_porch: 10
+    # 2026-12-21 实板验证：rgb → 蓝色变红（R/B 互换），说明本屏需要 bgr（写 MADCTL 0x08）。
+    #   已改回 bgr；后续颜色用 tests/test_3color.yaml 纯色条单独标定，不再盲改。
+    color_order: bgr
+    pixel_mode: 18bit
+    update_interval: never
+    auto_clear_enabled: false
+    # BOE3.95 480x480 ST7701S 初始化序列（厂家 BOE3.95_..._init.txt / lcd_init_rgb.c）
+    # 注意：SLPOUT(0x11)/DISPON(0x29) 由 ESPHome 自动追加，此处不含
+    # ★ pixel_mode: 18bit → ESPHome 自己在序列末尾追加 PIXFMT(0x3A)=0x66（16bit→0x55），
+    #   值与厂家 demo 的 bits_per_pixel=18 一致。注意它追加在自定义序列之后，必须保证此时
+    #   面板在 Bank0（见 init_sequence 末尾的 0xFF 77 01 00 00 00），0x3A 才会生效。
+    init_sequence:
+      # ★★ 2026-12-22 晚 第三次定位（对照厂家 esp_lcd_st7701 驱动源码）：
+      #   厂家驱动在发整段序列「之前」先发 0xFF 77 01 00 00 00（Command2 关闭 / Bank0），
+      #   再写 MADCTL(0x36)、COLMOD(0x3A)，最后才发厂家序列；而 ESPHome 的 ST7701S 模型
+      #   会先塞一段它自带面板的默认序列，再发我们的序列，最后才追加 PIXFMT(0x3A)/MADCTL(0x36)。
+      #   我们序列结尾停在 0xFF 77 01 00 00 0x11 → Command2 BK1，0x3A 写到 BK1 无效地址被丢弃，
+      #   所以 pixel_mode 改 16bit/18bit 画面都不变。这里按厂家顺序重来一遍：
+      #   SWRESET 清掉默认序列残留 → 选 Bank0 → 写 MADCTL/COLMOD → 厂家序列 → 末尾再收回 Bank0。
+      - [0x01]                     # SWRESET
+      - delay 120ms
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x00]   # Command2 关闭 → Bank0
+      - [0x36, 0x08]               # MADCTL：BGR（color_order: bgr）
+      - [0x3A, 0x66]               # COLMOD：18bit=0x66 / 16bit=0x55（必须写在 Bank0）
+
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x13]
+      - [0xEF, 0x08]
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x10]
+      - [0xC0, 0x3B, 0x00]
+      - [0xC1, 0x0B, 0x02]
+      - [0xC2, 0x37, 0x02]
+      - [0xCC, 0x10]
+      - [0xB0, 0x00, 0x0F, 0x16, 0x0E, 0x11, 0x07, 0x09, 0x09, 0x08, 0x23, 0x05, 0x11, 0x0F, 0x28, 0x2D, 0x18]
+      - [0xB1, 0x00, 0x0F, 0x16, 0x0E, 0x11, 0x07, 0x09, 0x08, 0x09, 0x23, 0x05, 0x11, 0x0F, 0x28, 0x2D, 0x18]
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x11]
+      - [0xB0, 0x4D]
+      - [0xB1, 0x33]
+      - [0xB2, 0x87]
+      - [0xB5, 0x4B]
+      - [0xB7, 0x8C]
+      - [0xB8, 0x20]
+      - [0xC1, 0x78]
+      - [0xC2, 0x78]
+      - [0xD0, 0x88]
+      - [0xE0, 0x00, 0x00, 0x02]
+      - [0xE1, 0x02, 0xF0, 0x00, 0x00, 0x03, 0xF0, 0x00, 0x00, 0x00, 0x44, 0x44]
+      - [0xE2, 0x10, 0x10, 0x40, 0x40, 0xF2, 0xF0, 0x00, 0x00, 0xF2, 0xF0, 0x00, 0x00]
+      - [0xE3, 0x00, 0x00, 0x11, 0x11]
+      - [0xE4, 0x44, 0x44]
+      - [0xE5, 0x07, 0xEF, 0xF0, 0xF0, 0x09, 0xF1, 0xF0, 0xF0, 0x03, 0xF3, 0xF0, 0xF0, 0x05, 0xED, 0xF0, 0xF0]
+      - [0xE6, 0x00, 0x00, 0x11, 0x11]
+      - [0xE7, 0x44, 0x44]
+      - [0xE8, 0x08, 0xF0, 0xF0, 0xF0, 0x0A, 0xF2, 0xF0, 0xF0, 0x04, 0xF4, 0xF0, 0xF0, 0x06, 0xEE, 0xF0, 0xF0]
+      - [0xEB, 0x00, 0x00, 0xE4, 0xE4, 0x44, 0x88, 0x40]
+      - [0xEC, 0x78, 0x00]
+      - [0xED, 0x20, 0xF9, 0x87, 0x76, 0x65, 0x54, 0x4F, 0xFF, 0xFF, 0xF4, 0x45, 0x56, 0x67, 0x78, 0x9F, 0x02]
+      - [0xEF, 0x10, 0x0D, 0x04, 0x08, 0x3F, 0x1F]
+      # ★★ 2026-12-22 晚（第三次定位）：序列最后必须把 Command2 收回 Bank0。
+      #   厂家 esp_lcd_st7701 驱动写 COLMOD/MADCTL 前先发 0xFF 77 01 00 00 00（Command2 关闭），
+      #   并在整个厂家序列「之前」就写好 0x3A。ESPHome 则是在我们 init_sequence 之后才追加
+      #   PIXFMT(0x3A)/MADCTL(0x36)，此时 0xFF 77 01 00 00 11 让面板停在 Command2 BK1，
+      #   0x3A 写到 BK1 的无效地址被丢弃 → pixel_mode 16bit/18bit 怎么改画面都不变。
+      - [0xFF, 0x77, 0x01, 0x00, 0x00, 0x00]
+
+touchscreen:
+  - platform: ft63x6
+    id: touch_panel
+    i2c_id: touch_i2c
+    address: 0x38
+    display: lcd_display
+    update_interval: 15ms
+    on_touch:
+      - lambda: |-
+          id(hcp_last_touch_ms) = millis();
+      - script.execute: hcp_touch_beep
+      - if:
+          condition:
+            lambda: return id(hcp_screen_off) || id(hcp_standby);
+          then:
+            - globals.set:
+                id: hcp_wake_suppress
+                value: 'true'
+            - script.execute: wake_screen
+    on_release:
+      - lambda: id(hcp_touch_active) = false;
+      - if:
+          condition:
+            lambda: return id(hcp_wake_suppress);
+          then:
+            - globals.set:
+                id: hcp_wake_suppress
+                value: 'false'
+            - lvgl.resume:
+
+time:
+  - platform: sntp
+    id: system_time
+    timezone: Asia/Shanghai
+    servers:
+      - ntp.aliyun.com
+      - cn.pool.ntp.org

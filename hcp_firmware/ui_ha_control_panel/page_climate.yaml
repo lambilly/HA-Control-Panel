@@ -1,0 +1,1934 @@
+# HCP page_climate — 空调二级(4)+三级圆环（v2 改版 2026-12-25 已落地，自动生成勿手改）
+lvgl:
+  pages:
+  - id: climate_page
+    bg_color: 0x0A0F18
+    bg_opa: 0%
+    scrollbar_mode: 'OFF'
+    on_load:
+    - lambda: id(hcp_current_page) = 4;
+    - lvgl.label.update:
+        id: ac_name_0
+        text: !lambda 'return id(cfg_names)[18];'
+    - lvgl.label.update:
+        id: ac_name_1
+        text: !lambda 'return id(cfg_names)[19];'
+    - lvgl.label.update:
+        id: ac_name_2
+        text: !lambda 'return id(cfg_names)[20];'
+    - lvgl.label.update:
+        id: ac_name_3
+        text: !lambda 'return id(cfg_names)[21];'
+    widgets:
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        bg_opa: 80%
+        x: 16
+        y: 8
+        width: 56
+        height: 40
+        bg_color: 0x1B3A5E
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 5
+        on_press:
+        - lvgl.page.show: home_page
+        widgets:
+        - label:
+            text: 󰅁
+            align: CENTER
+            text_font: mdi_icons_36
+            text_color: 0xFFFFFF
+    - label:
+        text: 空调
+        y: 12
+        align: TOP_MID
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        bg_opa: cover
+        x: 28
+        y: 82
+        width: 200
+        height: 174
+        bg_color: 0x16345C
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 6
+        on_press:
+        - lvgl.page.show: ac_0_page
+        widgets:
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: TOP_MID
+            y: 19
+            width: 142
+            height: 3
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: hcp_line_18
+            bg_color: 0x8AA6C8
+        - label:
+            align: CENTER
+            y: -18
+            id: hcp_icon_18
+            text: 󰀛
+            text_font: mdi_icons_44
+            text_color: 0x8AA6C8
+        - label:
+            align: CENTER
+            y: 32
+            id: ac_name_0
+            text: 客厅
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        bg_opa: cover
+        x: 252
+        y: 82
+        width: 200
+        height: 174
+        bg_color: 0x16345C
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 6
+        on_press:
+        - lvgl.page.show: ac_1_page
+        widgets:
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: TOP_MID
+            y: 19
+            width: 142
+            height: 3
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: hcp_line_19
+            bg_color: 0x8AA6C8
+        - label:
+            align: CENTER
+            y: -18
+            id: hcp_icon_19
+            text: 󰀛
+            text_font: mdi_icons_44
+            text_color: 0x8AA6C8
+        - label:
+            align: CENTER
+            y: 32
+            id: ac_name_1
+            text: 主卧
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        bg_opa: cover
+        x: 28
+        y: 280
+        width: 200
+        height: 174
+        bg_color: 0x16345C
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 6
+        on_press:
+        - lvgl.page.show: ac_2_page
+        widgets:
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: TOP_MID
+            y: 19
+            width: 142
+            height: 3
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: hcp_line_20
+            bg_color: 0x8AA6C8
+        - label:
+            align: CENTER
+            y: -18
+            id: hcp_icon_20
+            text: 󰀛
+            text_font: mdi_icons_44
+            text_color: 0x8AA6C8
+        - label:
+            align: CENTER
+            y: 32
+            id: ac_name_2
+            text: 次卧
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        bg_opa: cover
+        x: 252
+        y: 280
+        width: 200
+        height: 174
+        bg_color: 0x16345C
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 6
+        on_press:
+        - lvgl.page.show: ac_3_page
+        widgets:
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: TOP_MID
+            y: 19
+            width: 142
+            height: 3
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: hcp_line_21
+            bg_color: 0x8AA6C8
+        - label:
+            align: CENTER
+            y: -18
+            id: hcp_icon_21
+            text: 󰀛
+            text_font: mdi_icons_44
+            text_color: 0x8AA6C8
+        - label:
+            align: CENTER
+            y: 32
+            id: ac_name_3
+            text: 书房
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+    - label:
+        id: tb_time_climate
+        align: TOP_RIGHT
+        x: -16
+        y: 16
+        text: '20:58'
+        text_font: ui_font_song_sm
+        text_color: 0xBFD4EA
+  - id: ac_0_page
+    bg_color: 0x0A0F18
+    bg_opa: 0%
+    scrollbar_mode: 'OFF'
+    on_load:
+    - lambda: id(hcp_current_page) = 4;
+    - lvgl.label.update:
+        id: v2ac_title_0
+        text: !lambda 'return std::string(id(cfg_names)[18]) + "空调";'
+    - script.execute: hcp_ac_detail_refresh
+    widgets:
+    - button:
+        id: v2ac_back_hot_0
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 16
+        y: 8
+        width: 56
+        height: 40
+        bg_opa: 0%
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - lvgl.page.show: climate_page
+    - label:
+        text: 客厅空调
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        id: v2ac_title_0
+        x: 0
+        y: 12
+        align: TOP_MID
+    - label:
+        text: 当前温度
+        text_font: ui_font_small
+        text_color: 0x8AA6C8
+        x: 48
+        y: 62
+    - label:
+        text: --℃
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        id: v2ac_room_0
+        x: 48
+        y: 82
+    - label:
+        text: 当前湿度
+        text_font: ui_font_small
+        text_color: 0x8AA6C8
+        x: -48
+        y: 62
+        align: TOP_RIGHT
+    - label:
+        text: --%
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        id: v2ac_hum_0
+        x: -48
+        y: 82
+        align: TOP_RIGHT
+    - arc:
+        id: v2ac_arc_0
+        x: 120
+        y: 104
+        width: 240
+        height: 240
+        value: 62
+        min_value: 0
+        max_value: 100
+        start_angle: 135
+        end_angle: 45
+        adjustable: true
+        arc_width: 14
+        arc_color: 0x2A2B2E
+        radius: 7
+        indicator:
+          arc_color: 0xFFA726
+          arc_width: 14
+          radius: 7
+        knob:
+          bg_opa: 0%
+          border_width: 0
+          outline_width: 0
+          pad_all: 0
+        on_value:
+        - lambda: 'if (hcp_ac::syncing) return;
+
+            int i = 0;
+
+            int t = 16 + (int) lroundf(x / 100.0f * 16.0f);
+
+            if (t < 16) t = 16; if (t > 32) t = 32;
+
+            hcp_ac::arc_val[i] = t;
+
+            char b[8]; snprintf(b, sizeof(b), "%d", t);
+
+            lv_label_set_text(id(v2ac_settemp_0), b);'
+        on_release:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '18'
+              entity: !lambda 'return id(cfg_entities)[18];'
+              action: temp_arc
+              value: !lambda 'return std::to_string(hcp_ac::arc_val[0]);'
+    - obj:
+        id: v2ac_kn_0
+        x: 292
+        y: 120
+        width: 18
+        height: 18
+        bg_color: 0xFFFFFF
+        bg_opa: cover
+        radius: 9
+    - label:
+        text: 关闭
+        text_font: ui_font_large
+        text_color: 0x8AA6C8
+        id: v2ac_state_0
+        x: 0
+        y: 166
+        align: TOP_MID
+    - label:
+        text: --
+        text_font: ui_font_temp_big
+        text_color: 0xFFFFFF
+        id: v2ac_settemp_0
+        x: 0
+        y: 196
+        width: 160
+        height: 80
+        align: TOP_MID
+        text_align: CENTER
+    - label:
+        text: ℃
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        x: 286
+        y: 208
+    - button:
+        id: v2ac_down_0
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 172
+        y: 288
+        width: 48
+        height: 48
+        bg_color: 0x262728
+        bg_opa: cover
+        radius: 24
+        border_width: 1
+        border_color: 0x5A6472
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '18'
+              entity: !lambda 'return id(cfg_entities)[18];'
+              action: temp_down
+        widgets:
+        - label:
+            text: 󰍴
+            text_font: mdi_icons_28
+            text_color: 0xFFFFFF
+            align: CENTER
+    - button:
+        id: v2ac_up_0
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 260
+        y: 288
+        width: 48
+        height: 48
+        bg_color: 0x262728
+        bg_opa: cover
+        radius: 24
+        border_width: 1
+        border_color: 0x5A6472
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '18'
+              entity: !lambda 'return id(cfg_entities)[18];'
+              action: temp_up
+        widgets:
+        - label:
+            text: 󰐕
+            text_font: mdi_icons_28
+            text_color: 0xFFFFFF
+            align: CENTER
+    - button:
+        id: v2ac_mode_btn_0
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 116
+        y: 352
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '18'
+              entity: !lambda 'return id(cfg_entities)[18];'
+              action: mode_cycle
+        widgets:
+        - label:
+            text: 󰜗
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_mode_icon_0
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 模式
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 关闭
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_mode_val_0
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_fan_btn_0
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 247
+        y: 352
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '18'
+              entity: !lambda 'return id(cfg_entities)[18];'
+              action: fan_cycle
+        widgets:
+        - label:
+            text: 󰈐
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_fan_icon_0
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 风速
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 自动
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_fan_val_0
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_sleep_btn_0
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 116
+        y: 409
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '18'
+              entity: !lambda 'return id(cfg_entities)[18];'
+              action: sleep_toggle
+        widgets:
+        - label:
+            text: 󰒲
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_sleep_icon_0
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 睡眠
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 关
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_sleep_val_0
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_power_btn_0
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 247
+        y: 409
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '18'
+              entity: !lambda 'return id(cfg_entities)[18];'
+              action: power_toggle
+        widgets:
+        - label:
+            text: 󰐥
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_power_icon_0
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 电源
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 关
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_power_val_0
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_beep_btn_0
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 186
+        y: 170
+        width: 18
+        height: 18
+        bg_opa: 0%
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '18'
+              entity: !lambda 'return id(cfg_entities)[18];'
+              action: beep_toggle
+        widgets:
+        - label:
+            text: 󰝟
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_beep_icon_0
+            align: CENTER
+    - button:
+        id: v2ac_disp_btn_0
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 276
+        y: 170
+        width: 18
+        height: 18
+        bg_opa: 0%
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '18'
+              entity: !lambda 'return id(cfg_entities)[18];'
+              action: disp_toggle
+        widgets:
+        - label:
+            text: 󰌮
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_disp_icon_0
+            align: CENTER
+  - id: ac_1_page
+    bg_color: 0x0A0F18
+    bg_opa: 0%
+    scrollbar_mode: 'OFF'
+    on_load:
+    - lambda: id(hcp_current_page) = 4;
+    - lvgl.label.update:
+        id: v2ac_title_1
+        text: !lambda 'return std::string(id(cfg_names)[19]) + "空调";'
+    - script.execute: hcp_ac_detail_refresh
+    widgets:
+    - button:
+        id: v2ac_back_hot_1
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 16
+        y: 8
+        width: 56
+        height: 40
+        bg_opa: 0%
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - lvgl.page.show: climate_page
+    - label:
+        text: 主卧空调
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        id: v2ac_title_1
+        x: 0
+        y: 12
+        align: TOP_MID
+    - label:
+        text: 当前温度
+        text_font: ui_font_small
+        text_color: 0x8AA6C8
+        x: 48
+        y: 62
+    - label:
+        text: --℃
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        id: v2ac_room_1
+        x: 48
+        y: 82
+    - label:
+        text: 当前湿度
+        text_font: ui_font_small
+        text_color: 0x8AA6C8
+        x: -48
+        y: 62
+        align: TOP_RIGHT
+    - label:
+        text: --%
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        id: v2ac_hum_1
+        x: -48
+        y: 82
+        align: TOP_RIGHT
+    - arc:
+        id: v2ac_arc_1
+        x: 120
+        y: 104
+        width: 240
+        height: 240
+        value: 62
+        min_value: 0
+        max_value: 100
+        start_angle: 135
+        end_angle: 45
+        adjustable: true
+        arc_width: 14
+        arc_color: 0x2A2B2E
+        radius: 7
+        indicator:
+          arc_color: 0xFFA726
+          arc_width: 14
+          radius: 7
+        knob:
+          bg_opa: 0%
+          border_width: 0
+          outline_width: 0
+          pad_all: 0
+        on_value:
+        - lambda: 'if (hcp_ac::syncing) return;
+
+            int i = 1;
+
+            int t = 16 + (int) lroundf(x / 100.0f * 16.0f);
+
+            if (t < 16) t = 16; if (t > 32) t = 32;
+
+            hcp_ac::arc_val[i] = t;
+
+            char b[8]; snprintf(b, sizeof(b), "%d", t);
+
+            lv_label_set_text(id(v2ac_settemp_1), b);'
+        on_release:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '19'
+              entity: !lambda 'return id(cfg_entities)[19];'
+              action: temp_arc
+              value: !lambda 'return std::to_string(hcp_ac::arc_val[1]);'
+    - obj:
+        id: v2ac_kn_1
+        x: 292
+        y: 120
+        width: 18
+        height: 18
+        bg_color: 0xFFFFFF
+        bg_opa: cover
+        radius: 9
+    - label:
+        text: 关闭
+        text_font: ui_font_large
+        text_color: 0x8AA6C8
+        id: v2ac_state_1
+        x: 0
+        y: 166
+        align: TOP_MID
+    - label:
+        text: --
+        text_font: ui_font_temp_big
+        text_color: 0xFFFFFF
+        id: v2ac_settemp_1
+        x: 0
+        y: 196
+        width: 160
+        height: 80
+        align: TOP_MID
+        text_align: CENTER
+    - label:
+        text: ℃
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        x: 286
+        y: 208
+    - button:
+        id: v2ac_down_1
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 172
+        y: 288
+        width: 48
+        height: 48
+        bg_color: 0x262728
+        bg_opa: cover
+        radius: 24
+        border_width: 1
+        border_color: 0x5A6472
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '19'
+              entity: !lambda 'return id(cfg_entities)[19];'
+              action: temp_down
+        widgets:
+        - label:
+            text: 󰍴
+            text_font: mdi_icons_28
+            text_color: 0xFFFFFF
+            align: CENTER
+    - button:
+        id: v2ac_up_1
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 260
+        y: 288
+        width: 48
+        height: 48
+        bg_color: 0x262728
+        bg_opa: cover
+        radius: 24
+        border_width: 1
+        border_color: 0x5A6472
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '19'
+              entity: !lambda 'return id(cfg_entities)[19];'
+              action: temp_up
+        widgets:
+        - label:
+            text: 󰐕
+            text_font: mdi_icons_28
+            text_color: 0xFFFFFF
+            align: CENTER
+    - button:
+        id: v2ac_mode_btn_1
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 116
+        y: 352
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '19'
+              entity: !lambda 'return id(cfg_entities)[19];'
+              action: mode_cycle
+        widgets:
+        - label:
+            text: 󰜗
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_mode_icon_1
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 模式
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 关闭
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_mode_val_1
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_fan_btn_1
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 247
+        y: 352
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '19'
+              entity: !lambda 'return id(cfg_entities)[19];'
+              action: fan_cycle
+        widgets:
+        - label:
+            text: 󰈐
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_fan_icon_1
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 风速
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 自动
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_fan_val_1
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_sleep_btn_1
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 116
+        y: 409
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '19'
+              entity: !lambda 'return id(cfg_entities)[19];'
+              action: sleep_toggle
+        widgets:
+        - label:
+            text: 󰒲
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_sleep_icon_1
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 睡眠
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 关
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_sleep_val_1
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_power_btn_1
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 247
+        y: 409
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '19'
+              entity: !lambda 'return id(cfg_entities)[19];'
+              action: power_toggle
+        widgets:
+        - label:
+            text: 󰐥
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_power_icon_1
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 电源
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 关
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_power_val_1
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_beep_btn_1
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 186
+        y: 170
+        width: 18
+        height: 18
+        bg_opa: 0%
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '19'
+              entity: !lambda 'return id(cfg_entities)[19];'
+              action: beep_toggle
+        widgets:
+        - label:
+            text: 󰝟
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_beep_icon_1
+            align: CENTER
+    - button:
+        id: v2ac_disp_btn_1
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 276
+        y: 170
+        width: 18
+        height: 18
+        bg_opa: 0%
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '19'
+              entity: !lambda 'return id(cfg_entities)[19];'
+              action: disp_toggle
+        widgets:
+        - label:
+            text: 󰌮
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_disp_icon_1
+            align: CENTER
+  - id: ac_2_page
+    bg_color: 0x0A0F18
+    bg_opa: 0%
+    scrollbar_mode: 'OFF'
+    on_load:
+    - lambda: id(hcp_current_page) = 4;
+    - lvgl.label.update:
+        id: v2ac_title_2
+        text: !lambda 'return std::string(id(cfg_names)[20]) + "空调";'
+    - script.execute: hcp_ac_detail_refresh
+    widgets:
+    - button:
+        id: v2ac_back_hot_2
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 16
+        y: 8
+        width: 56
+        height: 40
+        bg_opa: 0%
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - lvgl.page.show: climate_page
+    - label:
+        text: 次卧空调
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        id: v2ac_title_2
+        x: 0
+        y: 12
+        align: TOP_MID
+    - label:
+        text: 当前温度
+        text_font: ui_font_small
+        text_color: 0x8AA6C8
+        x: 48
+        y: 62
+    - label:
+        text: --℃
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        id: v2ac_room_2
+        x: 48
+        y: 82
+    - label:
+        text: 当前湿度
+        text_font: ui_font_small
+        text_color: 0x8AA6C8
+        x: -48
+        y: 62
+        align: TOP_RIGHT
+    - label:
+        text: --%
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        id: v2ac_hum_2
+        x: -48
+        y: 82
+        align: TOP_RIGHT
+    - arc:
+        id: v2ac_arc_2
+        x: 120
+        y: 104
+        width: 240
+        height: 240
+        value: 62
+        min_value: 0
+        max_value: 100
+        start_angle: 135
+        end_angle: 45
+        adjustable: true
+        arc_width: 14
+        arc_color: 0x2A2B2E
+        radius: 7
+        indicator:
+          arc_color: 0xFFA726
+          arc_width: 14
+          radius: 7
+        knob:
+          bg_opa: 0%
+          border_width: 0
+          outline_width: 0
+          pad_all: 0
+        on_value:
+        - lambda: 'if (hcp_ac::syncing) return;
+
+            int i = 2;
+
+            int t = 16 + (int) lroundf(x / 100.0f * 16.0f);
+
+            if (t < 16) t = 16; if (t > 32) t = 32;
+
+            hcp_ac::arc_val[i] = t;
+
+            char b[8]; snprintf(b, sizeof(b), "%d", t);
+
+            lv_label_set_text(id(v2ac_settemp_2), b);'
+        on_release:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '20'
+              entity: !lambda 'return id(cfg_entities)[20];'
+              action: temp_arc
+              value: !lambda 'return std::to_string(hcp_ac::arc_val[2]);'
+    - obj:
+        id: v2ac_kn_2
+        x: 292
+        y: 120
+        width: 18
+        height: 18
+        bg_color: 0xFFFFFF
+        bg_opa: cover
+        radius: 9
+    - label:
+        text: 关闭
+        text_font: ui_font_large
+        text_color: 0x8AA6C8
+        id: v2ac_state_2
+        x: 0
+        y: 166
+        align: TOP_MID
+    - label:
+        text: --
+        text_font: ui_font_temp_big
+        text_color: 0xFFFFFF
+        id: v2ac_settemp_2
+        x: 0
+        y: 196
+        width: 160
+        height: 80
+        align: TOP_MID
+        text_align: CENTER
+    - label:
+        text: ℃
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        x: 286
+        y: 208
+    - button:
+        id: v2ac_down_2
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 172
+        y: 288
+        width: 48
+        height: 48
+        bg_color: 0x262728
+        bg_opa: cover
+        radius: 24
+        border_width: 1
+        border_color: 0x5A6472
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '20'
+              entity: !lambda 'return id(cfg_entities)[20];'
+              action: temp_down
+        widgets:
+        - label:
+            text: 󰍴
+            text_font: mdi_icons_28
+            text_color: 0xFFFFFF
+            align: CENTER
+    - button:
+        id: v2ac_up_2
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 260
+        y: 288
+        width: 48
+        height: 48
+        bg_color: 0x262728
+        bg_opa: cover
+        radius: 24
+        border_width: 1
+        border_color: 0x5A6472
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '20'
+              entity: !lambda 'return id(cfg_entities)[20];'
+              action: temp_up
+        widgets:
+        - label:
+            text: 󰐕
+            text_font: mdi_icons_28
+            text_color: 0xFFFFFF
+            align: CENTER
+    - button:
+        id: v2ac_mode_btn_2
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 116
+        y: 352
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '20'
+              entity: !lambda 'return id(cfg_entities)[20];'
+              action: mode_cycle
+        widgets:
+        - label:
+            text: 󰜗
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_mode_icon_2
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 模式
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 关闭
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_mode_val_2
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_fan_btn_2
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 247
+        y: 352
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '20'
+              entity: !lambda 'return id(cfg_entities)[20];'
+              action: fan_cycle
+        widgets:
+        - label:
+            text: 󰈐
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_fan_icon_2
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 风速
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 自动
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_fan_val_2
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_sleep_btn_2
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 116
+        y: 409
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '20'
+              entity: !lambda 'return id(cfg_entities)[20];'
+              action: sleep_toggle
+        widgets:
+        - label:
+            text: 󰒲
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_sleep_icon_2
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 睡眠
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 关
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_sleep_val_2
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_power_btn_2
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 247
+        y: 409
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '20'
+              entity: !lambda 'return id(cfg_entities)[20];'
+              action: power_toggle
+        widgets:
+        - label:
+            text: 󰐥
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_power_icon_2
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 电源
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 关
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_power_val_2
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_beep_btn_2
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 186
+        y: 170
+        width: 18
+        height: 18
+        bg_opa: 0%
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '20'
+              entity: !lambda 'return id(cfg_entities)[20];'
+              action: beep_toggle
+        widgets:
+        - label:
+            text: 󰝟
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_beep_icon_2
+            align: CENTER
+    - button:
+        id: v2ac_disp_btn_2
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 276
+        y: 170
+        width: 18
+        height: 18
+        bg_opa: 0%
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '20'
+              entity: !lambda 'return id(cfg_entities)[20];'
+              action: disp_toggle
+        widgets:
+        - label:
+            text: 󰌮
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_disp_icon_2
+            align: CENTER
+  - id: ac_3_page
+    bg_color: 0x0A0F18
+    bg_opa: 0%
+    scrollbar_mode: 'OFF'
+    on_load:
+    - lambda: id(hcp_current_page) = 4;
+    - lvgl.label.update:
+        id: v2ac_title_3
+        text: !lambda 'return std::string(id(cfg_names)[21]) + "空调";'
+    - script.execute: hcp_ac_detail_refresh
+    widgets:
+    - button:
+        id: v2ac_back_hot_3
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 16
+        y: 8
+        width: 56
+        height: 40
+        bg_opa: 0%
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - lvgl.page.show: climate_page
+    - label:
+        text: 书房空调
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        id: v2ac_title_3
+        x: 0
+        y: 12
+        align: TOP_MID
+    - label:
+        text: 当前温度
+        text_font: ui_font_small
+        text_color: 0x8AA6C8
+        x: 48
+        y: 62
+    - label:
+        text: --℃
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        id: v2ac_room_3
+        x: 48
+        y: 82
+    - label:
+        text: 当前湿度
+        text_font: ui_font_small
+        text_color: 0x8AA6C8
+        x: -48
+        y: 62
+        align: TOP_RIGHT
+    - label:
+        text: --%
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        id: v2ac_hum_3
+        x: -48
+        y: 82
+        align: TOP_RIGHT
+    - arc:
+        id: v2ac_arc_3
+        x: 120
+        y: 104
+        width: 240
+        height: 240
+        value: 62
+        min_value: 0
+        max_value: 100
+        start_angle: 135
+        end_angle: 45
+        adjustable: true
+        arc_width: 14
+        arc_color: 0x2A2B2E
+        radius: 7
+        indicator:
+          arc_color: 0xFFA726
+          arc_width: 14
+          radius: 7
+        knob:
+          bg_opa: 0%
+          border_width: 0
+          outline_width: 0
+          pad_all: 0
+        on_value:
+        - lambda: 'if (hcp_ac::syncing) return;
+
+            int i = 3;
+
+            int t = 16 + (int) lroundf(x / 100.0f * 16.0f);
+
+            if (t < 16) t = 16; if (t > 32) t = 32;
+
+            hcp_ac::arc_val[i] = t;
+
+            char b[8]; snprintf(b, sizeof(b), "%d", t);
+
+            lv_label_set_text(id(v2ac_settemp_3), b);'
+        on_release:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '21'
+              entity: !lambda 'return id(cfg_entities)[21];'
+              action: temp_arc
+              value: !lambda 'return std::to_string(hcp_ac::arc_val[3]);'
+    - obj:
+        id: v2ac_kn_3
+        x: 292
+        y: 120
+        width: 18
+        height: 18
+        bg_color: 0xFFFFFF
+        bg_opa: cover
+        radius: 9
+    - label:
+        text: 关闭
+        text_font: ui_font_large
+        text_color: 0x8AA6C8
+        id: v2ac_state_3
+        x: 0
+        y: 166
+        align: TOP_MID
+    - label:
+        text: --
+        text_font: ui_font_temp_big
+        text_color: 0xFFFFFF
+        id: v2ac_settemp_3
+        x: 0
+        y: 196
+        width: 160
+        height: 80
+        align: TOP_MID
+        text_align: CENTER
+    - label:
+        text: ℃
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+        x: 286
+        y: 208
+    - button:
+        id: v2ac_down_3
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 172
+        y: 288
+        width: 48
+        height: 48
+        bg_color: 0x262728
+        bg_opa: cover
+        radius: 24
+        border_width: 1
+        border_color: 0x5A6472
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '21'
+              entity: !lambda 'return id(cfg_entities)[21];'
+              action: temp_down
+        widgets:
+        - label:
+            text: 󰍴
+            text_font: mdi_icons_28
+            text_color: 0xFFFFFF
+            align: CENTER
+    - button:
+        id: v2ac_up_3
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 260
+        y: 288
+        width: 48
+        height: 48
+        bg_color: 0x262728
+        bg_opa: cover
+        radius: 24
+        border_width: 1
+        border_color: 0x5A6472
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '21'
+              entity: !lambda 'return id(cfg_entities)[21];'
+              action: temp_up
+        widgets:
+        - label:
+            text: 󰐕
+            text_font: mdi_icons_28
+            text_color: 0xFFFFFF
+            align: CENTER
+    - button:
+        id: v2ac_mode_btn_3
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 116
+        y: 352
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '21'
+              entity: !lambda 'return id(cfg_entities)[21];'
+              action: mode_cycle
+        widgets:
+        - label:
+            text: 󰜗
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_mode_icon_3
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 模式
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 关闭
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_mode_val_3
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_fan_btn_3
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 247
+        y: 352
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '21'
+              entity: !lambda 'return id(cfg_entities)[21];'
+              action: fan_cycle
+        widgets:
+        - label:
+            text: 󰈐
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_fan_icon_3
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 风速
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 自动
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_fan_val_3
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_sleep_btn_3
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 116
+        y: 409
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '21'
+              entity: !lambda 'return id(cfg_entities)[21];'
+              action: sleep_toggle
+        widgets:
+        - label:
+            text: 󰒲
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_sleep_icon_3
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 睡眠
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 关
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_sleep_val_3
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_power_btn_3
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 247
+        y: 409
+        width: 117
+        height: 49
+        bg_color: 0x232426
+        bg_opa: cover
+        radius: 6
+        border_width: 1
+        border_color: 0x3A404C
+        outline_width: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '21'
+              entity: !lambda 'return id(cfg_entities)[21];'
+              action: power_toggle
+        widgets:
+        - label:
+            text: 󰐥
+            text_font: mdi_icons_28
+            text_color: 0x8AA6C8
+            id: v2ac_power_icon_3
+            x: 10
+            align: LEFT_MID
+        - label:
+            text: 电源
+            text_font: ui_font_small
+            text_color: 0xFFFFFF
+            x: 42
+            align: LEFT_MID
+        - label:
+            text: 关
+            text_font: ui_font_small
+            text_color: 0x8AA6C8
+            id: v2ac_power_val_3
+            x: -10
+            align: RIGHT_MID
+    - button:
+        id: v2ac_beep_btn_3
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 186
+        y: 170
+        width: 18
+        height: 18
+        bg_opa: 0%
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '21'
+              entity: !lambda 'return id(cfg_entities)[21];'
+              action: beep_toggle
+        widgets:
+        - label:
+            text: 󰝟
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_beep_icon_3
+            align: CENTER
+    - button:
+        id: v2ac_disp_btn_3
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 276
+        y: 170
+        width: 18
+        height: 18
+        bg_opa: 0%
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '21'
+              entity: !lambda 'return id(cfg_entities)[21];'
+              action: disp_toggle
+        widgets:
+        - label:
+            text: 󰌮
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_disp_icon_3
+            align: CENTER

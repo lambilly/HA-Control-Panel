@@ -1,0 +1,249 @@
+# HCP page_env — 待机 / 屏保画面（R15 加料版：三种样式，全部接真实数据）
+#   无操作 hcp_sleep_timeout 秒 → enter_standby（切到本页、亮度 25%），
+#   再无操作 hcp_sleep_timeout 秒 → sleep_screen（关背光 + lvgl.pause）。
+#   触摸 / 语音唤醒 → wake_screen（回首页、恢复亮度）。
+#   样式由 设置→待机与屏保→待机样式 决定（hcp_standby_style 0/1/2），
+#   standby_refresh.yaml 每秒巡检：只切显隐组 + 写签名变化的文字（无变化 0 次 LVGL 写）。
+#     0 环境  ：左上日期+农历、右上天气图标/温度/天气·湿度、中间毛玻璃时钟卡、底部语音状态条 + 最底部居中唤醒提示
+#     1 时钟  ：顶部一行天气摘要、居中大时钟、日期+农历、最底部居中唤醒提示（极简对称）
+#     2 背景图：12% 轻蒙层亮出壁纸，左上日期+农历，右上无提示，底部毛玻璃条（64 时钟 + 天气簇），最底部居中唤醒提示
+#   壁纸在 bottom_layer 全局图层，本页 bg_opa: 0% 透出。
+lvgl:
+  pages:
+    - id: env_page
+      bg_color: 0x060911
+      bg_opa: 0%   # 透出 bottom_layer 全局壁纸（所有页面共用）
+      on_load:
+        - lambda: id(hcp_current_page) = 10;
+      widgets:
+        # 全屏压暗蒙层：浓度随样式变化（standby_refresh 写 40% / 50% / 12%）
+        - obj:
+            id: env_dim_obj
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 0
+            y: 0
+            width: 480
+            height: 480
+            bg_color: 0x060911
+            bg_opa: 40%
+            border_width: 0
+            outline_width: 0
+
+        # ======================= 样式 0：环境（信息看板） =======================
+        - label:
+            id: env_s0_date
+            align: TOP_LEFT
+            x: 20
+            y: 20
+            text: "12月24日 周四"
+            text_font: ui_font_song_sm
+            text_color: 0xE8F1FC
+        - label:
+            id: env_s0_lunar
+            align: TOP_LEFT
+            x: 20
+            y: 44
+            text: "农历冬月初五"
+            text_font: ui_font_small
+            text_color: 0x8FB2D4
+        - label:
+            id: env_s0_wxicon
+            align: TOP_RIGHT
+            x: -80
+            y: 13
+            text: "\U000F0595"
+            text_font: mdi_icons_wx32
+            text_color: 0xFFD54F
+        - label:
+            id: env_s0_wxtemp
+            align: TOP_RIGHT
+            x: -20
+            y: 12
+            text: "23℃"
+            text_font: ui_font_wx
+            text_color: 0xFFD54F
+        - label:
+            id: env_s0_wxcond
+            align: TOP_RIGHT
+            x: -20
+            y: 46
+            text: "晴 · 湿度 45%"
+            text_font: ui_font_small
+            text_color: 0xB9CEE6
+        # 毛玻璃底卡（垫在大时钟后面，半径 28 的圆角胶囊）
+        - obj:
+            id: env_s0_card
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            align: CENTER
+            y: -30
+            width: 330
+            height: 116
+            bg_color: 0x0A1424
+            bg_opa: 45%
+            border_width: 1
+            border_color: 0x2E527C
+            border_opa: 70%
+            outline_width: 0
+            radius: 28
+        # 大时钟（0/1 两种样式共用）
+        - label:
+            id: env_clock_label
+            align: CENTER
+            y: -30
+            text: "16:37"
+            text_font: ui_font_clock
+            text_color: 0xFFFFFF
+        # 底部语音状态条：圆点 + 语音状态（整组水平居中，宽度随状态文字在 standby_refresh 里重算）
+        - obj:
+            id: env_s0_bar
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            align: BOTTOM_MID
+            y: -56
+            width: 300
+            height: 38
+            bg_color: 0x0A1424
+            bg_opa: 55%
+            border_width: 1
+            border_color: 0x34557A
+            border_opa: 75%
+            outline_width: 0
+            radius: 9
+            widgets:
+              - obj:
+                  id: env_voice_dot
+                  pad_all: 0
+                  scrollable: false
+                  scrollbar_mode: "OFF"
+                  align: LEFT_MID
+                  x: 94
+                  width: 8
+                  height: 8
+                  bg_color: 0x8AA6C8
+                  bg_opa: cover
+                  border_width: 0
+                  outline_width: 0
+                  radius: 2
+              - label:
+                  id: env_voice_label
+                  align: LEFT_MID
+                  x: 110
+                  text: "等待语音指令"
+                  text_font: ui_font_song_sm
+                  text_color: 0x8AA6C8
+
+        - label:
+            id: env_s0_tip
+            align: BOTTOM_MID
+            y: -16
+            text: "轻触屏幕或语音唤醒"
+            text_font: ui_font_small
+            text_color: 0x93A9C4
+
+        # ======================= 样式 1：时钟（极简对称） =======================
+        - label:
+            id: env_s1_wx
+            align: TOP_MID
+            y: 34
+            text: "晴 23℃ · 湿度 45%"
+            text_font: ui_font_small
+            text_color: 0x9FBBD8
+        - label:
+            id: env_s1_date
+            align: TOP_MID
+            y: 288
+            text: "12月24日 周四"
+            text_font: ui_font_song_sm
+            text_color: 0xE8F1FC
+        - label:
+            id: env_s1_lunar
+            align: TOP_MID
+            y: 314
+            text: "农历冬月初五"
+            text_font: ui_font_small
+            text_color: 0x8FB2D4
+        - label:
+            id: env_s1_tip
+            align: BOTTOM_MID
+            y: -16
+            text: "轻触屏幕或语音唤醒"
+            text_font: ui_font_small
+            text_color: 0x93A9C4
+
+        # ======================= 样式 2：背景图（壁纸为主 + 底部毛玻璃条） =======================
+        - label:
+            id: env_s2_date
+            align: TOP_LEFT
+            x: 22
+            y: 20
+            text: "12月24日 周四"
+            text_font: ui_font_song_sm
+            text_color: 0xF2F7FF
+        - label:
+            id: env_s2_lunar
+            align: TOP_LEFT
+            x: 22
+            y: 44
+            text: "农历冬月初五"
+            text_font: ui_font_small
+            text_color: 0xC7D8EA
+        - label:
+            id: env_s2_tip
+            align: BOTTOM_MID
+            y: -16
+            text: "轻触屏幕或语音唤醒"
+            text_font: ui_font_small
+            text_color: 0xC7D8EA
+        - obj:
+            id: env_s2_bar
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            x: 17
+            y: 330
+            width: 446
+            height: 102
+            bg_color: 0x06101C
+            bg_opa: 60%
+            border_width: 1
+            border_color: 0x2E4F76
+            border_opa: 75%
+            outline_width: 0
+            radius: 22
+            widgets:
+              - label:
+                  id: env_s2_clock
+                  align: LEFT_MID
+                  x: 16
+                  text: "16:37"
+                  text_font: ui_font_temp_big
+                  text_color: 0xFFFFFF
+              - label:
+                  id: env_s2_wxicon
+                  align: TOP_RIGHT
+                  x: -80
+                  y: 13
+                  text: "\U000F0595"
+                  text_font: mdi_icons_wx32
+                  text_color: 0xFFD54F
+              - label:
+                  id: env_s2_wxtemp
+                  align: TOP_RIGHT
+                  x: -20
+                  y: 12
+                  text: "23℃"
+                  text_font: ui_font_wx
+                  text_color: 0xFFD54F
+              - label:
+                  id: env_s2_wxcond
+                  align: TOP_RIGHT
+                  x: -20
+                  y: 50
+                  text: "晴 · 湿度 45%"
+                  text_font: ui_font_small
+                  text_color: 0xC7D8EA

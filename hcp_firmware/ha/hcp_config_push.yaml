@@ -1,0 +1,264 @@
+# ==========================================================
+# HCP 面板配置下发 — 单通道 API action（自动生成，勿手改生成区）
+#   部署：把本文件放进 HA 的 automations/ 目录
+#         configuration.yaml: automation: !include_dir_merge_list automations/
+#   生成源：ha/hcp_input_text.yaml · 脚本：tools/gen_config_push.py
+#
+#   ★ 2026-12-22 新方案：固件侧不再有 98 个 cfg_* text 实体，只暴露一个
+#     api action `set_panel_config`（payload: string）。本自动化把整台 49 键
+#     配置打包成一条 payload（v1|名|实体;名|实体;...）调一次 action 下发；
+#     面板解析进内存并分块存本机 NVS，下次开机自动读回。
+#   ★ 每台面板独立的 49 组配置在 variables.panels 里，按 MAC 后缀区分。
+#   ★ 客厅已用真机 MAC a93720；其余占位 MAC 接入真机后替换（见脚本 PANELS/ONLINE_TRIGGER_MACS）
+#     （HA → 设置 → 应用 → ESPHome → 设备 → 选项里看 device_name 后缀）。
+#     对应 action 服务名：esphome.ha_control_panel_<mac>_set_panel_config
+#   ★ 改某台面板：只改那台 <mac> 下的 name/entity，重载自动化即生效，不刷机。
+#   ★ entity 留空 "" = 该键未绑定 → 屏幕显示虚线格；name 留空 = 用固件默认名。
+#   ★ 实体下发后按 domain 分派服务由 hcp_scene_dispatch.yaml / 页面逻辑处理。
+# ==========================================================
+automation:
+  - id: hcp_config_push
+    alias: "HCP: 按设备下发面板配置（API action）"
+    description: "把每台面板 49 键配置打包成一条 payload，调用 esphome.<设备>_set_panel_config 下发（面板存本机 NVS）"
+    mode: restart
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id:   # 面板上线（WiFi 传感器从 unavailable 恢复）后补发配置；新面板接入后把它的 sensor.ha_control_panel_<mac>_wifi 加到这里
+          - sensor.ha_control_panel_a93720_wifi
+        from: unavailable
+      - trigger: event
+        event_type: esphome.hcp_panel_online   # 面板上线时由固件 on_boot 发出（可能早于 API 连接，作为补充）
+      - trigger: event
+        event_type: hcp_config_push_now  # 手动/外部触发
+    variables:
+      panels:
+        a93720:   # 客厅
+          - [slug, name, entity]   # 表头（下面每组一行）
+          - [scene_0, "回家", "button.quick_home"]
+          - [scene_1, "电视", "switch.dian_shi_kai_guan"]
+          - [scene_2, "休息", "button.quick_rest"]
+          - [scene_3, "语音", "switch.voice_auto"]
+          - [scene_4, "离家", "button.quick_leave"]
+          - [scene_5, "感应", "switch.motion_auto"]
+          - [light_0, "客厅", "light.ke_ting_deng_guang"]
+          - [light_1, "餐厅", "light.can_ting_deng_guang"]
+          - [light_2, "主卧", "light.zhu_wo_deng_guang"]
+          - [light_3, "次卧", "light.ci_wo_deng_guang"]
+          - [light_4, "书房", "light.shu_fang_deng_guang"]
+          - [light_5, "阳台", "light.yang_tai_deng_guang"]
+          - [curtain_0, "餐厅", "cover.sonoff_100237ed13"]
+          - [curtain_1, "书房", "cover.shufang_curtain"]
+          - [curtain_2, "主卧", "cover.lumi_cn_1009897011_hmcn02_s_2_2"]
+          - [curtain_3, "次卧", "cover.ciwo_curtain"]
+          - [curtain_4, "阳台左", "cover.ronco_rc120_aef1_curtain"]
+          - [curtain_5, "阳台右", "cover.ronco_rc120_aff2_curtain"]
+          - [climate_0, "客厅", "climate.208907215082288_climate"]
+          - [climate_1, "主卧", "climate.208907213270301_climate"]
+          - [climate_2, "次卧", "climate.210006724901473_climate"]
+          - [climate_3, "书房", "climate.210006724901502_climate"]
+          - [light_keting_0, "客厅灯", "light.leishi_cn_694931244_eps127_s_2_light"]
+          - [light_keting_1, "灯带", "light.ke_ting_deng_dai_switch"]
+          - [light_keting_2, "筒灯", "light.ke_ting_tong_deng_switch"]
+          - [light_keting_3, "电视柜灯", "light.giot_cn_1164944634_v8ssm_s_2_light"]
+          - [light_keting_4, "橱柜灯", "light.chu_gui_deng_switch"]
+          - [light_keting_5, "过道灯", "light.yeelink_cn_1080427331_light3_s_2"]
+          - [light_canting_0, "餐厅灯", "light.leishi_cn_675034737_eps127_s_2_light"]
+          - [light_canting_1, "灯带", "light.can_ting_deng_dai_switch"]
+          - [light_canting_2, "酒柜灯", "light.jiu_gui_deng_switch"]
+          - [light_canting_3, "筒灯", "light.can_ting_tong_deng_switch"]
+          - [light_zhuwu_0, "主卧灯", "light.leishi_cn_572941863_eps127_s_2_light"]
+          - [light_zhuwu_1, "灯带", "light.zhu_wo_deng_dai_switch"]
+          - [light_zhuwu_2, "筒灯", "light.zhu_wo_tong_deng_switch"]
+          - [light_zhuwu_3, "玄关灯", "light.zhu_wo_xuan_guan_deng"]
+          - [light_zhuwu_4, "床头灯", "light.tuodi_cn_1200065207_tdssd_s_2_light"]
+          - [light_zhuwu_5, "主卫灯", "light.zhu_wei_deng_guang"]
+          - [light_ciwo_0, "次卧灯", "light.leishi_cn_672677652_eps127_s_2_light"]
+          - [light_ciwo_1, "床头灯", "light.tuodi_cn_1200065230_tdssd_s_2_light"]
+          - [light_ciwo_2, "筒灯", "light.ci_wo_tong_deng_switch"]
+          - [light_shufang_0, "书房灯", "light.leishi_cn_672663904_eps127_s_2_light"]
+          - [light_shufang_1, "床头灯", "light.tuodi_cn_1200065997_tdssd_s_2_light"]
+          - [light_shufang_2, "台灯", "light.yeelink_cn_61869209_lamp1_s_2_light"]
+          - [light_yangtai_0, "灯带", "light.yang_tai_deng_dai_switch"]
+          - [light_yangtai_1, "阳台灯", "light.mrbond_m33a_a862_light"]
+          - [light_yangtai_2, "晾衣架", "cover.mrbond_m33a_a862_airer"]
+          - [player_music, "客厅音乐", "media_player.esplayer_main"]
+          - [player_audio, "书房音响", "media_player.hifi_usb_audio"]
+
+        b2c3d4:   # 主卧
+          - [slug, name, entity]   # 表头（下面每组一行）
+          - [scene_0, "回家", "button.quick_home"]
+          - [scene_1, "电视", "switch.dian_shi_kai_guan"]
+          - [scene_2, "休息", "button.quick_rest"]
+          - [scene_3, "语音", "switch.voice_auto"]
+          - [scene_4, "离家", "button.quick_leave"]
+          - [scene_5, "感应", "switch.motion_auto"]
+          - [light_0, "客厅", "light.ke_ting_deng_guang"]
+          - [light_1, "餐厅", "light.can_ting_deng_guang"]
+          - [light_2, "主卧", "light.zhu_wo_deng_guang"]
+          - [light_3, "次卧", "light.ci_wo_deng_guang"]
+          - [light_4, "书房", "light.shu_fang_deng_guang"]
+          - [light_5, "阳台", "light.yang_tai_deng_guang"]
+          - [curtain_0, "餐厅", "cover.sonoff_100237ed13"]
+          - [curtain_1, "书房", "cover.shufang_curtain"]
+          - [curtain_2, "主卧", "cover.lumi_cn_1009897011_hmcn02_s_2_2"]
+          - [curtain_3, "次卧", "cover.ciwo_curtain"]
+          - [curtain_4, "阳台左", "cover.ronco_rc120_aef1_curtain"]
+          - [curtain_5, "阳台右", "cover.ronco_rc120_aff2_curtain"]
+          - [climate_0, "客厅", "climate.208907215082288_climate"]
+          - [climate_1, "主卧", "climate.208907213270301_climate"]
+          - [climate_2, "次卧", "climate.210006724901473_climate"]
+          - [climate_3, "书房", "climate.210006724901502_climate"]
+          - [light_keting_0, "客厅灯", "light.leishi_cn_694931244_eps127_s_2_light"]
+          - [light_keting_1, "灯带", "light.ke_ting_deng_dai_switch"]
+          - [light_keting_2, "筒灯", "light.ke_ting_tong_deng_switch"]
+          - [light_keting_3, "电视柜灯", "light.giot_cn_1164944634_v8ssm_s_2_light"]
+          - [light_keting_4, "橱柜灯", "light.chu_gui_deng_switch"]
+          - [light_keting_5, "过道灯", "light.yeelink_cn_1080427331_light3_s_2"]
+          - [light_canting_0, "餐厅灯", "light.leishi_cn_675034737_eps127_s_2_light"]
+          - [light_canting_1, "灯带", "light.can_ting_deng_dai_switch"]
+          - [light_canting_2, "酒柜灯", "light.jiu_gui_deng_switch"]
+          - [light_canting_3, "筒灯", "light.can_ting_tong_deng_switch"]
+          - [light_zhuwu_0, "主卧灯", "light.leishi_cn_572941863_eps127_s_2_light"]
+          - [light_zhuwu_1, "灯带", "light.zhu_wo_deng_dai_switch"]
+          - [light_zhuwu_2, "筒灯", "light.zhu_wo_tong_deng_switch"]
+          - [light_zhuwu_3, "玄关灯", "light.zhu_wo_xuan_guan_deng"]
+          - [light_zhuwu_4, "床头灯", "light.tuodi_cn_1200065207_tdssd_s_2_light"]
+          - [light_zhuwu_5, "主卫灯", "light.zhu_wei_deng_guang"]
+          - [light_ciwo_0, "次卧灯", "light.leishi_cn_672677652_eps127_s_2_light"]
+          - [light_ciwo_1, "床头灯", "light.tuodi_cn_1200065230_tdssd_s_2_light"]
+          - [light_ciwo_2, "筒灯", "light.ci_wo_tong_deng_switch"]
+          - [light_shufang_0, "书房灯", "light.leishi_cn_672663904_eps127_s_2_light"]
+          - [light_shufang_1, "床头灯", "light.tuodi_cn_1200065997_tdssd_s_2_light"]
+          - [light_shufang_2, "台灯", "light.yeelink_cn_61869209_lamp1_s_2_light"]
+          - [light_yangtai_0, "灯带", "light.yang_tai_deng_dai_switch"]
+          - [light_yangtai_1, "阳台灯", "light.mrbond_m33a_a862_light"]
+          - [light_yangtai_2, "晾衣架", "cover.mrbond_m33a_a862_airer"]
+          - [player_music, "客厅音乐", "media_player.esplayer_main"]
+          - [player_audio, "书房音响", "media_player.hifi_usb_audio"]
+
+        c3d4e5:   # 次卧
+          - [slug, name, entity]   # 表头（下面每组一行）
+          - [scene_0, "回家", "button.quick_home"]
+          - [scene_1, "电视", "switch.dian_shi_kai_guan"]
+          - [scene_2, "休息", "button.quick_rest"]
+          - [scene_3, "语音", "switch.voice_auto"]
+          - [scene_4, "离家", "button.quick_leave"]
+          - [scene_5, "感应", "switch.motion_auto"]
+          - [light_0, "客厅", "light.ke_ting_deng_guang"]
+          - [light_1, "餐厅", "light.can_ting_deng_guang"]
+          - [light_2, "主卧", "light.zhu_wo_deng_guang"]
+          - [light_3, "次卧", "light.ci_wo_deng_guang"]
+          - [light_4, "书房", "light.shu_fang_deng_guang"]
+          - [light_5, "阳台", "light.yang_tai_deng_guang"]
+          - [curtain_0, "餐厅", "cover.sonoff_100237ed13"]
+          - [curtain_1, "书房", "cover.shufang_curtain"]
+          - [curtain_2, "主卧", "cover.lumi_cn_1009897011_hmcn02_s_2_2"]
+          - [curtain_3, "次卧", "cover.ciwo_curtain"]
+          - [curtain_4, "阳台左", "cover.ronco_rc120_aef1_curtain"]
+          - [curtain_5, "阳台右", "cover.ronco_rc120_aff2_curtain"]
+          - [climate_0, "客厅", "climate.208907215082288_climate"]
+          - [climate_1, "主卧", "climate.208907213270301_climate"]
+          - [climate_2, "次卧", "climate.210006724901473_climate"]
+          - [climate_3, "书房", "climate.210006724901502_climate"]
+          - [light_keting_0, "客厅灯", "light.leishi_cn_694931244_eps127_s_2_light"]
+          - [light_keting_1, "灯带", "light.ke_ting_deng_dai_switch"]
+          - [light_keting_2, "筒灯", "light.ke_ting_tong_deng_switch"]
+          - [light_keting_3, "电视柜灯", "light.giot_cn_1164944634_v8ssm_s_2_light"]
+          - [light_keting_4, "橱柜灯", "light.chu_gui_deng_switch"]
+          - [light_keting_5, "过道灯", "light.yeelink_cn_1080427331_light3_s_2"]
+          - [light_canting_0, "餐厅灯", "light.leishi_cn_675034737_eps127_s_2_light"]
+          - [light_canting_1, "灯带", "light.can_ting_deng_dai_switch"]
+          - [light_canting_2, "酒柜灯", "light.jiu_gui_deng_switch"]
+          - [light_canting_3, "筒灯", "light.can_ting_tong_deng_switch"]
+          - [light_zhuwu_0, "主卧灯", "light.leishi_cn_572941863_eps127_s_2_light"]
+          - [light_zhuwu_1, "灯带", "light.zhu_wo_deng_dai_switch"]
+          - [light_zhuwu_2, "筒灯", "light.zhu_wo_tong_deng_switch"]
+          - [light_zhuwu_3, "玄关灯", "light.zhu_wo_xuan_guan_deng"]
+          - [light_zhuwu_4, "床头灯", "light.tuodi_cn_1200065207_tdssd_s_2_light"]
+          - [light_zhuwu_5, "主卫灯", "light.zhu_wei_deng_guang"]
+          - [light_ciwo_0, "次卧灯", "light.leishi_cn_672677652_eps127_s_2_light"]
+          - [light_ciwo_1, "床头灯", "light.tuodi_cn_1200065230_tdssd_s_2_light"]
+          - [light_ciwo_2, "筒灯", "light.ci_wo_tong_deng_switch"]
+          - [light_shufang_0, "书房灯", "light.leishi_cn_672663904_eps127_s_2_light"]
+          - [light_shufang_1, "床头灯", "light.tuodi_cn_1200065997_tdssd_s_2_light"]
+          - [light_shufang_2, "台灯", "light.yeelink_cn_61869209_lamp1_s_2_light"]
+          - [light_yangtai_0, "灯带", "light.yang_tai_deng_dai_switch"]
+          - [light_yangtai_1, "阳台灯", "light.mrbond_m33a_a862_light"]
+          - [light_yangtai_2, "晾衣架", "cover.mrbond_m33a_a862_airer"]
+          - [player_music, "客厅音乐", "media_player.esplayer_main"]
+          - [player_audio, "书房音响", "media_player.hifi_usb_audio"]
+
+        d4e5f6:   # 书房
+          - [slug, name, entity]   # 表头（下面每组一行）
+          - [scene_0, "回家", "button.quick_home"]
+          - [scene_1, "电视", "switch.dian_shi_kai_guan"]
+          - [scene_2, "休息", "button.quick_rest"]
+          - [scene_3, "语音", "switch.voice_auto"]
+          - [scene_4, "离家", "button.quick_leave"]
+          - [scene_5, "感应", "switch.motion_auto"]
+          - [light_0, "客厅", "light.ke_ting_deng_guang"]
+          - [light_1, "餐厅", "light.can_ting_deng_guang"]
+          - [light_2, "主卧", "light.zhu_wo_deng_guang"]
+          - [light_3, "次卧", "light.ci_wo_deng_guang"]
+          - [light_4, "书房", "light.shu_fang_deng_guang"]
+          - [light_5, "阳台", "light.yang_tai_deng_guang"]
+          - [curtain_0, "餐厅", "cover.sonoff_100237ed13"]
+          - [curtain_1, "书房", "cover.shufang_curtain"]
+          - [curtain_2, "主卧", "cover.lumi_cn_1009897011_hmcn02_s_2_2"]
+          - [curtain_3, "次卧", "cover.ciwo_curtain"]
+          - [curtain_4, "阳台左", "cover.ronco_rc120_aef1_curtain"]
+          - [curtain_5, "阳台右", "cover.ronco_rc120_aff2_curtain"]
+          - [climate_0, "客厅", "climate.208907215082288_climate"]
+          - [climate_1, "主卧", "climate.208907213270301_climate"]
+          - [climate_2, "次卧", "climate.210006724901473_climate"]
+          - [climate_3, "书房", "climate.210006724901502_climate"]
+          - [light_keting_0, "客厅灯", "light.leishi_cn_694931244_eps127_s_2_light"]
+          - [light_keting_1, "灯带", "light.ke_ting_deng_dai_switch"]
+          - [light_keting_2, "筒灯", "light.ke_ting_tong_deng_switch"]
+          - [light_keting_3, "电视柜灯", "light.giot_cn_1164944634_v8ssm_s_2_light"]
+          - [light_keting_4, "橱柜灯", "light.chu_gui_deng_switch"]
+          - [light_keting_5, "过道灯", "light.yeelink_cn_1080427331_light3_s_2"]
+          - [light_canting_0, "餐厅灯", "light.leishi_cn_675034737_eps127_s_2_light"]
+          - [light_canting_1, "灯带", "light.can_ting_deng_dai_switch"]
+          - [light_canting_2, "酒柜灯", "light.jiu_gui_deng_switch"]
+          - [light_canting_3, "筒灯", "light.can_ting_tong_deng_switch"]
+          - [light_zhuwu_0, "主卧灯", "light.leishi_cn_572941863_eps127_s_2_light"]
+          - [light_zhuwu_1, "灯带", "light.zhu_wo_deng_dai_switch"]
+          - [light_zhuwu_2, "筒灯", "light.zhu_wo_tong_deng_switch"]
+          - [light_zhuwu_3, "玄关灯", "light.zhu_wo_xuan_guan_deng"]
+          - [light_zhuwu_4, "床头灯", "light.tuodi_cn_1200065207_tdssd_s_2_light"]
+          - [light_zhuwu_5, "主卫灯", "light.zhu_wei_deng_guang"]
+          - [light_ciwo_0, "次卧灯", "light.leishi_cn_672677652_eps127_s_2_light"]
+          - [light_ciwo_1, "床头灯", "light.tuodi_cn_1200065230_tdssd_s_2_light"]
+          - [light_ciwo_2, "筒灯", "light.ci_wo_tong_deng_switch"]
+          - [light_shufang_0, "书房灯", "light.leishi_cn_672663904_eps127_s_2_light"]
+          - [light_shufang_1, "床头灯", "light.tuodi_cn_1200065997_tdssd_s_2_light"]
+          - [light_shufang_2, "台灯", "light.yeelink_cn_61869209_lamp1_s_2_light"]
+          - [light_yangtai_0, "灯带", "light.yang_tai_deng_dai_switch"]
+          - [light_yangtai_1, "阳台灯", "light.mrbond_m33a_a862_light"]
+          - [light_yangtai_2, "晾衣架", "cover.mrbond_m33a_a862_airer"]
+          - [player_music, "客厅音乐", "media_player.esplayer_main"]
+          - [player_audio, "书房音响", "media_player.hifi_usb_audio"]
+
+    actions:
+      # 只给当前在线（sensor.ha_control_panel_<mac>_wifi 非 unavailable/unknown）且已在 panels 里配置过的面板下发
+      - variables:
+          online_panels: >-
+            {% set ns = namespace(m=[]) %}
+            {% for e in states.sensor | map(attribute='entity_id') | select('search', '^sensor\.ha_control_panel_[0-9a-f]{6}_wifi$') | list %}
+              {% if not is_state(e, 'unavailable') and not is_state(e, 'unknown') %}
+                {% set ns.m = ns.m + [e.split('_')[-2]] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.m }}
+      - repeat:
+          for_each: "{{ online_panels }}"
+          sequence:
+            - condition: template
+              value_template: "{{ repeat.item in panels }}"
+            - action: "esphome.ha_control_panel_{{ repeat.item }}_set_panel_config"
+              data:
+                payload: >-
+                  {% set ns = namespace(p=[]) %}{% for s, n, e in panels[repeat.item][1:] %}{% set ns.p = ns.p + [n ~ '|' ~ e] %}{% endfor %}v1|{{ ns.p | join(';') }}

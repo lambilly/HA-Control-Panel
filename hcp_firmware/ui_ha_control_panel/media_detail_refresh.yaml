@@ -1,0 +1,101 @@
+  # 沉浸式音乐播放页全控件刷新（interval 1s 与 player_music_page on_load / Zone 切换调用；签名缓存）
+  #   数据源：hcp_media::players[0..1]（客厅音乐 / 书房音响）+ hcp_media_zone（当前 Zone，0 客厅 / 1 书房）
+  #   只写当前 Zone 的封面/歌名/播控/循环与两路音量条；颜色约定与模拟页 applyMusicPlayer 一致：
+  #     主题高亮：客厅绿 0x59D98B / 书房粉 0xFF7EB3；胶囊底均=主题 unsel，框线=主题 edge；激活只变字/图标=当前播放器主题色（绿/粉），未激活 #93A9C4；循环/顺序/右上音源图标同用当前播放器主题色
+  #     音量条：激活填充=主题色、数值 #D8DEE8；未激活填充 #A0A8B6、数值 #8A94A6；喇叭键（R45 静音开关）正常白色 #FFFFFF / 静音红 #FF5252
+  #     封面三层随 Zone 绿/粉，非播放（暂停/待机/离线）整体压暗 0.62；播放=音符 F0387、暂停=暂停 F03E4
+  id: hcp_media_detail_refresh
+  then:
+    - lambda: |-
+        if (lv_display_get_default() == nullptr) return;
+        hcp_media::tick();
+        if (!hcp_media::dirty) return;
+        int z = id(hcp_media_zone);
+        if (z < 0 || z > 1) { z = 0; id(hcp_media_zone) = 0; }
+        std::string sig = std::to_string(z);
+        for (int i = 0; i < 2; i++) {
+          const auto &m = hcp_media::players[i];
+          sig += "|" + m.state + "|" + m.title + "|" + std::to_string(m.vol)
+               + "|" + m.repeat + "|" + (m.shuffle ? "1" : "0") + "|" + (m.mute ? "1" : "0");
+        }
+        sig += std::string("|") + (hcp_media::players[1].power ? "1" : "0");
+        static std::string last_sig;
+        if (sig == last_sig) { hcp_media::dirty = false; return; }
+        last_sig = sig;
+        hcp_media::dirty = false;
+
+        const uint32_t LIME = 0xC6E85A, GREY = 0x8A94A6, LIGHT = 0xD8DEE8, LO = 0xA0A8B6;
+        const uint32_t HI[2] = {0x59D98B, 0xFF7EB3};
+        const uint32_t ZC[2][3] = {{0x2C6B48, 0x3F9263, 0x59D98B}, {0x8E3B63, 0xC25A8C, 0xFF7EB3}};
+        // 顶部 Zone 胶囊底色随四主题：激活=主题选中底 sel / 未激活=主题未选底 unsel（R37）
+        const auto &tp = hcp_pal::pal(id(hcp_theme));
+
+        // 1) 顶部 Zone 胶囊（R39）：两态背景色不变（主题 unsel）+ 1px 框线主题 edge；
+        //    激活只改图标/文字颜色 = 当前播放器主题色（客厅绿 0x59D98B / 书房粉 0xFF7EB3），未激活 #93A9C4
+        //    右上角音源选择图标同用当前播放器主题色
+        bool z0 = (z == 0);
+        const uint32_t OPT_OFF = 0x93A9C4;
+        lv_obj_set_style_bg_color(id(v2mp_zone1), lv_color_hex(tp.unsel), 0);
+        lv_obj_set_style_bg_color(id(v2mp_zone2), lv_color_hex(tp.unsel), 0);
+        lv_obj_set_style_border_color(id(v2mp_zone1), lv_color_hex(tp.edge), 0);
+        lv_obj_set_style_border_color(id(v2mp_zone2), lv_color_hex(tp.edge), 0);
+        lv_obj_set_style_text_color(id(v2mp_zone1_icon), lv_color_hex(z0 ? HI[0] : OPT_OFF), 0);
+        lv_obj_set_style_text_color(id(v2mp_zone1_lbl), lv_color_hex(z0 ? HI[0] : OPT_OFF), 0);
+        lv_obj_set_style_text_color(id(v2mp_zone2_icon), lv_color_hex(z0 ? OPT_OFF : HI[1]), 0);
+        lv_obj_set_style_text_color(id(v2mp_zone2_lbl), lv_color_hex(z0 ? OPT_OFF : HI[1]), 0);
+        lv_obj_set_style_text_color(id(v2mp_src_icon), lv_color_hex(HI[z]), 0);
+
+        // 2) 左右竖音量条（轨道 y180..330 共 150px；填充自底向上，圆钮中心落在填充顶边）
+        lv_obj_t *VFILL[2] = {id(v2mp_vl_fill), id(v2mp_vr_fill)};
+        lv_obj_t *VKN[2] = {id(v2mp_vl_kn), id(v2mp_vr_kn)};
+        lv_obj_t *VVAL[2] = {id(v2mp_vl_val), id(v2mp_vr_val)};
+        lv_obj_t *VICON[2] = {id(v2mp_vl_icon), id(v2mp_vr_icon)};
+        for (int i = 0; i < 2; i++) {
+          int v = hcp_media::players[i].vol;
+          if (v < 0) v = 0;
+          if (v > 100) v = 100;
+          int h = 150 * v / 100;
+          if (h < 1) h = 1;
+          int top = 330 - h;
+          bool on = (i == z);
+          lv_obj_set_y(VFILL[i], top);
+          lv_obj_set_height(VFILL[i], h);
+          lv_obj_set_style_bg_color(VFILL[i], lv_color_hex(on ? HI[i] : LO), 0);
+          lv_obj_set_y(VKN[i], top - 16);
+          char b[8];
+          snprintf(b, sizeof(b), "%d", v);
+          lv_label_set_text(VVAL[i], b);
+          lv_obj_set_style_text_color(VVAL[i], lv_color_hex(on ? LIGHT : GREY), 0);
+          // R45 音量喇叭键：点按切换静音；正常=白色喇叭(F057E)，静音=红色打叉(F075F)（两 Zone 同规则）
+          bool mut = hcp_media::players[i].mute;
+          lv_label_set_text(VICON[i], mut ? "\U000F075F" : "\U000F057E");
+          lv_obj_set_style_text_color(VICON[i], lv_color_hex(mut ? 0xFF5252 : 0xFFFFFF), 0);
+        }
+
+        // 3) 当前 Zone 播放器：封面 / 图标 / 歌名 / 循环 / 随机 / 书房排插电源 / 进度条颜色
+        const auto &m = hcp_media::players[z];
+        bool playing = (m.state == "playing");
+        lv_obj_t *CV[3] = {id(v2mp_cover), id(v2mp_cover2), id(v2mp_cover3)};
+        for (int j = 0; j < 3; j++) {
+          uint32_t c = ZC[z][j];
+          if (!playing) {
+            int r = (int) (((c >> 16) & 255) * 0.62f);
+            int g = (int) (((c >> 8) & 255) * 0.62f);
+            int b = (int) ((c & 255) * 0.62f);
+            c = ((uint32_t) r << 16) | ((uint32_t) g << 8) | (uint32_t) b;
+          }
+          lv_obj_set_style_bg_color(CV[j], lv_color_hex(c), 0);
+        }
+        lv_label_set_text(id(v2mp_cover_icon), playing ? "\U000F0387" : "\U000F03E4");
+        lv_label_set_text(id(v2mp_song), m.title.empty() ? "未在播放" : m.title.c_str());
+        lv_label_set_text(id(v2mp_play_icon), playing ? "\U000F03E4" : "\U000F040A");
+        bool rone = (m.repeat == "one");
+        bool ron = (m.repeat != "off" && !m.repeat.empty());
+        lv_label_set_text(id(v2mp_repeat_icon), rone ? "\U000F0458" : "\U000F0456");
+        lv_obj_set_style_text_color(id(v2mp_repeat_icon), lv_color_hex(ron ? HI[z] : GREY), 0);
+        lv_label_set_text(id(v2mp_shuffle_icon), m.shuffle ? "\U000F049D" : "\U000F049E");
+        lv_obj_set_style_text_color(id(v2mp_shuffle_icon), lv_color_hex(m.shuffle ? HI[z] : GREY), 0);
+        // 电源键（R41）：关=统一灰 GREY，开=当前播放器主题色 HI[z]（客厅绿/书房粉），与循环/顺序/音源图标一致
+        bool pwr = hcp_media::players[1].power;
+        lv_obj_set_style_text_color(id(v2mp_power_icon), lv_color_hex(pwr ? HI[z] : GREY), 0);
+        lv_obj_set_style_bg_color(id(v2mp_prog_fg), lv_color_hex(playing ? HI[z] : LO), 0);

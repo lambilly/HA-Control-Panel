@@ -1,0 +1,110 @@
+# HCP 待机/屏保画面刷新（1s 巡检内的一条 lambda action，签名缓存，静止 0 次 LVGL 写）
+#   仅 hcp_standby 时执行：显隐三种样式组 + 日期星期/农历/大时钟/天气簇/语音状态
+#   三种样式（设置→待机与屏保→待机样式）：
+#     0 环境  ：日期+农历 / 天气图标+温度+天气·湿度 / 毛玻璃时钟卡 / 底部语音状态条 / 最底部居中唤醒提示
+#     1 时钟  ：天气摘要 / 大时钟 / 日期+农历 / 最底部居中唤醒提示
+#     2 背景图：日期+农历 / 底部毛玻璃条（64px 时钟 + 天气簇）/ 最底部居中唤醒提示
+lambda: |-
+  if (!id(hcp_standby) || id(hcp_screen_off)) return;
+  if (lv_display_get_default() == nullptr) return;
+  auto now = id(system_time).now();
+  if (!now.is_valid()) return;
+  char b[96];
+  static std::string last_sig;
+
+  // 语音状态 3 秒回落（与首页语音条同规则）
+  if (hcp_rt::voice == "执行中" && (uint32_t) (millis() - hcp_rt::voice_ms) > 3000) hcp_rt::voice = "等待语音指令";
+
+  // 天气四段：cond|temp|hum|中文（兼容旧的 cond|temp）
+  std::string wx = hcp_rt::weather;
+  std::string f[4];
+  size_t pos = 0;
+  for (int i = 0; i < 4 && pos <= wx.size(); i++) {
+    size_t bar = wx.find('|', pos);
+    if (bar == std::string::npos) { f[i] = wx.substr(pos); break; }
+    f[i] = wx.substr(pos, bar - pos);
+    pos = bar + 1;
+  }
+  const char *ico = "\U000F0595";  // weather-partly-cloudy 晴（多云）
+  const char *ct = "晴";
+  if (f[0] == "partlycloudy") { ico = "\U000F0595"; ct = "多云"; }
+  else if (f[0] == "cloudy") { ico = "\U000F0590"; ct = "阴"; }
+  else if (f[0] == "rainy") { ico = "\U000F0597"; ct = "雨"; }
+  else if (f[0] == "snowy") { ico = "\U000F0598"; ct = "雪"; }
+  else if (f[0] == "night") { ico = "\U000F0594"; ct = "晴"; }
+  else if (f[0] == "windy") { ico = "\U000F059D"; ct = "风"; }
+  if (f[3].size() > 0 && f[3] != "--") ct = f[3].c_str();
+  std::string ts = (f[1].empty() || f[1] == "--") ? "--℃" : (f[1] + "℃");
+  std::string hs = (f[2].empty() || f[2] == "--") ? "--%" : (f[2] + "%");
+
+  int st = id(hcp_standby_style);
+  if (st < 0 || st > 2) st = 2;
+  int hr = id(hcp_24h) ? now.hour : (now.hour % 12 == 0 ? 12 : now.hour % 12);
+  snprintf(b, sizeof(b), "%04d%02d%02d%02d%02d|%d|%s|%s|%s|%s", now.year, now.month,
+           now.day_of_month, hr, now.minute, st, ts.c_str(), hs.c_str(), ct, hcp_rt::voice.c_str());
+  std::string sig = b;
+  if (sig == last_sig) return;
+  last_sig = sig;
+
+  // 1) 三种样式显隐组（子控件随父容器一起隐藏）
+  lv_obj_t *s0[] = {id(env_s0_date), id(env_s0_lunar), id(env_s0_wxicon), id(env_s0_wxtemp),
+                    id(env_s0_wxcond), id(env_s0_card), id(env_s0_bar), id(env_s0_tip)};
+  for (auto *o : s0) lv_obj_set_hidden(o, st != 0);
+  lv_obj_t *s1[] = {id(env_s1_wx), id(env_s1_date), id(env_s1_lunar), id(env_s1_tip)};
+  for (auto *o : s1) lv_obj_set_hidden(o, st != 1);
+  lv_obj_t *s2[] = {id(env_s2_date), id(env_s2_lunar), id(env_s2_tip), id(env_s2_bar)};
+  for (auto *o : s2) lv_obj_set_hidden(o, st != 2);
+  lv_obj_set_hidden(id(env_clock_label), st == 2);
+
+  // 2) 蒙层浓度：环境 40% / 时钟 50% / 背景图 12%
+  int dim = (st == 0) ? 40 : (st == 1 ? 50 : 12);
+  lv_obj_set_style_bg_opa(id(env_dim_obj), (lv_opa_t) (dim * 255 / 100), 0);
+
+  // 2.1) 大时钟（0/1 共用）：数字无降部，墨迹比行框中心低约 5px；环境样式上提 5px 使其在毛玻璃卡内视觉垂直居中
+  lv_obj_align(id(env_clock_label), LV_ALIGN_CENTER, 0, (st == 0) ? -35 : -30);
+
+  // 3) 日期星期 + 农历（三套样式共用同一份文字）
+  static const char *WD[7] = {"周一", "周二", "周三", "周四", "周五", "周六", "周日"};
+  int w = now.day_of_week;  // 1=周日 .. 7=周六
+  snprintf(b, sizeof(b), "%d月%d日 %s", now.month, now.day_of_month, WD[(w + 5) % 7]);
+  lv_label_set_text(id(env_s0_date), b);
+  lv_label_set_text(id(env_s1_date), b);
+  lv_label_set_text(id(env_s2_date), b);
+  std::string ln = hcp_lunar::text(now.year, now.month, now.day_of_month);
+  if (!ln.empty()) {
+    std::string lt = "农历" + ln;
+    lv_label_set_text(id(env_s0_lunar), lt.c_str());
+    lv_label_set_text(id(env_s1_lunar), lt.c_str());
+    lv_label_set_text(id(env_s2_lunar), lt.c_str());
+  }
+
+  // 4) 大时钟（样式 0/1 72px，样式 2 64px）
+  snprintf(b, sizeof(b), "%02d:%02d", hr, now.minute);
+  lv_label_set_text(id(env_clock_label), b);
+  lv_label_set_text(id(env_s2_clock), b);
+
+  // 5) 天气簇
+  lv_label_set_text(id(env_s0_wxicon), ico);
+  lv_label_set_text(id(env_s2_wxicon), ico);
+  lv_label_set_text(id(env_s0_wxtemp), ts.c_str());
+  lv_label_set_text(id(env_s2_wxtemp), ts.c_str());
+  std::string cond_line = std::string(ct) + " · 湿度 " + hs;
+  lv_label_set_text(id(env_s0_wxcond), cond_line.c_str());
+  lv_label_set_text(id(env_s2_wxcond), cond_line.c_str());
+  std::string s1wx = std::string(ct) + " " + ts + " · 湿度 " + hs;
+  lv_label_set_text(id(env_s1_wx), s1wx.c_str());
+
+  // 6) 语音状态（圆点 + 文字同色）
+  uint32_t vc = 0x8AA6C8;
+  if (hcp_rt::voice == "聆听中") vc = 0x4DD0E1;
+  else if (hcp_rt::voice == "执行中") vc = 0xFFD54F;
+  lv_label_set_text(id(env_voice_label), hcp_rt::voice.c_str());
+  lv_obj_set_style_text_color(id(env_voice_label), lv_color_hex(vc), 0);
+  lv_obj_set_style_bg_color(id(env_voice_dot), lv_color_hex(vc), 0);
+  // 圆点 + 文字整组在 300px 状态条内水平居中（文字宽度随「等待语音指令/聆听中/执行中」变化）
+  lv_obj_update_layout(id(env_voice_label));
+  int vtw = (int) lv_obj_get_width(id(env_voice_label));
+  int vx0 = (300 - (8 + 8 + vtw)) / 2;
+  if (vx0 < 8) vx0 = 8;
+  lv_obj_align(id(env_voice_dot), LV_ALIGN_LEFT_MID, vx0, 0);
+  lv_obj_align(id(env_voice_label), LV_ALIGN_LEFT_MID, vx0 + 16, 0);

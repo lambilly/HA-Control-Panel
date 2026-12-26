@@ -1,0 +1,480 @@
+# HCP 首页（R14 仿参考图版式）：状态条 → 大时钟+农历 → 天气卡 → 语音助手条 → 4 方键 → 2 大卡
+# 入口沿用 HCP 现有六页：上排 场景/灯光/窗帘/空调，下排 音乐/设置
+# 背景统一由 bottom_layer 全局壁纸提供（本页 bg_opa: 0% 透出）
+# 动态内容由 ui_ha_control_panel/home_status_refresh.yaml 每秒巡检（签名缓存）：
+#   顶栏 WiFi/校时、日期、大时钟、农历(hcp_lunar)、天气卡(图标/温度/天气/湿度)、
+#   语音助手状态(ASRPRO)、音乐卡(曲名/状态/圆键图标)、设置卡(系统音量/静音开关)
+
+lvgl:
+  pages:
+    - id: home_page
+      bg_color: 0x060911
+      bg_opa: 0%   # 透出 bottom_layer 全局壁纸（所有页面共用）
+      on_load:
+        - lambda: id(hcp_current_page) = 0;
+      widgets:
+        # 左：公历年月日 + 星期
+        - label:
+            id: home_date_label
+            align: TOP_LEFT
+            x: 17
+            y: 6
+            width: 300
+            text_align: LEFT
+            text: "2026年12月24日 周四"
+            text_font: ui_font_song_sm
+            text_color: 0xBFD4EA
+        # 右一：时间同步状态（文字在左、图标在右）
+        - label:
+            id: home_sync_text
+            align: TOP_LEFT
+            x: 323
+            y: 6
+            text: "已同步"
+            text_font: ui_font_song_sm
+            text_color: 0xBFD4EA
+        - label:
+            id: home_sync_icon
+            align: TOP_LEFT
+            x: 371
+            y: 10
+            text: "\U000F0FA8"
+            text_font: mdi_icons
+            text_color: 0x5FE3A1
+        # 右二：WiFi 状态（文字在左、图标在右，颜色随连接状态变）
+        - label:
+            id: home_wifi_text
+            align: TOP_LEFT
+            x: 395
+            y: 6
+            text: "已连接"
+            text_font: ui_font_song_sm
+            text_color: 0xBFD4EA
+        - label:
+            id: home_wifi_icon
+            align: TOP_LEFT
+            x: 443
+            y: 10
+            text: "\U000F05A9"
+            text_font: mdi_icons
+            text_color: 0x5FE3A1
+
+        # ---------------- 大时钟 + 农历 ----------------
+        - label:
+            id: home_clock_label
+            align: TOP_LEFT
+            x: 43
+            y: 30
+            text: "10:41"
+            text_font: ui_font_clock
+            text_color: 0xFFFFFF
+        - label:
+            id: home_lunar_label
+            align: TOP_LEFT
+            x: 53
+            y: 124
+            text: "农历冬月十六"
+            text_font: ui_font_song_sm
+            text_color: 0x7FA8CC
+
+        # ---------------- 天气卡（右侧）----------------
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            id: home_weather_card
+            align: TOP_LEFT
+            x: 277
+            y: 44
+            width: 186
+            height: 110
+            bg_color: 0x14315A
+            bg_opa: cover
+            border_width: 1
+            border_color: 0x34557A
+            outline_width: 0
+            radius: 5
+            widgets:
+              - label:
+                  id: home_weather_icon
+                  align: TOP_LEFT
+                  x: 8
+                  y: 18
+                  text: "\U000F0595"
+                  text_font: mdi_icons_72
+                  text_color: 0xFFD54F
+              # R60：温度/天气中文/湿度图标三者左边缘对齐，整体右移，湿度图标改 thermometer-water（F1A80）
+              - label:
+                  id: home_wx_temp
+                  align: TOP_LEFT
+                  x: 92
+                  y: 8
+                  text: "23℃"
+                  text_font: ui_font_wx
+                  text_color: 0xD7F0FF
+              - label:
+                  id: home_wx_cond
+                  align: TOP_LEFT
+                  x: 92
+                  y: 46
+                  width: 84
+                  text_align: LEFT
+                  long_mode: CLIP
+                  text: "晴"
+                  text_font: ui_font_song_sm
+                  text_color: 0xB9DDF5
+              - label:
+                  id: home_hum_icon
+                  align: TOP_LEFT
+                  x: 92
+                  y: 71
+                  text: "\U000F1A80"
+                  text_font: mdi_icons_24
+                  text_color: 0x4FC3F7
+              # R61：ui_font_large(20px) 行高 ~29px 数字墨迹中心偏下 ~16.6px，mdi_icons_24(24px) 行高 24px 图标居中 ~12px；
+              #      数字 y 上移 4px（XS01 ×1.5 上移 6px）与图标视觉垂直居中
+              - label:
+                  id: home_hum_label
+                  align: TOP_LEFT
+                  x: 122
+                  y: 66
+                  width: 54
+                  text_align: LEFT
+                  long_mode: CLIP
+                  text: "45%"
+                  text_font: ui_font_large
+                  text_color: 0xBFE3F5
+
+        # ---------------- 语音助手状态条 ----------------
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            id: home_voice_bar
+            align: TOP_LEFT
+            x: 17
+            y: 164
+            width: 446
+            height: 48
+            bg_color: 0x14315A
+            bg_opa: cover
+            border_width: 1
+            border_color: 0x34557A
+            outline_width: 0
+            radius: 8
+            widgets:
+              - label:
+                  id: home_voice_icon
+                  align: LEFT_MID
+                  x: 20
+                  y: 2
+                  text: "\U000F036C"
+                  text_font: mdi_icons_20
+                  text_color: 0x5FE3A1
+              - label:
+                  id: home_voice_label
+                  align: LEFT_MID
+                  x: 43
+                  y: 0
+                  text: "语音助手"
+                  text_font: ui_font_song_sm
+                  text_color: 0xE8F6FF
+              - label:
+                  id: home_voice_state
+                  align: RIGHT_MID
+                  x: -18
+                  y: 0
+                  width: 120
+                  text_align: RIGHT
+                  text: "等待语音指令"
+                  text_font: ui_font_song_sm
+                  text_color: 0x8AA6C8
+
+        # ---------------- 上排 4 方键：场景 / 灯光 / 窗帘 / 空调 ----------------
+        - button:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            id: btn_scene
+            x: 17
+            y: 222
+            width: 102
+            height: 124
+            bg_color: 0x14315A
+            bg_opa: cover
+            border_width: 1
+            border_color: 0x34557A
+            outline_width: 0
+            radius: 5
+            on_press:
+              - lvgl.page.show: scene_page
+            widgets:
+              - label:
+                  align: TOP_MID
+                  y: 18
+                  text: "\U000F0826"
+                  text_font: mdi_icons_44
+                  text_color: 0x59D98B
+              - label:
+                  align: BOTTOM_MID
+                  y: -18
+                  text: "场景"
+                  text_font: ui_font_large
+                  text_color: 0xFFFFFF
+        - button:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            id: btn_light
+            x: 131
+            y: 222
+            width: 102
+            height: 124
+            bg_color: 0x14315A
+            bg_opa: cover
+            border_width: 1
+            border_color: 0x34557A
+            outline_width: 0
+            radius: 5
+            on_press:
+              - lvgl.page.show: light_page
+            widgets:
+              - label:
+                  align: TOP_MID
+                  y: 18
+                  text: "\U000F18DD"
+                  text_font: mdi_icons_44
+                  text_color: 0xFFA726
+              - label:
+                  align: BOTTOM_MID
+                  y: -18
+                  text: "灯光"
+                  text_font: ui_font_large
+                  text_color: 0xFFFFFF
+        - button:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            id: btn_curtain
+            x: 245
+            y: 222
+            width: 102
+            height: 124
+            bg_color: 0x14315A
+            bg_opa: cover
+            border_width: 1
+            border_color: 0x34557A
+            outline_width: 0
+            radius: 5
+            on_press:
+              - lvgl.page.show: curtain_page
+            widgets:
+              - label:
+                  align: TOP_MID
+                  y: 18
+                  text: "\U000F1846"
+                  text_font: mdi_icons_44
+                  text_color: 0xB39DFF
+              - label:
+                  align: BOTTOM_MID
+                  y: -18
+                  text: "窗帘"
+                  text_font: ui_font_large
+                  text_color: 0xFFFFFF
+        - button:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            id: btn_climate
+            x: 359
+            y: 222
+            width: 102
+            height: 124
+            bg_color: 0x14315A
+            bg_opa: cover
+            border_width: 1
+            border_color: 0x34557A
+            outline_width: 0
+            radius: 5
+            on_press:
+              - lvgl.page.show: climate_page
+            widgets:
+              - image:
+                  src: icon_ac_home
+                  align: TOP_MID
+                  y: 18
+                  width: 44
+                  height: 44
+                  clickable: false
+              - label:
+                  align: BOTTOM_MID
+                  y: -18
+                  text: "空调"
+                  text_font: ui_font_large
+                  text_color: 0xFFFFFF
+
+        # ---------------- 下排左大卡：音乐 ----------------
+        - button:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            id: btn_music
+            x: 17
+            y: 356
+            width: 217
+            height: 107
+            bg_color: 0x14315A
+            bg_opa: cover
+            border_width: 1
+            border_color: 0x34557A
+            outline_width: 0
+            radius: 5
+            on_press:
+              - lvgl.page.show: player_music_page
+            widgets:
+              - label:
+                  align: TOP_LEFT
+                  x: 84
+                  y: 13
+                  text: "\U000F075A"
+                  text_font: mdi_icons_28
+                  text_color: 0xFF7EB3
+              - label:
+                  id: home_music_title
+                  align: TOP_LEFT
+                  x: 118
+                  y: 15
+                  text: "音乐"
+                  text_font: ui_font_large
+                  text_color: 0xFFFFFF
+              - label:
+                  id: home_music_sub
+                  align: TOP_LEFT
+                  x: 86
+                  y: 45
+                  width: 123
+                  long_mode: SCROLL_CIRCULAR
+                  text: "客厅音乐"
+                  text_font: ui_font_song_sm
+                  text_color: 0x8AA6C8
+              - label:
+                  id: home_music_big
+                  align: TOP_LEFT
+                  x: 86
+                  y: 69
+                  text: "待机"
+                  text_font: ui_font_song_sm
+                  text_color: 0x5FE3A1
+
+        # 左侧圆形播放/暂停键（叠在音乐大卡之上，独立接管触摸，不与整卡跳转冲突）
+        - button:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            id: btn_music_play
+            x: 31
+            y: 380
+            width: 58
+            height: 58
+            radius: 29
+            bg_color: 0x0F2B4D
+            bg_opa: 100%
+            border_width: 2
+            border_color: 0x3A5F86
+            outline_width: 0
+            on_press:
+              - homeassistant.event:
+                  event: esphome.hcp_scene_press
+                  data:
+                    slot: "47"
+                    entity: !lambda return id(cfg_entities)[47];
+                    action: play_pause
+            widgets:
+              - label:
+                  id: home_music_power_icon
+                  align: CENTER
+                  text: "\U000F040A"
+                  text_font: mdi_icons_28
+                  text_color: 0x5FE3A1
+
+        # ---------------- 下排右大卡：设置 ----------------
+        - button:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            id: btn_settings
+            x: 246
+            y: 356
+            width: 217
+            height: 107
+            bg_color: 0x14315A
+            bg_opa: cover
+            border_width: 1
+            border_color: 0x34557A
+            outline_width: 0
+            radius: 5
+            on_press:
+              - lvgl.page.show: settings_page
+            widgets:
+              - label:
+                  align: TOP_LEFT
+                  x: 83
+                  y: 13
+                  text: "\U000F0493"
+                  text_font: mdi_icons_28
+                  text_color: 0x8E9BAA
+              - label:
+                  id: home_settings_title
+                  align: TOP_LEFT
+                  x: 118
+                  y: 15
+                  text: "设置"
+                  text_font: ui_font_large
+                  text_color: 0xFFFFFF
+              - label:
+                  id: home_settings_sub
+                  align: TOP_LEFT
+                  x: 86
+                  y: 45
+                  text: "系统音量"
+                  text_font: ui_font_song_sm
+                  text_color: 0x8AA6C8
+              - label:
+                  id: home_settings_big
+                  align: TOP_LEFT
+                  x: 85
+                  y: 69
+                  text: "5%"
+                  text_font: ui_font_song_sm
+                  text_color: 0x4DD0E1
+
+        # 设置大卡左侧圆形音量键（叠在大卡之上，独立接管触摸：点按直接静音/取消静音，不再跳设置页）
+        - button:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            id: btn_home_volume
+            x: 260
+            y: 380
+            width: 58
+            height: 58
+            radius: 29
+            bg_color: 0x0F2B4D
+            bg_opa: 100%
+            border_width: 2
+            border_color: 0x3A5F86
+            outline_width: 0
+            on_press:
+              - lambda: |-
+                  id(hcp_alert_mute) = !id(hcp_alert_mute);
+                  bool mute = id(hcp_alert_mute);
+                  lv_label_set_text(id(home_vol_icon), mute ? "\U000F075F" : "\U000F057E");
+                  lv_obj_set_style_text_color(id(home_vol_icon), lv_color_hex(mute ? 0xFF9DB0 : 0x4DD0E1), 0);
+                  lv_obj_set_style_border_color(id(btn_home_volume), lv_color_hex(mute ? 0x7A4553 : 0x3A5F86), 0);
+            widgets:
+              - label:
+                  id: home_vol_icon
+                  align: CENTER
+                  text: "\U000F057E"
+                  text_font: mdi_icons_28
+                  text_color: 0x4DD0E1

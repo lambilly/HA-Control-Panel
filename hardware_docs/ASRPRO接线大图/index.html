@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HCP · ASRPRO 接线大图</title>
+<style>
+  body{margin:0;background:#0e1626;color:#f2f7ff;font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:22px;line-height:1.7}
+  .wrap{max-width:1280px;margin:0 auto;padding:24px 20px 60px}
+  h1{font-size:40px;margin:10px 0 6px}
+  .sub{font-size:22px;color:#ffd76a;margin-bottom:18px}
+  .warn{background:#3a1d1d;border:3px solid #d73535;border-radius:14px;padding:16px 20px;font-size:24px;margin:18px 0 30px}
+  .warn b{color:#ff8b8b}
+  .step{background:#14233c;border:2px solid #2a5a8c;border-radius:18px;padding:18px 20px 14px;margin:26px 0}
+  .step h2{font-size:30px;margin:0 0 14px;color:#9fd6ff;line-height:1.4}
+  .step img{width:100%;height:auto;border-radius:12px;display:block;background:#fff;cursor:zoom-in}
+  .zoomtip{font-size:18px;color:#8fb0d4;margin-top:10px}
+  .flow{background:#102a1e;border:2px solid #2b8a5a;border-radius:16px;padding:16px 22px;margin:20px 0;font-size:24px}
+  .flow b{color:#8fe8b8}
+  footer{font-size:18px;color:#8fa6c4;margin-top:36px}
+</style></head><body><div class="wrap">
+<h1>HCP 面板接 ASRPRO 语音模块 · 拆线 / 接线大图</h1>
+<div class="sub">图为厂家原理图局部放大（非实物照片）。每张图只标一件事，照着做就行。</div>
+<div class="warn"><b>动手前必看：</b>先拔掉电源和 USB；烙铁温度 330~350℃；拆完电阻后两个焊盘不要连锡；<br>接线顺序：<b>先拆 R9、R14 → 再焊 TX/RX 两根线 → 最后接 5V / GND</b>；烧录 ASRPRO 程序时要先拔掉这两根信号线。</div>
+<div class="flow"><b>4 根线一句话：</b>38 脚→15 脚、39 脚→16 脚、C45 正极→17 脚、C45 负极→18 脚。</div>
+<section class="step"><h2>① 拆掉 R9、R14 两颗 0Ω 电阻（U4 芯片左边）</h2><a href="1_拆电阻_R9_R14.png" target="_blank"><img src="1_拆电阻_R9_R14.png" alt="① 拆掉 R9、R14 两颗 0Ω 电阻（U4 芯片左边）"></a><div class="zoomtip">点图片可单独放大查看（浏览器里 Ctrl + 滚轮 再放大）</div></section>
+<section class="step"><h2>② 焊 2 根信号线：38 脚 IO2 → ASR 15 脚 PB6；39 脚 IO1 → ASR 16 脚 PB5</h2><a href="2_信号线_U1引脚38_39.png" target="_blank"><img src="2_信号线_U1引脚38_39.png" alt="② 焊 2 根信号线：38 脚 IO2 → ASR 15 脚 PB6；39 脚 IO1 → ASR 16 脚 PB5"></a><div class="zoomtip">点图片可单独放大查看（浏览器里 Ctrl + 滚轮 再放大）</div></section>
+<section class="step"><h2>③ 接 5V（C45 正极 VIN_5V）和 GND（C45 负极）→ ASR 17 脚 5V、18 脚 GND</h2><a href="3_5V_GND_取电.png" target="_blank"><img src="3_5V_GND_取电.png" alt="③ 接 5V（C45 正极 VIN_5V）和 GND（C45 负极）→ ASR 17 脚 5V、18 脚 GND"></a><div class="zoomtip">点图片可单独放大查看（浏览器里 Ctrl + 滚轮 再放大）</div></section>
+<section class="step"><h2>④ 总接线对照（4 根线）</h2><a href="4_总接线图.png" target="_blank"><img src="4_总接线图.png" alt="④ 总接线对照（4 根线）"></a><div class="zoomtip">点图片可单独放大查看（浏览器里 Ctrl + 滚轮 再放大）</div></section>
+<footer>生成脚本：hardware_docs/gen_asr_diagrams.py · 文字版教程见 hardware_docs/HCP_实板引脚核对.md 「ASRPRO 落地教程」一节</footer>
+</div></body></html>

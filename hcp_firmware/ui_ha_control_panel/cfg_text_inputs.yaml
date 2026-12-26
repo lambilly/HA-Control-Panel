@@ -1,0 +1,1323 @@
+# HCP 方案 A — 本机配置实体（自动生成，勿手改）
+# 生成源：ha/hcp_input_text.yaml · 脚本：tools/gen_cfg_text_inputs.py
+# ★ ESPHome 无 text_input 组件；用 text 平台（template）。
+# 98 个本机 text 实体，entity_id 带 MAC 后缀 → 四台面板天然隔离。
+# HA 按设备名下发到对应 text；on_value → cfg 数组 + 标脏重绘；
+# restore_value: true → 配置存本机 NVS，重启不丢。
+
+# 屏幕端中文房间名（本机 preferences）
+  - platform: template
+    name: "Room Name"
+    id: hcp_room_name_input
+    icon: mdi:tag
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "HA控制面板"
+    set_action:
+      - lambda: id(hcp_room_name) = x;
+
+# ---- 显示名（49）----
+  - platform: template
+    name: "cfg_scene_0_name"
+    id: cfg_ti_scene_0_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "回家"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 0) id(cfg_names)[0] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_scene_1_name"
+    id: cfg_ti_scene_1_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "电视"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 1) id(cfg_names)[1] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_scene_2_name"
+    id: cfg_ti_scene_2_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "休息"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 2) id(cfg_names)[2] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_scene_3_name"
+    id: cfg_ti_scene_3_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "语音"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 3) id(cfg_names)[3] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_scene_4_name"
+    id: cfg_ti_scene_4_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "离家"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 4) id(cfg_names)[4] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_scene_5_name"
+    id: cfg_ti_scene_5_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "感应"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 5) id(cfg_names)[5] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_0_name"
+    id: cfg_ti_light_0_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "客厅"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 6) id(cfg_names)[6] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_1_name"
+    id: cfg_ti_light_1_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "餐厅"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 7) id(cfg_names)[7] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_2_name"
+    id: cfg_ti_light_2_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "主卧"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 8) id(cfg_names)[8] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_3_name"
+    id: cfg_ti_light_3_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "次卧"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 9) id(cfg_names)[9] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_4_name"
+    id: cfg_ti_light_4_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "书房"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 10) id(cfg_names)[10] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_5_name"
+    id: cfg_ti_light_5_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "阳台"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 11) id(cfg_names)[11] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_curtain_0_name"
+    id: cfg_ti_curtain_0_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "餐厅"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 12) id(cfg_names)[12] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_curtain_1_name"
+    id: cfg_ti_curtain_1_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "书房"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 13) id(cfg_names)[13] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_curtain_2_name"
+    id: cfg_ti_curtain_2_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "主卧"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 14) id(cfg_names)[14] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_curtain_3_name"
+    id: cfg_ti_curtain_3_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "次卧"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 15) id(cfg_names)[15] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_curtain_4_name"
+    id: cfg_ti_curtain_4_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "阳台左"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 16) id(cfg_names)[16] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_curtain_5_name"
+    id: cfg_ti_curtain_5_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "阳台右"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 17) id(cfg_names)[17] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_climate_0_name"
+    id: cfg_ti_climate_0_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "客厅"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 18) id(cfg_names)[18] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_climate_1_name"
+    id: cfg_ti_climate_1_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "主卧"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 19) id(cfg_names)[19] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_climate_2_name"
+    id: cfg_ti_climate_2_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "次卧"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 20) id(cfg_names)[20] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_climate_3_name"
+    id: cfg_ti_climate_3_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "书房"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 21) id(cfg_names)[21] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_keting_0_name"
+    id: cfg_ti_light_keting_0_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "客厅灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 22) id(cfg_names)[22] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_keting_1_name"
+    id: cfg_ti_light_keting_1_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "灯带"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 23) id(cfg_names)[23] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_keting_2_name"
+    id: cfg_ti_light_keting_2_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "筒灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 24) id(cfg_names)[24] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_keting_3_name"
+    id: cfg_ti_light_keting_3_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "电视柜灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 25) id(cfg_names)[25] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_keting_4_name"
+    id: cfg_ti_light_keting_4_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "橱柜灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 26) id(cfg_names)[26] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_keting_5_name"
+    id: cfg_ti_light_keting_5_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "过道灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 27) id(cfg_names)[27] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_canting_0_name"
+    id: cfg_ti_light_canting_0_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "餐厅灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 28) id(cfg_names)[28] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_canting_1_name"
+    id: cfg_ti_light_canting_1_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "灯带"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 29) id(cfg_names)[29] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_canting_2_name"
+    id: cfg_ti_light_canting_2_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "酒柜灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 30) id(cfg_names)[30] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_canting_3_name"
+    id: cfg_ti_light_canting_3_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "筒灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 31) id(cfg_names)[31] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_zhuwu_0_name"
+    id: cfg_ti_light_zhuwu_0_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "主卧灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 32) id(cfg_names)[32] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_zhuwu_1_name"
+    id: cfg_ti_light_zhuwu_1_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "灯带"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 33) id(cfg_names)[33] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_zhuwu_2_name"
+    id: cfg_ti_light_zhuwu_2_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "筒灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 34) id(cfg_names)[34] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_zhuwu_3_name"
+    id: cfg_ti_light_zhuwu_3_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "玄关灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 35) id(cfg_names)[35] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_zhuwu_4_name"
+    id: cfg_ti_light_zhuwu_4_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "床头灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 36) id(cfg_names)[36] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_zhuwu_5_name"
+    id: cfg_ti_light_zhuwu_5_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "主卫灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 37) id(cfg_names)[37] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_ciwo_0_name"
+    id: cfg_ti_light_ciwo_0_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "次卧灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 38) id(cfg_names)[38] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_ciwo_1_name"
+    id: cfg_ti_light_ciwo_1_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "床头灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 39) id(cfg_names)[39] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_ciwo_2_name"
+    id: cfg_ti_light_ciwo_2_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "筒灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 40) id(cfg_names)[40] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_shufang_0_name"
+    id: cfg_ti_light_shufang_0_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "书房灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 41) id(cfg_names)[41] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_shufang_1_name"
+    id: cfg_ti_light_shufang_1_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "床头灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 42) id(cfg_names)[42] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_shufang_2_name"
+    id: cfg_ti_light_shufang_2_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "台灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 43) id(cfg_names)[43] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_yangtai_0_name"
+    id: cfg_ti_light_yangtai_0_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "灯带"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 44) id(cfg_names)[44] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_yangtai_1_name"
+    id: cfg_ti_light_yangtai_1_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "阳台灯"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 45) id(cfg_names)[45] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_yangtai_2_name"
+    id: cfg_ti_light_yangtai_2_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "晾衣架"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 46) id(cfg_names)[46] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_player_music_name"
+    id: cfg_ti_player_music_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "客厅音乐"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 47) id(cfg_names)[47] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_player_audio_name"
+    id: cfg_ti_player_audio_name
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "书房音响"
+    set_action:
+      - lambda: |-
+          if (id(cfg_names).size() > 48) id(cfg_names)[48] = x;
+          id(hcp_cfg_dirty) = true;
+
+# ---- 关联实体（49）----
+  - platform: template
+    name: "cfg_scene_0_entity"
+    id: cfg_ti_scene_0_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "button.quick_home"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 0) id(cfg_entities)[0] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_scene_1_entity"
+    id: cfg_ti_scene_1_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "switch.dian_shi_kai_guan"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 1) id(cfg_entities)[1] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_scene_2_entity"
+    id: cfg_ti_scene_2_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "button.quick_rest"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 2) id(cfg_entities)[2] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_scene_3_entity"
+    id: cfg_ti_scene_3_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "switch.voice_auto"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 3) id(cfg_entities)[3] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_scene_4_entity"
+    id: cfg_ti_scene_4_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "button.quick_leave"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 4) id(cfg_entities)[4] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_scene_5_entity"
+    id: cfg_ti_scene_5_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "switch.motion_auto"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 5) id(cfg_entities)[5] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_0_entity"
+    id: cfg_ti_light_0_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.ke_ting_deng_guang"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 6) id(cfg_entities)[6] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_1_entity"
+    id: cfg_ti_light_1_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.can_ting_deng_guang"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 7) id(cfg_entities)[7] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_2_entity"
+    id: cfg_ti_light_2_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.zhu_wo_deng_guang"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 8) id(cfg_entities)[8] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_3_entity"
+    id: cfg_ti_light_3_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.ci_wo_deng_guang"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 9) id(cfg_entities)[9] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_4_entity"
+    id: cfg_ti_light_4_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.shu_fang_deng_guang"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 10) id(cfg_entities)[10] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_5_entity"
+    id: cfg_ti_light_5_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.yang_tai_deng_guang"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 11) id(cfg_entities)[11] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_curtain_0_entity"
+    id: cfg_ti_curtain_0_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "cover.sonoff_100237ed13"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 12) id(cfg_entities)[12] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_curtain_1_entity"
+    id: cfg_ti_curtain_1_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "cover.shufang_curtain"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 13) id(cfg_entities)[13] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_curtain_2_entity"
+    id: cfg_ti_curtain_2_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "cover.lumi_hmcn02_ecb8_curtain"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 14) id(cfg_entities)[14] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_curtain_3_entity"
+    id: cfg_ti_curtain_3_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "cover.ciwo_curtain"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 15) id(cfg_entities)[15] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_curtain_4_entity"
+    id: cfg_ti_curtain_4_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "cover.ronco_rc120_aef1_curtain"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 16) id(cfg_entities)[16] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_curtain_5_entity"
+    id: cfg_ti_curtain_5_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "cover.ronco_rc120_aff2_curtain"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 17) id(cfg_entities)[17] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_climate_0_entity"
+    id: cfg_ti_climate_0_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "climate.208907215082288_climate"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 18) id(cfg_entities)[18] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_climate_1_entity"
+    id: cfg_ti_climate_1_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "climate.208907213270301_climate"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 19) id(cfg_entities)[19] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_climate_2_entity"
+    id: cfg_ti_climate_2_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "climate.210006724901473_climate"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 20) id(cfg_entities)[20] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_climate_3_entity"
+    id: cfg_ti_climate_3_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "climate.210006724901502_climate"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 21) id(cfg_entities)[21] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_keting_0_entity"
+    id: cfg_ti_light_keting_0_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.leishi_cn_694931244_eps127_s_2_light"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 22) id(cfg_entities)[22] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_keting_1_entity"
+    id: cfg_ti_light_keting_1_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.ke_ting_deng_dai_switch"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 23) id(cfg_entities)[23] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_keting_2_entity"
+    id: cfg_ti_light_keting_2_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.ke_ting_tong_deng_switch"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 24) id(cfg_entities)[24] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_keting_3_entity"
+    id: cfg_ti_light_keting_3_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.giot_cn_1164944634_v8ssm_s_2_light"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 25) id(cfg_entities)[25] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_keting_4_entity"
+    id: cfg_ti_light_keting_4_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.chu_gui_deng_switch"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 26) id(cfg_entities)[26] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_keting_5_entity"
+    id: cfg_ti_light_keting_5_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.yeelink_cn_1080427331_light3_s_2"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 27) id(cfg_entities)[27] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_canting_0_entity"
+    id: cfg_ti_light_canting_0_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.leishi_cn_675034737_eps127_s_2_light"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 28) id(cfg_entities)[28] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_canting_1_entity"
+    id: cfg_ti_light_canting_1_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.can_ting_deng_dai_switch"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 29) id(cfg_entities)[29] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_canting_2_entity"
+    id: cfg_ti_light_canting_2_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.jiu_gui_deng_switch"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 30) id(cfg_entities)[30] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_canting_3_entity"
+    id: cfg_ti_light_canting_3_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.can_ting_tong_deng_switch"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 31) id(cfg_entities)[31] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_zhuwu_0_entity"
+    id: cfg_ti_light_zhuwu_0_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.leishi_cn_572941863_eps127_s_2_light"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 32) id(cfg_entities)[32] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_zhuwu_1_entity"
+    id: cfg_ti_light_zhuwu_1_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.zhu_wo_deng_dai_switch"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 33) id(cfg_entities)[33] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_zhuwu_2_entity"
+    id: cfg_ti_light_zhuwu_2_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.zhu_wo_tong_deng_switch"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 34) id(cfg_entities)[34] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_zhuwu_3_entity"
+    id: cfg_ti_light_zhuwu_3_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.zhu_wo_xuan_guan_deng"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 35) id(cfg_entities)[35] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_zhuwu_4_entity"
+    id: cfg_ti_light_zhuwu_4_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.tuodi_cn_1200065207_tdssd_s_2_light"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 36) id(cfg_entities)[36] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_zhuwu_5_entity"
+    id: cfg_ti_light_zhuwu_5_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.zhu_wei_deng_guang"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 37) id(cfg_entities)[37] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_ciwo_0_entity"
+    id: cfg_ti_light_ciwo_0_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.leishi_cn_672677652_eps127_s_2_light"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 38) id(cfg_entities)[38] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_ciwo_1_entity"
+    id: cfg_ti_light_ciwo_1_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.tuodi_cn_1200065230_tdssd_s_2_light"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 39) id(cfg_entities)[39] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_ciwo_2_entity"
+    id: cfg_ti_light_ciwo_2_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.ci_wo_tong_deng_switch"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 40) id(cfg_entities)[40] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_shufang_0_entity"
+    id: cfg_ti_light_shufang_0_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.leishi_cn_672663904_eps127_s_2_light"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 41) id(cfg_entities)[41] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_shufang_1_entity"
+    id: cfg_ti_light_shufang_1_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.tuodi_cn_1200065997_tdssd_s_2_light"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 42) id(cfg_entities)[42] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_shufang_2_entity"
+    id: cfg_ti_light_shufang_2_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.yeelink_cn_61869209_lamp1_s_2_light"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 43) id(cfg_entities)[43] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_yangtai_0_entity"
+    id: cfg_ti_light_yangtai_0_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.yang_tai_deng_dai_switch"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 44) id(cfg_entities)[44] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_yangtai_1_entity"
+    id: cfg_ti_light_yangtai_1_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "light.mrbond_m33a_a862_light"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 45) id(cfg_entities)[45] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_light_yangtai_2_entity"
+    id: cfg_ti_light_yangtai_2_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "cover.mrbond_cn_648935133_m33a_s_2_airer"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 46) id(cfg_entities)[46] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_player_music_entity"
+    id: cfg_ti_player_music_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "media_player.esplayer_main"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 47) id(cfg_entities)[47] = x;
+          id(hcp_cfg_dirty) = true;
+
+  - platform: template
+    name: "cfg_player_audio_entity"
+    id: cfg_ti_player_audio_entity
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "media_player.hifi_usb_audio"
+    set_action:
+      - lambda: |-
+          if (id(cfg_entities).size() > 48) id(cfg_entities)[48] = x;
+          id(hcp_cfg_dirty) = true;
+
+# ---- 49 槽位 HA 实体状态串（HA 侧 hcp_state_push 下发，驱动 HPH 全套状态联动配色）----
+  - platform: template
+    name: "cfg_states"
+    id: cfg_ti_states
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: false
+    initial_value: "---------------------------------"
+    set_action:
+      - lambda: |-
+          id(hcp_cfg_states) = x;
+          id(hcp_state_dirty) = true;
+
+# ---- 首页顶栏天气（HA 侧 hcp_state_push 下发 "<cond>|<temp>"）----
+  - platform: template
+    name: "cfg_weather"
+    id: cfg_ti_weather
+    entity_category: config
+    mode: text
+    optimistic: true
+    restore_value: false
+    initial_value: "sunny|--"
+    set_action:
+      - lambda: |-
+          id(hcp_cfg_weather) = x;
+

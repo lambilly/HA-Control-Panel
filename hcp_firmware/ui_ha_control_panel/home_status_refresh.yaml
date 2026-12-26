@@ -1,0 +1,285 @@
+# HCP 首页刷新（每秒巡检一条 lambda，签名缓存：无变化 0 次 LVGL 写）R14 仿参考图版式
+#   顶栏：WiFi 状态（图标+文字） / 校时状态（SNTP） / 公历年月日+星期
+#   主区：大时钟（ui_font_clock）+ 农历（hcp_lunar 纯查表，冬月十六）
+#   天气卡：图标 + 温度℃ + 天气中文 + 湿度%（由 HA 侧 set_panel_weather 下发 "cond|temp|hum|中文"）
+#   语音助手条：ASRPRO 回调写入 hcp_rt::voice（等待语音指令 / 聆听中 / 执行中，执行中 3 秒回落等待语音指令）
+#   音乐大卡：曲名 + 播放状态 + 圆键 play/pause 图标（hcp_media::players[0]）
+#   设置大卡：系统音量 % / 静音（hcp_alert_vol / hcp_alert_mute，设置→声音同步；左侧圆键点按直接静音）
+lambda: |-
+  if (lv_display_get_default() == nullptr) return;
+  auto now = id(system_time).now();
+  char b[96];
+
+  // 1) 右上：2026年12月24日 周四
+  static std::string last_date;
+  if (now.is_valid()) {
+    static const char *WD[7] = {"周一", "周二", "周三", "周四", "周五", "周六", "周日"};
+    int w = now.day_of_week;  // 1=周日 .. 7=周六
+    snprintf(b, sizeof(b), "%d年%d月%d日 %s", now.year, now.month, now.day_of_month, WD[(w + 5) % 7]);
+    if (last_date != b) {
+      last_date = b;
+      lv_label_set_text(id(home_date_label), b);
+    }
+  }
+
+  // 2) 大时钟 HH:MM（跟随 24 小时制设置）
+  static std::string last_clock;
+  if (now.is_valid()) {
+    int hr = id(hcp_24h) ? now.hour : (now.hour % 12 == 0 ? 12 : now.hour % 12);
+    snprintf(b, sizeof(b), "%02d:%02d", hr, now.minute);
+    if (last_clock != b) {
+      last_clock = b;
+      lv_label_set_text(id(home_clock_label), b);
+      // 二级/三级页顶栏右上角时间：与首页时钟同步（29 页，分钟变化才写）
+      lv_obj_t *tb[] = {id(tb_time_scene), id(tb_time_light), id(tb_time_light_keting), id(tb_time_light_canting), id(tb_time_light_zhuwu), id(tb_time_light_ciwo), id(tb_time_light_shufang), id(tb_time_light_yangtai), id(tb_time_curtain), id(tb_time_climate), id(tb_time_settings), id(tb_time_settings_display), id(tb_time_settings_standby), id(tb_time_settings_sound), id(tb_time_settings_personal), id(tb_time_settings_system)};
+      for (size_t i = 0; i < sizeof(tb) / sizeof(tb[0]); i++) lv_label_set_text(tb[i], b);
+    }
+  }
+
+  // 3) 农历：每天只换算一次
+  static int last_lunar_day = -1;
+  if (now.is_valid()) {
+    int daykey = now.year * 10000 + now.month * 100 + now.day_of_month;
+    if (daykey != last_lunar_day) {
+      last_lunar_day = daykey;
+      std::string ln = hcp_lunar::text(now.year, now.month, now.day_of_month);
+      if (!ln.empty()) ln = "农历" + ln;
+      if (!ln.empty()) lv_label_set_text(id(home_lunar_label), ln.c_str());
+    }
+  }
+
+  // 4) 天气卡（hcp_rt::weather = "cond|temp|hum|中文"，兼容旧的 "cond|temp"）
+  static std::string last_wx;
+  if (hcp_rt::weather != last_wx) {
+    last_wx = hcp_rt::weather;
+    std::string f[4];
+    size_t pos = 0;
+    for (int i = 0; i < 4 && pos <= last_wx.size(); i++) {
+      size_t bar = last_wx.find('|', pos);
+      if (bar == std::string::npos) { f[i] = last_wx.substr(pos); break; }
+      f[i] = last_wx.substr(pos, bar - pos);
+      pos = bar + 1;
+    }
+    const std::string &cond = f[0];
+    const char *ico = "\U000F0595";  // weather-partly-cloudy 晴（多云）
+    const char *ct = "晴";
+    if (cond == "partlycloudy") { ico = "\U000F0595"; ct = "多云"; }
+    else if (cond == "cloudy") { ico = "\U000F0590"; ct = "阴"; }
+    else if (cond == "rainy") { ico = "\U000F0597"; ct = "雨"; }
+    else if (cond == "snowy") { ico = "\U000F0598"; ct = "雪"; }
+    else if (cond == "night") { ico = "\U000F0594"; ct = "晴"; }
+    else if (cond == "windy") { ico = "\U000F059D"; ct = "风"; }
+    if (f[3].size() > 0 && f[3] != "--") ct = f[3].c_str();
+    std::string ts = (f[1].empty() || f[1] == "--") ? "--℃" : (f[1] + "℃");
+    std::string hs = (f[2].empty() || f[2] == "--") ? "--%" : (f[2] + "%");
+    lv_label_set_text(id(home_weather_icon), ico);
+    lv_label_set_text(id(home_wx_temp), ts.c_str());
+    lv_label_set_text(id(home_wx_cond), ct);
+    lv_label_set_text(id(home_hum_label), hs.c_str());
+  }
+
+  // 5) 语音助手状态条
+  if (hcp_rt::voice == "执行中" && (uint32_t) (millis() - hcp_rt::voice_ms) > 3000) hcp_rt::voice = "等待语音指令";
+  static std::string last_voice;
+  if (hcp_rt::voice != last_voice) {
+    last_voice = hcp_rt::voice;
+    uint32_t col = 0x8AA6C8;
+    uint32_t icol = 0x5FE3A1;   // 等待态：左侧喇叭图标保持绿色，仅文字灰蓝
+    if (last_voice == "聆听中") { col = 0x4DD0E1; icol = col; }
+    else if (last_voice == "执行中") { col = 0xFFD54F; icol = col; }
+    lv_label_set_text(id(home_voice_state), last_voice.c_str());
+    lv_obj_set_style_text_color(id(home_voice_state), lv_color_hex(col), 0);
+    lv_obj_set_style_text_color(id(home_voice_icon), lv_color_hex(icol), 0);
+  }
+
+  // 6) 顶栏：WiFi 已连接 / 未连接 + 校时 已同步 / 未同步
+  static int last_net = -1;
+  bool ok = wifi::global_wifi_component != nullptr && wifi::global_wifi_component->is_connected();
+  bool synced = now.is_valid();
+  int netsig = (ok ? 1 : 0) | (synced ? 2 : 0);
+  if (netsig != last_net) {
+    last_net = netsig;
+    uint32_t wc = ok ? 0x5FE3A1 : 0xFF5252;
+    lv_label_set_text(id(home_wifi_icon), ok ? "\U000F05A9" : "\U000F05AA");
+    lv_obj_set_style_text_color(id(home_wifi_icon), lv_color_hex(wc), 0);
+    lv_label_set_text(id(home_wifi_text), ok ? "已连接" : "未连接");
+    lv_obj_set_style_text_color(id(home_wifi_text), lv_color_hex(ok ? 0xBFD4EA : 0xFF8A8A), 0);
+    uint32_t sc = synced ? 0x5FE3A1 : 0xFF5252;
+    lv_obj_set_style_text_color(id(home_sync_icon), lv_color_hex(sc), 0);
+    lv_label_set_text(id(home_sync_text), synced ? "已同步" : "未同步");
+    lv_obj_set_style_text_color(id(home_sync_text), lv_color_hex(synced ? 0xBFD4EA : 0xFF8A8A), 0);
+  }
+
+  // 7) 音乐大卡：播放状态 + 圆键 play/pause + 曲名
+  static std::string last_music;
+  {
+    const auto &m = hcp_media::players[0];
+    std::string sig = m.state + "|" + m.title;
+    if (sig != last_music) {
+      last_music = sig;
+      bool playing = (m.state == "playing");
+      bool paused = (m.state == "paused");
+      const char *big = "待机";
+      uint32_t col = 0x8AA6C8;                       // 待机：绿色
+      if (playing) { big = "播放中"; col = 0xFFA726; }   // 播放中：橙色
+      else if (paused) { big = "已暂停"; col = 0xFFD54F; }
+      else if (m.state == "unavailable" || m.state == "unknown" || m.state.empty()) { big = "设备离线"; col = 0x8AA6C8; }
+      lv_label_set_text(id(home_music_big), big);
+      lv_obj_set_style_text_color(id(home_music_big), lv_color_hex(col), 0);
+      lv_label_set_text(id(home_music_power_icon), playing ? "\U000F03E4" : "\U000F040A");
+      lv_obj_set_style_text_color(id(home_music_power_icon), lv_color_hex(col), 0);  // 圆键图标与下方状态文字同色
+      // 圆键外圈逻辑与设置音量圆键一致：默认蓝灰 0x3A5F86；激活态用强调色暗版（播放=橙暗 0x9A6420、暂停=黄暗 0x8A7440；静音圆键=粉暗 0x7A4553）
+      uint32_t bcol = 0x3A5F86;
+      if (playing) bcol = 0x9A6420;
+      else if (paused) bcol = 0x8A7440;
+      lv_obj_set_style_border_color(id(btn_music_play), lv_color_hex(bcol), 0);
+      // 曲名：ui_font_song_sm 16px 全字库（与设置卡「屏幕亮度」同字号）；
+      // long_mode=SCROLL_CIRCULAR，超长自动循环跑马灯，无需截断
+      std::string t = m.title.empty() ? "未在播放" : m.title;
+      lv_label_set_text(id(home_music_sub), t.c_str());
+    }
+  }
+
+  // 8) 设置大卡：系统音量 / 静音（与设置→声音→系统音量卡的小框同步）
+  static int last_snd = -1;
+  bool muted = id(hcp_alert_mute);
+  int vol = id(hcp_alert_vol);
+  int sndsig = vol * 2 + (muted ? 1 : 0);
+  if (sndsig != last_snd) {
+    last_snd = sndsig;
+    lv_label_set_text(id(home_vol_icon), muted ? "\U000F075F" : "\U000F057E");
+    lv_obj_set_style_text_color(id(home_vol_icon), lv_color_hex(muted ? 0xFF9DB0 : 0x4DD0E1), 0);
+    lv_obj_set_style_border_color(id(btn_home_volume), lv_color_hex(muted ? 0x7A4553 : 0x3A5F86), 0);
+    if (muted) {
+      lv_label_set_text(id(home_settings_big), "静音");
+      lv_obj_set_style_text_color(id(home_settings_big), lv_color_hex(0xFF9DB0), 0);   // 与静音图标同色
+    } else {
+      snprintf(b, sizeof(b), "%d%%", vol);
+      lv_label_set_text(id(home_settings_big), b);
+      lv_obj_set_style_text_color(id(home_settings_big), lv_color_hex(0x4DD0E1), 0);
+    }
+  }
+
+  // 9) 全局卡片透明度（显示与亮度→卡片透明度 0-100%；R44 改为「每秒对账」）
+  //    R44 修复：R42 用 key 变化才执行 + 自管 base 表，实机刷入后首页灯光/窗帘/空调/音乐/设置等
+  //    卡片不透明（被其它刷新/首次顺序污染后不会再重算）。改为每秒遍历全部页面，按规则算期望
+  //    bg_opa 与当前样式值比较，只有不一致才写（平时 0 次 LVGL 写，任何覆写下一秒自动拉回）。
+  //    规则同 R42：① 开关/保存退出/恢复出厂整块保持实色；② 选项组仅激活态实色；
+  //    ③ 场景/灯光激活态实色（按当前底色 != 卡片底判断）；④ 空调三级六键随卡片透明度；
+  //    其余卡片/子控件按原始 bg_opa × copa%。跳过返回键、细轨(<=12px)、3px 竖线、原始透明控件。
+  {
+    int copa = id(hcp_card_opa);
+    if (copa < 0) copa = 0;
+    if (copa > 100) copa = 100;
+    int th = id(hcp_theme);
+    if (th < 0 || th > 3) th = 0;
+    uint32_t CARD_BG = hcp_pal::map(th, 0x16345C);
+    int sst = id(hcp_standby_style);
+    if (sst < 0 || sst > 2) sst = 0;
+    int stime = id(hcp_sleep_timeout), tidx = 3;
+    if (stime == 60) tidx = 0;
+    else if (stime == 180) tidx = 1;
+    else if (stime == 300) tidx = 2;
+    bool wake_touch = id(hcp_wake_touch);
+    bool wake_voice = id(hcp_wake_voice);
+    // 整块保持实色的按键（含子节点，一律不动）
+    lv_obj_t *SOLID[] = {id(disp_night_btn), id(disp_autonight_btn), id(standby_auto_btn), id(std_24h_btn), id(sound_touch_btn), id(sound_voice_btn), id(settings_save_btn), id(settings_reset_btn)};
+    // 选项组按键（std_style 0-2 / std_time 3-6 / std_wake 7-8 / per_theme 9-12）：激活态实色
+    lv_obj_t *OPT[13] = {id(std_style_opt_0), id(std_style_opt_1), id(std_style_opt_2),
+                         id(std_time_opt_0), id(std_time_opt_1), id(std_time_opt_2), id(std_time_opt_3),
+                         id(std_wake_opt_0), id(std_wake_opt_1),
+                         id(per_theme_opt_0), id(per_theme_opt_1), id(per_theme_opt_2), id(per_theme_opt_3)};
+    // 场景 6 键 + 灯光三级 25 格：激活态实色
+    lv_obj_t *CBA[31] = {id(hcp_btn_0), id(hcp_btn_1), id(hcp_btn_2), id(hcp_btn_3), id(hcp_btn_4), id(hcp_btn_5),
+                         id(hcp_btn_22), id(hcp_btn_23), id(hcp_btn_24), id(hcp_btn_25), id(hcp_btn_26), id(hcp_btn_27), id(hcp_btn_28), id(hcp_btn_29), id(hcp_btn_30), id(hcp_btn_31), id(hcp_btn_32), id(hcp_btn_33), id(hcp_btn_34), id(hcp_btn_35), id(hcp_btn_36), id(hcp_btn_37), id(hcp_btn_38), id(hcp_btn_39), id(hcp_btn_40), id(hcp_btn_41), id(hcp_btn_42), id(hcp_btn_43), id(hcp_btn_44), id(hcp_btn_45), id(hcp_btn_46)};
+    // 空调三级六键（±、模式/风速/睡眠/电源）：全部随卡片透明度
+    lv_obj_t *AC6[24] = {id(v2ac_down_0), id(v2ac_up_0), id(v2ac_mode_btn_0), id(v2ac_fan_btn_0), id(v2ac_sleep_btn_0), id(v2ac_power_btn_0),
+                         id(v2ac_down_1), id(v2ac_up_1), id(v2ac_mode_btn_1), id(v2ac_fan_btn_1), id(v2ac_sleep_btn_1), id(v2ac_power_btn_1),
+                         id(v2ac_down_2), id(v2ac_up_2), id(v2ac_mode_btn_2), id(v2ac_fan_btn_2), id(v2ac_sleep_btn_2), id(v2ac_power_btn_2),
+                         id(v2ac_down_3), id(v2ac_up_3), id(v2ac_mode_btn_3), id(v2ac_fan_btn_3), id(v2ac_sleep_btn_3), id(v2ac_power_btn_3)};
+    // 页面表：除启动/待机/引导三页外全部页面（R45 排除菜单背景透明的音乐页 player_music_page：整页元素保持实色，透明度0时封面圆与音量条不消失）
+    lv_obj_t *pages[] = {::home_page->obj, ::scene_page->obj, ::light_page->obj, ::light_keting_page->obj, ::light_canting_page->obj, ::light_zhuwu_page->obj, ::light_ciwo_page->obj, ::light_shufang_page->obj, ::light_yangtai_page->obj, ::curtain_page->obj, ::cab_0_page->obj, ::cab_1_page->obj, ::cab_2_page->obj, ::cab_3_page->obj, ::cab_4_page->obj, ::cab_5_page->obj, ::climate_page->obj, ::ac_0_page->obj, ::ac_1_page->obj, ::ac_2_page->obj, ::ac_3_page->obj, ::settings_page->obj, ::settings_display->obj, ::settings_standby->obj, ::settings_sound->obj, ::settings_personal->obj, ::settings_system->obj, ::settings_hardware->obj};
+    // 原始 bg_opa 登记表（仅通用控件：首次读取编译期值；白名单按键固定按 255 实色基准，避免被 state_refresh 先改 127 污染）
+    static std::vector<lv_obj_t *> ids;
+    static std::vector<uint8_t> base;
+    auto base_of = [&](lv_obj_t *c) -> uint8_t {
+      for (size_t i = 0; i < ids.size(); i++)
+        if (ids[i] == c) return base[i];
+      uint8_t b = (uint8_t) lv_obj_get_style_bg_opa(c, LV_PART_MAIN);
+      ids.push_back(c);
+      base.push_back(b);
+      return b;
+    };
+    int wrote = 0;
+    auto set_opa = [&](lv_obj_t *c, uint8_t want) {
+      if (want == LV_OPA_TRANSP) return;
+      if ((uint8_t) lv_obj_get_style_bg_opa(c, LV_PART_MAIN) == want) return;
+      lv_obj_set_style_bg_opa(c, (lv_opa_t) want, LV_PART_MAIN);
+      wrote++;
+    };
+    for (auto *pg : pages) {
+      if (pg == nullptr) continue;
+      lv_obj_update_layout(pg);   // R49：未显示过的页面先排版，否则子控件宽高为 0 被尺寸过滤跳过（返回键等不随透明度）
+      std::vector<lv_obj_t *> st;
+      st.push_back(pg);
+      while (!st.empty()) {
+        lv_obj_t *o = st.back();
+        st.pop_back();
+        uint32_t cnt = lv_obj_get_child_count(o);
+        for (uint32_t j = 0; j < cnt; j++) {
+          lv_obj_t *c = lv_obj_get_child(o, j);
+          if (c == nullptr) continue;
+          // 开关/保存/恢复出厂：整块（含子节点）不参与
+          bool solid = false;
+          for (auto *s : SOLID) if (s != nullptr && c == s) { solid = true; break; }
+          if (solid) continue;
+          // 顶栏返回键（x8 y8 56×40）
+          if (o == pg && lv_obj_get_x(c) == 8 && lv_obj_get_y(c) == 8 && lv_obj_get_width(c) == 56 && lv_obj_get_height(c) == 40) continue;
+          // 选项组：激活实色 / 未激活随透明度
+          int oi = -1;
+          for (int q = 0; q < 13; q++) if (OPT[q] != nullptr && c == OPT[q]) { oi = q; break; }
+          if (oi >= 0) {
+            bool on = (oi < 3) ? (sst == oi)
+                    : (oi < 7) ? (tidx == (oi - 3))
+                    : (oi < 9) ? ((oi == 7) ? wake_touch : wake_voice)
+                    : (th == (oi - 9));
+            set_opa(c, (uint8_t) (on ? 255 : (255 * copa) / 100));
+            if (lv_obj_get_child_count(c) > 0) st.push_back(c);
+            continue;
+          }
+          // 场景/灯光：激活（当前底色 != 卡片底）=实色，未激活随透明度
+          bool cba = false;
+          for (auto *b : CBA) if (b != nullptr && c == b) { cba = true; break; }
+          if (cba) {
+            uint32_t cur = lv_color_to_u32(lv_obj_get_style_bg_color(c, LV_PART_MAIN)) & 0xFFFFFF;
+            bool act = (cur != CARD_BG);
+            set_opa(c, (uint8_t) (act ? 255 : (255 * copa) / 100));
+            if (lv_obj_get_child_count(c) > 0) st.push_back(c);
+            continue;
+          }
+          // 空调三级六键：随透明度（基准按实色 255）
+          bool ac6 = false;
+          for (auto *b : AC6) if (b != nullptr && c == b) { ac6 = true; break; }
+          if (ac6) {
+            set_opa(c, (uint8_t) ((255 * copa) / 100));
+            if (lv_obj_get_child_count(c) > 0) st.push_back(c);
+            continue;
+          }
+          // R48 滑块（设置三滑条）：轨道/指示条/圆钮整体保持实色，不随卡片透明度变淡（0% 时轨道仍可见）
+          if (lv_obj_check_type(c, &lv_slider_class)) continue;
+          // 通用控件：原始 bg_opa × copa%；细轨/竖线/原始透明跳过
+          if (lv_obj_get_height(c) > 12 && lv_obj_get_width(c) > 4) {
+            uint8_t b = base_of(c);
+            if (b != LV_OPA_TRANSP) set_opa(c, (uint8_t) ((b * copa) / 100));
+          }
+          if (lv_obj_get_child_count(c) > 0) st.push_back(c);
+        }
+      }
+    }
+    // 首次/透明度值变化时打印一行（确认对账写入数量；之后无覆写时 0 写、不刷日志）
+    static int last_log = -1;
+    if (last_log != copa) {
+      last_log = copa;
+      ESP_LOGI("hcp_opa", "HCP_OPA copa=%d wrote=%d", copa, wrote);
+    }
+  }

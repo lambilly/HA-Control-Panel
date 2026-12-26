@@ -1,0 +1,37 @@
+# 密钥与本机配置
+secrets.yaml
+*.secret
+
+# WorkBuddy 内部日志 / 会话数据
+.workbuddy/
+
+# 搜索缓存与临时素材
+searched-images/
+*.miora
+*.tmp
+*.bak
+
+# 厂家克隆仓库（含自身 .git，非本项目源码）
+hardware_docs/repo/
+
+# HPH 参考文档与提取中间产物（非 HCP）
+hardware_docs/HPH_页面排版规范.md
+hardware_docs/hph_ui_layout.json
+hardware_docs/extract_*.*
+hardware_docs/extract_guide/
+hardware_docs/extract_lcd/
+hardware_docs/extract_lcd_struct/
+hardware_docs/extract_power/
+hardware_docs/png_lcd/
+hardware_docs/*.pdf
+
+# 开发调试截图（预览模拟器所需 bg/ 与 index.html 保留）
+**/preview/_shot_*.png
+**/preview/首页天气卡对齐_1to1.png
+**/preview/待机画面/
+
+# Python / Node 缓存
+__pycache__/
+*.pyc
+*.pyo
+node_modules/

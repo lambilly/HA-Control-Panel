@@ -1,0 +1,461 @@
+# ==========================================================
+# HCP (HA Control Panel) — 运行时配置实体（部署到 HA 的 input_text）
+#   configuration.yaml: input_text: !include_dir_merge_named input_text/
+#   把本文件放进 input_text/ 目录即可（或合并进 input_text.yaml）。
+#
+#   ★ 方案 A 定位（2026-12-18 更新）：本文件现在是【默认值 / 槽位顺序基线】，
+#     不再由固件直接读取。用途有二：
+#       1. tools/gen_cfg_text_inputs.py 从这里读 98 个 (slug, 默认值)，
+#          生成固件侧 98 个本机 text_input（带 MAC 后缀，每台独立）。
+#       2. ha/hcp_config_push.yaml 按设备下发配置时，以这里的 slug 命名规则
+#          (hcp_<slug>_name/_entity) 对应到面板上的 cfg_<slug> 实体。
+#   ★ 真正的「每台配置源」在 hcp_config_push.yaml 里按设备名组织；
+#     这里的值只是出厂默认（=参考工程原名，铁律基线），改这里不会直接改屏幕。
+#     要改某台面板的按键：改该设备的下发配置 → 由 HA 推到那台面板的 text_input。
+#   ★ 留空字符串 = 该按键「未绑定」，屏幕显示虚线格并提示去后台配置。
+#   ★ _name 是按键显示名，_entity 是关联 HA 实体 ID；按下发什么服务由
+#     ha/hcp_scene_dispatch.yaml 按 domain 自动分派，改实体不用改固件。
+# ==========================================================
+
+input_text:
+  # scene.0 → 场景 · 回家
+  hcp_scene_0_name:
+    name: "HCP 场景 · 回家 名称"
+    initial: "回家"
+    max: 32
+  hcp_scene_0_entity:
+    name: "HCP 场景 · 回家 实体"
+    initial: "button.quick_home"
+    max: 128
+  # scene.1 → 场景 · 电视
+  hcp_scene_1_name:
+    name: "HCP 场景 · 电视 名称"
+    initial: "电视"
+    max: 32
+  hcp_scene_1_entity:
+    name: "HCP 场景 · 电视 实体"
+    initial: "switch.dian_shi_kai_guan"
+    max: 128
+  # scene.2 → 场景 · 休息
+  hcp_scene_2_name:
+    name: "HCP 场景 · 休息 名称"
+    initial: "休息"
+    max: 32
+  hcp_scene_2_entity:
+    name: "HCP 场景 · 休息 实体"
+    initial: "button.quick_rest"
+    max: 128
+  # scene.3 → 场景 · 语音
+  hcp_scene_3_name:
+    name: "HCP 场景 · 语音 名称"
+    initial: "语音"
+    max: 32
+  hcp_scene_3_entity:
+    name: "HCP 场景 · 语音 实体"
+    initial: "switch.voice_auto"
+    max: 128
+  # scene.4 → 场景 · 离家
+  hcp_scene_4_name:
+    name: "HCP 场景 · 离家 名称"
+    initial: "离家"
+    max: 32
+  hcp_scene_4_entity:
+    name: "HCP 场景 · 离家 实体"
+    initial: "button.quick_leave"
+    max: 128
+  # scene.5 → 场景 · 感应
+  hcp_scene_5_name:
+    name: "HCP 场景 · 感应 名称"
+    initial: "感应"
+    max: 32
+  hcp_scene_5_entity:
+    name: "HCP 场景 · 感应 实体"
+    initial: "switch.motion_auto"
+    max: 128
+  # light.0 → 灯光 · 客厅
+  hcp_light_0_name:
+    name: "HCP 灯光 · 客厅 名称"
+    initial: "客厅"
+    max: 32
+  hcp_light_0_entity:
+    name: "HCP 灯光 · 客厅 实体"
+    initial: "light.ke_ting_deng_guang"
+    max: 128
+  # light.1 → 灯光 · 餐厅
+  hcp_light_1_name:
+    name: "HCP 灯光 · 餐厅 名称"
+    initial: "餐厅"
+    max: 32
+  hcp_light_1_entity:
+    name: "HCP 灯光 · 餐厅 实体"
+    initial: "light.can_ting_deng_guang"
+    max: 128
+  # light.2 → 灯光 · 主卧
+  hcp_light_2_name:
+    name: "HCP 灯光 · 主卧 名称"
+    initial: "主卧"
+    max: 32
+  hcp_light_2_entity:
+    name: "HCP 灯光 · 主卧 实体"
+    initial: "light.zhu_wo_deng_guang"
+    max: 128
+  # light.3 → 灯光 · 次卧
+  hcp_light_3_name:
+    name: "HCP 灯光 · 次卧 名称"
+    initial: "次卧"
+    max: 32
+  hcp_light_3_entity:
+    name: "HCP 灯光 · 次卧 实体"
+    initial: "light.ci_wo_deng_guang"
+    max: 128
+  # light.4 → 灯光 · 书房
+  hcp_light_4_name:
+    name: "HCP 灯光 · 书房 名称"
+    initial: "书房"
+    max: 32
+  hcp_light_4_entity:
+    name: "HCP 灯光 · 书房 实体"
+    initial: "light.shu_fang_deng_guang"
+    max: 128
+  # light.5 → 灯光 · 阳台
+  hcp_light_5_name:
+    name: "HCP 灯光 · 阳台 名称"
+    initial: "阳台"
+    max: 32
+  hcp_light_5_entity:
+    name: "HCP 灯光 · 阳台 实体"
+    initial: "light.yang_tai_deng_guang"
+    max: 128
+  # curtain.0 → 窗帘 · 餐厅
+  hcp_curtain_0_name:
+    name: "HCP 窗帘 · 餐厅 名称"
+    initial: "餐厅"
+    max: 32
+  hcp_curtain_0_entity:
+    name: "HCP 窗帘 · 餐厅 实体"
+    initial: "cover.sonoff_100237ed13"
+    max: 128
+  # curtain.1 → 窗帘 · 书房
+  hcp_curtain_1_name:
+    name: "HCP 窗帘 · 书房 名称"
+    initial: "书房"
+    max: 32
+  hcp_curtain_1_entity:
+    name: "HCP 窗帘 · 书房 实体"
+    initial: "cover.shufang_curtain"
+    max: 128
+  # curtain.2 → 窗帘 · 主卧
+  hcp_curtain_2_name:
+    name: "HCP 窗帘 · 主卧 名称"
+    initial: "主卧"
+    max: 32
+  hcp_curtain_2_entity:
+    name: "HCP 窗帘 · 主卧 实体"
+    initial: "cover.lumi_cn_1009897011_hmcn02_s_2_2"
+    max: 128
+  # curtain.3 → 窗帘 · 次卧
+  hcp_curtain_3_name:
+    name: "HCP 窗帘 · 次卧 名称"
+    initial: "次卧"
+    max: 32
+  hcp_curtain_3_entity:
+    name: "HCP 窗帘 · 次卧 实体"
+    initial: "cover.ciwo_curtain"
+    max: 128
+  # curtain.4 → 窗帘 · 阳台左
+  hcp_curtain_4_name:
+    name: "HCP 窗帘 · 阳台左 名称"
+    initial: "阳台左"
+    max: 32
+  hcp_curtain_4_entity:
+    name: "HCP 窗帘 · 阳台左 实体"
+    initial: "cover.ronco_rc120_aef1_curtain"
+    max: 128
+  # curtain.5 → 窗帘 · 阳台右
+  hcp_curtain_5_name:
+    name: "HCP 窗帘 · 阳台右 名称"
+    initial: "阳台右"
+    max: 32
+  hcp_curtain_5_entity:
+    name: "HCP 窗帘 · 阳台右 实体"
+    initial: "cover.ronco_rc120_aff2_curtain"
+    max: 128
+  # climate.0 → 空调 · 客厅
+  hcp_climate_0_name:
+    name: "HCP 空调 · 客厅 名称"
+    initial: "客厅"
+    max: 32
+  hcp_climate_0_entity:
+    name: "HCP 空调 · 客厅 实体"
+    initial: "climate.208907215082288_climate"
+    max: 128
+  # climate.1 → 空调 · 主卧
+  hcp_climate_1_name:
+    name: "HCP 空调 · 主卧 名称"
+    initial: "主卧"
+    max: 32
+  hcp_climate_1_entity:
+    name: "HCP 空调 · 主卧 实体"
+    initial: "climate.208907213270301_climate"
+    max: 128
+  # climate.2 → 空调 · 次卧
+  hcp_climate_2_name:
+    name: "HCP 空调 · 次卧 名称"
+    initial: "次卧"
+    max: 32
+  hcp_climate_2_entity:
+    name: "HCP 空调 · 次卧 实体"
+    initial: "climate.210006724901473_climate"
+    max: 128
+  # climate.3 → 空调 · 书房
+  hcp_climate_3_name:
+    name: "HCP 空调 · 书房 名称"
+    initial: "书房"
+    max: 32
+  hcp_climate_3_entity:
+    name: "HCP 空调 · 书房 实体"
+    initial: "climate.210006724901502_climate"
+    max: 128
+  # light.客厅.0 → 灯光 · 客厅 · 客厅灯
+  hcp_light_keting_0_name:
+    name: "HCP 灯光 · 客厅 · 客厅灯 名称"
+    initial: "客厅灯"
+    max: 32
+  hcp_light_keting_0_entity:
+    name: "HCP 灯光 · 客厅 · 客厅灯 实体"
+    initial: "light.leishi_cn_694931244_eps127_s_2_light"
+    max: 128
+  # light.客厅.1 → 灯光 · 客厅 · 灯带
+  hcp_light_keting_1_name:
+    name: "HCP 灯光 · 客厅 · 灯带 名称"
+    initial: "灯带"
+    max: 32
+  hcp_light_keting_1_entity:
+    name: "HCP 灯光 · 客厅 · 灯带 实体"
+    initial: "light.ke_ting_deng_dai_switch"
+    max: 128
+  # light.客厅.2 → 灯光 · 客厅 · 筒灯
+  hcp_light_keting_2_name:
+    name: "HCP 灯光 · 客厅 · 筒灯 名称"
+    initial: "筒灯"
+    max: 32
+  hcp_light_keting_2_entity:
+    name: "HCP 灯光 · 客厅 · 筒灯 实体"
+    initial: "light.ke_ting_tong_deng_switch"
+    max: 128
+  # light.客厅.3 → 灯光 · 客厅 · 电视柜灯
+  hcp_light_keting_3_name:
+    name: "HCP 灯光 · 客厅 · 电视柜灯 名称"
+    initial: "电视柜灯"
+    max: 32
+  hcp_light_keting_3_entity:
+    name: "HCP 灯光 · 客厅 · 电视柜灯 实体"
+    initial: "light.giot_cn_1164944634_v8ssm_s_2_light"
+    max: 128
+  # light.客厅.4 → 灯光 · 客厅 · 橱柜灯
+  hcp_light_keting_4_name:
+    name: "HCP 灯光 · 客厅 · 橱柜灯 名称"
+    initial: "橱柜灯"
+    max: 32
+  hcp_light_keting_4_entity:
+    name: "HCP 灯光 · 客厅 · 橱柜灯 实体"
+    initial: "light.chu_gui_deng_switch"
+    max: 128
+  # light.客厅.5 → 灯光 · 客厅 · 过道灯
+  hcp_light_keting_5_name:
+    name: "HCP 灯光 · 客厅 · 过道灯 名称"
+    initial: "过道灯"
+    max: 32
+  hcp_light_keting_5_entity:
+    name: "HCP 灯光 · 客厅 · 过道灯 实体"
+    initial: "light.yeelink_cn_1080427331_light3_s_2"
+    max: 128
+  # light.餐厅.0 → 灯光 · 餐厅 · 餐厅灯
+  hcp_light_canting_0_name:
+    name: "HCP 灯光 · 餐厅 · 餐厅灯 名称"
+    initial: "餐厅灯"
+    max: 32
+  hcp_light_canting_0_entity:
+    name: "HCP 灯光 · 餐厅 · 餐厅灯 实体"
+    initial: "light.leishi_cn_675034737_eps127_s_2_light"
+    max: 128
+  # light.餐厅.1 → 灯光 · 餐厅 · 灯带
+  hcp_light_canting_1_name:
+    name: "HCP 灯光 · 餐厅 · 灯带 名称"
+    initial: "灯带"
+    max: 32
+  hcp_light_canting_1_entity:
+    name: "HCP 灯光 · 餐厅 · 灯带 实体"
+    initial: "light.can_ting_deng_dai_switch"
+    max: 128
+  # light.餐厅.2 → 灯光 · 餐厅 · 酒柜灯
+  hcp_light_canting_2_name:
+    name: "HCP 灯光 · 餐厅 · 酒柜灯 名称"
+    initial: "酒柜灯"
+    max: 32
+  hcp_light_canting_2_entity:
+    name: "HCP 灯光 · 餐厅 · 酒柜灯 实体"
+    initial: "light.jiu_gui_deng_switch"
+    max: 128
+  # light.餐厅.3 → 灯光 · 餐厅 · 筒灯
+  hcp_light_canting_3_name:
+    name: "HCP 灯光 · 餐厅 · 筒灯 名称"
+    initial: "筒灯"
+    max: 32
+  hcp_light_canting_3_entity:
+    name: "HCP 灯光 · 餐厅 · 筒灯 实体"
+    initial: "light.can_ting_tong_deng_switch"
+    max: 128
+  # light.主卧.0 → 灯光 · 主卧 · 主卧灯
+  hcp_light_zhuwu_0_name:
+    name: "HCP 灯光 · 主卧 · 主卧灯 名称"
+    initial: "主卧灯"
+    max: 32
+  hcp_light_zhuwu_0_entity:
+    name: "HCP 灯光 · 主卧 · 主卧灯 实体"
+    initial: "light.leishi_cn_572941863_eps127_s_2_light"
+    max: 128
+  # light.主卧.1 → 灯光 · 主卧 · 灯带
+  hcp_light_zhuwu_1_name:
+    name: "HCP 灯光 · 主卧 · 灯带 名称"
+    initial: "灯带"
+    max: 32
+  hcp_light_zhuwu_1_entity:
+    name: "HCP 灯光 · 主卧 · 灯带 实体"
+    initial: "light.zhu_wo_deng_dai_switch"
+    max: 128
+  # light.主卧.2 → 灯光 · 主卧 · 筒灯
+  hcp_light_zhuwu_2_name:
+    name: "HCP 灯光 · 主卧 · 筒灯 名称"
+    initial: "筒灯"
+    max: 32
+  hcp_light_zhuwu_2_entity:
+    name: "HCP 灯光 · 主卧 · 筒灯 实体"
+    initial: "light.zhu_wo_tong_deng_switch"
+    max: 128
+  # light.主卧.3 → 灯光 · 主卧 · 玄关灯
+  hcp_light_zhuwu_3_name:
+    name: "HCP 灯光 · 主卧 · 玄关灯 名称"
+    initial: "玄关灯"
+    max: 32
+  hcp_light_zhuwu_3_entity:
+    name: "HCP 灯光 · 主卧 · 玄关灯 实体"
+    initial: "light.zhu_wo_xuan_guan_deng"
+    max: 128
+  # light.主卧.4 → 灯光 · 主卧 · 床头灯
+  hcp_light_zhuwu_4_name:
+    name: "HCP 灯光 · 主卧 · 床头灯 名称"
+    initial: "床头灯"
+    max: 32
+  hcp_light_zhuwu_4_entity:
+    name: "HCP 灯光 · 主卧 · 床头灯 实体"
+    initial: "light.tuodi_cn_1200065207_tdssd_s_2_light"
+    max: 128
+  # light.主卧.5 → 灯光 · 主卧 · 主卫灯
+  hcp_light_zhuwu_5_name:
+    name: "HCP 灯光 · 主卧 · 主卫灯 名称"
+    initial: "主卫灯"
+    max: 32
+  hcp_light_zhuwu_5_entity:
+    name: "HCP 灯光 · 主卧 · 主卫灯 实体"
+    initial: "light.zhu_wei_deng_guang"
+    max: 128
+  # light.次卧.0 → 灯光 · 次卧 · 次卧灯
+  hcp_light_ciwo_0_name:
+    name: "HCP 灯光 · 次卧 · 次卧灯 名称"
+    initial: "次卧灯"
+    max: 32
+  hcp_light_ciwo_0_entity:
+    name: "HCP 灯光 · 次卧 · 次卧灯 实体"
+    initial: "light.leishi_cn_672677652_eps127_s_2_light"
+    max: 128
+  # light.次卧.1 → 灯光 · 次卧 · 床头灯
+  hcp_light_ciwo_1_name:
+    name: "HCP 灯光 · 次卧 · 床头灯 名称"
+    initial: "床头灯"
+    max: 32
+  hcp_light_ciwo_1_entity:
+    name: "HCP 灯光 · 次卧 · 床头灯 实体"
+    initial: "light.tuodi_cn_1200065230_tdssd_s_2_light"
+    max: 128
+  # light.次卧.2 → 灯光 · 次卧 · 筒灯
+  hcp_light_ciwo_2_name:
+    name: "HCP 灯光 · 次卧 · 筒灯 名称"
+    initial: "筒灯"
+    max: 32
+  hcp_light_ciwo_2_entity:
+    name: "HCP 灯光 · 次卧 · 筒灯 实体"
+    initial: "light.ci_wo_tong_deng_switch"
+    max: 128
+  # light.书房.0 → 灯光 · 书房 · 书房灯
+  hcp_light_shufang_0_name:
+    name: "HCP 灯光 · 书房 · 书房灯 名称"
+    initial: "书房灯"
+    max: 32
+  hcp_light_shufang_0_entity:
+    name: "HCP 灯光 · 书房 · 书房灯 实体"
+    initial: "light.leishi_cn_672663904_eps127_s_2_light"
+    max: 128
+  # light.书房.1 → 灯光 · 书房 · 床头灯
+  hcp_light_shufang_1_name:
+    name: "HCP 灯光 · 书房 · 床头灯 名称"
+    initial: "床头灯"
+    max: 32
+  hcp_light_shufang_1_entity:
+    name: "HCP 灯光 · 书房 · 床头灯 实体"
+    initial: "light.tuodi_cn_1200065997_tdssd_s_2_light"
+    max: 128
+  # light.书房.2 → 灯光 · 书房 · 台灯
+  hcp_light_shufang_2_name:
+    name: "HCP 灯光 · 书房 · 台灯 名称"
+    initial: "台灯"
+    max: 32
+  hcp_light_shufang_2_entity:
+    name: "HCP 灯光 · 书房 · 台灯 实体"
+    initial: "light.yeelink_cn_61869209_lamp1_s_2_light"
+    max: 128
+  # light.阳台.0 → 灯光 · 阳台 · 灯带
+  hcp_light_yangtai_0_name:
+    name: "HCP 灯光 · 阳台 · 灯带 名称"
+    initial: "灯带"
+    max: 32
+  hcp_light_yangtai_0_entity:
+    name: "HCP 灯光 · 阳台 · 灯带 实体"
+    initial: "light.yang_tai_deng_dai_switch"
+    max: 128
+  # light.阳台.1 → 灯光 · 阳台 · 阳台灯
+  hcp_light_yangtai_1_name:
+    name: "HCP 灯光 · 阳台 · 阳台灯 名称"
+    initial: "阳台灯"
+    max: 32
+  hcp_light_yangtai_1_entity:
+    name: "HCP 灯光 · 阳台 · 阳台灯 实体"
+    initial: "light.mrbond_m33a_a862_light"
+    max: 128
+  # light.阳台.2 → 灯光 · 阳台 · 晾衣架
+  hcp_light_yangtai_2_name:
+    name: "HCP 灯光 · 阳台 · 晾衣架 名称"
+    initial: "晾衣架"
+    max: 32
+  hcp_light_yangtai_2_entity:
+    name: "HCP 灯光 · 阳台 · 晾衣架 实体"
+    initial: "cover.mrbond_m33a_a862_airer"
+    max: 128
+  # player.music → 音乐 · 客厅音乐
+  hcp_player_music_name:
+    name: "HCP 音乐 · 客厅音乐 名称"
+    initial: "客厅音乐"
+    max: 32
+  hcp_player_music_entity:
+    name: "HCP 音乐 · 客厅音乐 实体"
+    initial: "media_player.esplayer_main"
+    max: 128
+  # player.audio → 音乐 · 书房音响
+  hcp_player_audio_name:
+    name: "HCP 音乐 · 书房音响 名称"
+    initial: "书房音响"
+    max: 32
+  hcp_player_audio_entity:
+    name: "HCP 音乐 · 书房音响 实体"
+    initial: "media_player.hifi_usb_audio"
+    max: 128

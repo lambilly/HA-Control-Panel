@@ -1,0 +1,110 @@
+  # 空调三级页全控件刷新（圆环版；由 interval 1s 与三级页 on_load 调用；签名缓存，无变化 0 次 LVGL 写）
+  id: hcp_ac_detail_refresh
+  then:
+    - lambda: |-
+        if (lv_display_get_default() == nullptr) return;
+        if (!hcp_ac::dirty) return;
+        static std::string last_sig;
+        std::string sig;
+        for (int i = 0; i < 4; i++) {
+          const auto &a = hcp_ac::ac[i];
+          sig += a.temp + "|" + a.room + "|" + a.hum + "|" + a.fan + "|" + a.mode + "|" + a.sleep + "|" + a.beep + "|" + a.disp + ";";
+        }
+        if (sig == last_sig) { hcp_ac::dirty = false; return; }
+        last_sig = sig;
+        hcp_ac::dirty = false;
+
+        auto rgb = [](uint32_t c) { return lv_color_hex(c); };
+        static lv_obj_t* ARC[4] = {id(v2ac_arc_0), id(v2ac_arc_1), id(v2ac_arc_2), id(v2ac_arc_3)};
+        static lv_obj_t* KN[4] = {id(v2ac_kn_0), id(v2ac_kn_1), id(v2ac_kn_2), id(v2ac_kn_3)};
+        static lv_obj_t* STATE[4] = {id(v2ac_state_0), id(v2ac_state_1), id(v2ac_state_2), id(v2ac_state_3)};
+        static lv_obj_t* SETTEMP[4] = {id(v2ac_settemp_0), id(v2ac_settemp_1), id(v2ac_settemp_2), id(v2ac_settemp_3)};
+        static lv_obj_t* ROOMT[4] = {id(v2ac_room_0), id(v2ac_room_1), id(v2ac_room_2), id(v2ac_room_3)};
+        static lv_obj_t* HUMT[4] = {id(v2ac_hum_0), id(v2ac_hum_1), id(v2ac_hum_2), id(v2ac_hum_3)};
+        static lv_obj_t* MODE_ICO[4] = {id(v2ac_mode_icon_0), id(v2ac_mode_icon_1), id(v2ac_mode_icon_2), id(v2ac_mode_icon_3)};
+        static lv_obj_t* MODE_VAL[4] = {id(v2ac_mode_val_0), id(v2ac_mode_val_1), id(v2ac_mode_val_2), id(v2ac_mode_val_3)};
+        static lv_obj_t* FAN_ICO[4] = {id(v2ac_fan_icon_0), id(v2ac_fan_icon_1), id(v2ac_fan_icon_2), id(v2ac_fan_icon_3)};
+        static lv_obj_t* FAN_VAL[4] = {id(v2ac_fan_val_0), id(v2ac_fan_val_1), id(v2ac_fan_val_2), id(v2ac_fan_val_3)};
+        static lv_obj_t* SLEEP_ICO[4] = {id(v2ac_sleep_icon_0), id(v2ac_sleep_icon_1), id(v2ac_sleep_icon_2), id(v2ac_sleep_icon_3)};
+        static lv_obj_t* SLEEP_VAL[4] = {id(v2ac_sleep_val_0), id(v2ac_sleep_val_1), id(v2ac_sleep_val_2), id(v2ac_sleep_val_3)};
+        static lv_obj_t* PWR_ICO[4] = {id(v2ac_power_icon_0), id(v2ac_power_icon_1), id(v2ac_power_icon_2), id(v2ac_power_icon_3)};
+        static lv_obj_t* PWR_VAL[4] = {id(v2ac_power_val_0), id(v2ac_power_val_1), id(v2ac_power_val_2), id(v2ac_power_val_3)};
+        static lv_obj_t* BEEP_ICO[4] = {id(v2ac_beep_icon_0), id(v2ac_beep_icon_1), id(v2ac_beep_icon_2), id(v2ac_beep_icon_3)};
+        static lv_obj_t* DISP_ICO[4] = {id(v2ac_disp_icon_0), id(v2ac_disp_icon_1), id(v2ac_disp_icon_2), id(v2ac_disp_icon_3)};
+
+        for (int i = 0; i < 4; i++) {
+          const auto &a = hcp_ac::ac[i];
+          char b[48];
+          snprintf(b, sizeof(b), "%s℃", a.room.c_str());
+          lv_label_set_text(ROOMT[i], b);
+          snprintf(b, sizeof(b), "%s%%", a.hum.c_str());
+          lv_label_set_text(HUMT[i], b);
+
+          // 模式：文字/颜色/圆环弧色/图标（fan_only 归一为送风）
+          const char* m_txt = "关闭";
+          uint32_t m_col = 0x8AA6C8, m_arc = 0x5A6472;
+          const char* m_ico = "\U000F0902";
+          if (a.mode == "cool") { m_txt = "制冷"; m_col = 0x00B0FF; m_arc = 0x00B0FF; m_ico = "\U000F0717"; }
+          else if (a.mode == "heat") { m_txt = "制热"; m_col = 0xFFA726; m_arc = 0xFFA726; m_ico = "\U000F0238"; }
+          else if (a.mode == "dry") { m_txt = "除湿"; m_col = 0xB39DFF; m_arc = 0xB39DFF; m_ico = "\U000F058E"; }
+          else if (a.mode == "fan" || a.mode == "fan_only") { m_txt = "送风"; m_col = 0x4FD8FA; m_arc = 0x4FD8FA; m_ico = "\U000F0210"; }
+          else if (a.mode == "auto") { m_txt = "自动"; m_col = 0x59D98B; m_arc = 0x59D98B; m_ico = "\U000F006A"; }
+          bool off = (a.mode == "off");
+          lv_label_set_text(STATE[i], m_txt);
+          lv_obj_set_style_text_color(STATE[i], rgb(m_col), 0);
+          lv_label_set_text(MODE_ICO[i], m_ico);
+          lv_obj_set_style_text_color(MODE_ICO[i], rgb(m_col), 0);
+          lv_label_set_text(MODE_VAL[i], m_txt);
+          lv_obj_set_style_text_color(MODE_VAL[i], rgb(m_col), 0);
+
+          // 设定温度：16..32 → 弧 0..100；圆环（270°，底 90° 缺口）与白点位置同步
+          int t = 26;
+          if (a.temp != "--") { int v = atoi(a.temp.c_str()); if (v >= 16 && v <= 32) t = v; }
+          int pct = (int) lroundf((t - 16) * 100.0f / 16.0f);
+          if (pct < 0) pct = 0;
+          if (pct > 100) pct = 100;
+          hcp_ac::syncing = true;
+          lv_arc_set_value(ARC[i], (int16_t) pct);
+          hcp_ac::syncing = false;
+          lv_obj_set_style_arc_color(ARC[i], rgb(0x2A2B2E), LV_PART_MAIN);
+          lv_obj_set_style_arc_color(ARC[i], rgb(m_arc), LV_PART_INDICATOR);
+          float ang = (225.0f + 270.0f * (float) pct / 100.0f) * 3.14159265f / 180.0f;
+          int kx = 240 + (int) lroundf(113.0f * sinf(ang)) - 9;
+          int ky = 224 - (int) lroundf(113.0f * cosf(ang)) - 9;
+          lv_obj_set_pos(KN[i], kx, ky);
+          lv_obj_set_style_bg_color(KN[i], rgb(off ? 0xD8DEE8 : 0xFFFFFF), 0);
+          lv_label_set_text(SETTEMP[i], a.temp.c_str());
+
+          // 风速：自动绿 / 低风蓝 / 中风黄 / 高风红（静音灰）
+          const char* f_txt = "自动";
+          const char* f_ico = "\U000F1A3A";
+          uint32_t f_col = 0x59D98B;
+          if (a.fan == "silent") { f_txt = "静音"; f_ico = "\U000F1A3A"; f_col = 0x8AA6C8; }
+          else if (a.fan == "low") { f_txt = "低风"; f_ico = "\U000F1472"; f_col = 0x00B0FF; }
+          else if (a.fan == "medium") { f_txt = "中风"; f_ico = "\U000F1473"; f_col = 0xFFD54F; }
+          else if (a.fan == "high" || a.fan == "full_speed") { f_txt = "高风"; f_ico = "\U000F1474"; f_col = 0xFF5252; }
+          lv_label_set_text(FAN_ICO[i], f_ico);
+          lv_label_set_text(FAN_VAL[i], f_txt);
+          lv_obj_set_style_text_color(FAN_ICO[i], rgb(f_col), 0);
+          lv_obj_set_style_text_color(FAN_VAL[i], rgb(f_col), 0);
+
+          // 睡眠：开紫 / 关灰
+          bool slp = (a.sleep == "1");
+          lv_label_set_text(SLEEP_ICO[i], slp ? "\U000F04B2" : "\U000F04B3");
+          lv_label_set_text(SLEEP_VAL[i], slp ? "开" : "关");
+          lv_obj_set_style_text_color(SLEEP_ICO[i], rgb(slp ? 0xB39DFF : 0x8AA6C8), 0);
+          lv_obj_set_style_text_color(SLEEP_VAL[i], rgb(slp ? 0xB39DFF : 0x8AA6C8), 0);
+
+          // 电源：开橙 / 关灰
+          lv_label_set_text(PWR_VAL[i], off ? "关" : "开");
+          lv_obj_set_style_text_color(PWR_ICO[i], rgb(off ? 0x8AA6C8 : 0xFFA726), 0);
+          lv_obj_set_style_text_color(PWR_VAL[i], rgb(off ? 0x8AA6C8 : 0xFFA726), 0);
+
+          // 圆环内：提示音 / 屏显（纯图标，开橙 / 关灰）
+          bool beep_on = (a.beep == "1");
+          bool disp_on = (a.disp == "1");
+          lv_label_set_text(BEEP_ICO[i], beep_on ? "\U000F057E" : "\U000F075F");
+          lv_obj_set_style_text_color(BEEP_ICO[i], rgb(beep_on ? 0xFFA726 : 0x8AA6C8), 0);
+          lv_label_set_text(DISP_ICO[i], disp_on ? "\U000F032C" : "\U000F032E");
+          lv_obj_set_style_text_color(DISP_ICO[i], rgb(disp_on ? 0xFFA726 : 0x8AA6C8), 0);
+        }

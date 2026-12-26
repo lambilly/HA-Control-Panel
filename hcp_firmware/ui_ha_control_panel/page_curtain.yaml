@@ -1,0 +1,1206 @@
+# HCP page_curtain — 窗帘二级(6)+详情（v2 改版 2026-12-25 已落地，自动生成勿手改）
+# 二级 slot 12-17 点击进详情；详情三键发 slot+action(open_cover/stop_cover/close_cover)。
+# 三级大图：assets/curtain_icons/cab_{i}_{open|closed}.png（254x230，开/合两张由 state_refresh 切换）。
+lvgl:
+  pages:
+  - id: curtain_page
+    bg_color: 0x0A0F18
+    bg_opa: 0%
+    scrollbar_mode: 'OFF'
+    on_load:
+    - lambda: id(hcp_current_page) = 3;
+    - lvgl.label.update:
+        id: cab_name_0
+        text: !lambda 'return id(cfg_names)[12];'
+    - lvgl.label.update:
+        id: cab_name_1
+        text: !lambda 'return id(cfg_names)[13];'
+    - lvgl.label.update:
+        id: cab_name_2
+        text: !lambda 'return id(cfg_names)[14];'
+    - lvgl.label.update:
+        id: cab_name_3
+        text: !lambda 'return id(cfg_names)[15];'
+    - lvgl.label.update:
+        id: cab_name_4
+        text: !lambda 'return id(cfg_names)[16];'
+    - lvgl.label.update:
+        id: cab_name_5
+        text: !lambda 'return id(cfg_names)[17];'
+    widgets:
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        bg_opa: 80%
+        x: 16
+        y: 8
+        width: 56
+        height: 40
+        bg_color: 0x1B3A5E
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 5
+        on_press:
+        - lvgl.page.show: home_page
+        widgets:
+        - label:
+            text: 󰅁
+            align: CENTER
+            text_font: mdi_icons_36
+            text_color: 0xFFFFFF
+    - label:
+        text: 窗帘
+        align: TOP_MID
+        y: 12
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 28
+        y: 82
+        width: 200
+        height: 108
+        bg_color: 0x16345C
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 5
+        on_press:
+        - lvgl.page.show: cab_0_page
+        widgets:
+        - label:
+            align: LEFT_MID
+            y: 0
+            id: hcp_icon_12
+            text: 󱡇
+            text_font: mdi_icons_44
+            text_color: 0xB39DFF
+            x: 32
+        - label:
+            align: RIGHT_MID
+            y: -10
+            id: cab_name_0
+            text: 餐厅
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+            x: -26
+        - label:
+            id: v2_cab_en_0
+            text: Dining Room
+            align: RIGHT_MID
+            x: -26
+            y: 18
+            text_font: ui_font_small
+            text_color: 0x4FC3F7
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 28
+        y: 214
+        width: 200
+        height: 108
+        bg_color: 0x16345C
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 5
+        on_press:
+        - lvgl.page.show: cab_1_page
+        widgets:
+        - label:
+            align: LEFT_MID
+            y: 0
+            id: hcp_icon_13
+            text: 󱨬
+            text_font: mdi_icons_44
+            text_color: 0xB39DFF
+            x: 32
+        - label:
+            align: RIGHT_MID
+            y: -10
+            id: cab_name_1
+            text: 书房
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+            x: -26
+        - label:
+            id: v2_cab_en_1
+            text: Study Room
+            align: RIGHT_MID
+            x: -26
+            y: 18
+            text_font: ui_font_small
+            text_color: 0x4FC3F7
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 252
+        y: 82
+        width: 200
+        height: 108
+        bg_color: 0x16345C
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 5
+        on_press:
+        - lvgl.page.show: cab_2_page
+        widgets:
+        - label:
+            align: LEFT_MID
+            y: 0
+            id: hcp_icon_14
+            text: 󱡇
+            text_font: mdi_icons_44
+            text_color: 0xB39DFF
+            x: 32
+        - label:
+            align: RIGHT_MID
+            y: -10
+            id: cab_name_2
+            text: 主卧
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+            x: -26
+        - label:
+            id: v2_cab_en_2
+            text: Main Bedroom
+            align: RIGHT_MID
+            x: -26
+            y: 18
+            text_font: ui_font_small
+            text_color: 0x4FC3F7
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 252
+        y: 214
+        width: 200
+        height: 108
+        bg_color: 0x16345C
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 5
+        on_press:
+        - lvgl.page.show: cab_3_page
+        widgets:
+        - label:
+            align: LEFT_MID
+            y: 0
+            id: hcp_icon_15
+            text: 󱨬
+            text_font: mdi_icons_44
+            text_color: 0xB39DFF
+            x: 32
+        - label:
+            align: RIGHT_MID
+            y: -10
+            id: cab_name_3
+            text: 次卧
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+            x: -26
+        - label:
+            id: v2_cab_en_3
+            text: Guest Bedroom
+            align: RIGHT_MID
+            x: -26
+            y: 18
+            text_font: ui_font_small
+            text_color: 0x4FC3F7
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 28
+        y: 346
+        width: 200
+        height: 108
+        bg_color: 0x16345C
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 5
+        on_press:
+        - lvgl.page.show: cab_4_page
+        widgets:
+        - label:
+            align: LEFT_MID
+            y: 0
+            id: hcp_icon_16
+            text: 󱡇
+            text_font: mdi_icons_44
+            text_color: 0xB39DFF
+            x: 32
+        - label:
+            align: RIGHT_MID
+            y: -10
+            id: cab_name_4
+            text: 阳台左
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+            x: -26
+        - label:
+            id: v2_cab_en_4
+            text: Balcony Left
+            align: RIGHT_MID
+            x: -26
+            y: 18
+            text_font: ui_font_small
+            text_color: 0x4FC3F7
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 252
+        y: 346
+        width: 200
+        height: 108
+        bg_color: 0x16345C
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 5
+        on_press:
+        - lvgl.page.show: cab_5_page
+        widgets:
+        - label:
+            align: LEFT_MID
+            y: 0
+            id: hcp_icon_17
+            text: 󱡇
+            text_font: mdi_icons_44
+            text_color: 0xB39DFF
+            x: 32
+        - label:
+            align: RIGHT_MID
+            y: -10
+            id: cab_name_5
+            text: 阳台右
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
+            x: -26
+        - label:
+            id: v2_cab_en_5
+            text: Balcony Right
+            align: RIGHT_MID
+            x: -26
+            y: 18
+            text_font: ui_font_small
+            text_color: 0x4FC3F7
+    - label:
+        id: tb_time_curtain
+        align: TOP_RIGHT
+        x: -16
+        y: 16
+        text: '20:58'
+        text_font: ui_font_song_sm
+        text_color: 0xBFD4EA
+  - id: cab_0_page
+    bg_color: 0x0A0F18
+    bg_opa: 0%
+    scrollbar_mode: 'OFF'
+    on_load:
+    - lambda: id(hcp_current_page) = 3;
+    - lvgl.label.update:
+        id: cab_title_0
+        text: !lambda 'return std::string(id(cfg_names)[12]) + "窗帘";'
+    widgets:
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        id: v2cab_back_hot_0
+        x: 8
+        y: 8
+        width: 56
+        height: 48
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - lvgl.page.show: curtain_page
+    - label:
+        id: cab_title_0
+        text: 餐厅窗帘
+        align: TOP_MID
+        y: 12
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+    - image:
+        id: hcp_cab_icon_12
+        src: cab_img_cloth_open
+        x: 113
+        y: 71
+        width: 254
+        height: 230
+        clickable: false
+    - label:
+        id: cab_detail_name_0
+        text: 已关闭
+        align: TOP_MID
+        y: 311
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 40
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '12'
+              entity: !lambda 'return id(cfg_entities)[12];'
+              action: open_cover
+        widgets:
+        - label:
+            id: v2cab_open_icon_0
+            text: 󰡎
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0x6F9BF0
+        - label:
+            id: v2cab_open_lbl_0
+            text: 打开
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0x6F9BF0
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 180
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '12'
+              entity: !lambda 'return id(cfg_entities)[12];'
+              action: stop_cover
+        widgets:
+        - label:
+            id: v2cab_stop_icon_0
+            text: 󰏤
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0x6F9BF0
+        - label:
+            id: v2cab_stop_lbl_0
+            text: 暂停
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0x6F9BF0
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 320
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '12'
+              entity: !lambda 'return id(cfg_entities)[12];'
+              action: close_cover
+        widgets:
+        - label:
+            id: v2cab_close_icon_0
+            text: 󰡌
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0x6F9BF0
+        - label:
+            id: v2cab_close_lbl_0
+            text: 关闭
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0x6F9BF0
+  - id: cab_1_page
+    bg_color: 0x0A0F18
+    bg_opa: 0%
+    scrollbar_mode: 'OFF'
+    on_load:
+    - lambda: id(hcp_current_page) = 3;
+    - lvgl.label.update:
+        id: cab_title_1
+        text: !lambda 'return std::string(id(cfg_names)[13]) + "窗帘";'
+    widgets:
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        id: v2cab_back_hot_1
+        x: 8
+        y: 8
+        width: 56
+        height: 48
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - lvgl.page.show: curtain_page
+    - label:
+        id: cab_title_1
+        text: 书房窗帘
+        align: TOP_MID
+        y: 12
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+    - image:
+        id: hcp_cab_icon_13
+        src: cab_img_blind_open
+        x: 113
+        y: 71
+        width: 254
+        height: 230
+        clickable: false
+    - label:
+        id: cab_detail_name_1
+        text: 已关闭
+        align: TOP_MID
+        y: 311
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 40
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '13'
+              entity: !lambda 'return id(cfg_entities)[13];'
+              action: open_cover
+        widgets:
+        - label:
+            id: v2cab_open_icon_1
+            text: 󰡎
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0x8FCB90
+        - label:
+            id: v2cab_open_lbl_1
+            text: 打开
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0x8FCB90
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 180
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '13'
+              entity: !lambda 'return id(cfg_entities)[13];'
+              action: stop_cover
+        widgets:
+        - label:
+            id: v2cab_stop_icon_1
+            text: 󰏤
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0x8FCB90
+        - label:
+            id: v2cab_stop_lbl_1
+            text: 暂停
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0x8FCB90
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 320
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '13'
+              entity: !lambda 'return id(cfg_entities)[13];'
+              action: close_cover
+        widgets:
+        - label:
+            id: v2cab_close_icon_1
+            text: 󰡌
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0x8FCB90
+        - label:
+            id: v2cab_close_lbl_1
+            text: 关闭
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0x8FCB90
+  - id: cab_2_page
+    bg_color: 0x0A0F18
+    bg_opa: 0%
+    scrollbar_mode: 'OFF'
+    on_load:
+    - lambda: id(hcp_current_page) = 3;
+    - lvgl.label.update:
+        id: cab_title_2
+        text: !lambda 'return std::string(id(cfg_names)[14]) + "窗帘";'
+    widgets:
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        id: v2cab_back_hot_2
+        x: 8
+        y: 8
+        width: 56
+        height: 48
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - lvgl.page.show: curtain_page
+    - label:
+        id: cab_title_2
+        text: 主卧窗帘
+        align: TOP_MID
+        y: 12
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+    - image:
+        id: hcp_cab_icon_14
+        src: cab_img_cloth_open
+        x: 113
+        y: 71
+        width: 254
+        height: 230
+        clickable: false
+    - label:
+        id: cab_detail_name_2
+        text: 已关闭
+        align: TOP_MID
+        y: 311
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 40
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '14'
+              entity: !lambda 'return id(cfg_entities)[14];'
+              action: open_cover
+        widgets:
+        - label:
+            id: v2cab_open_icon_2
+            text: 󰡎
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0xA57BEA
+        - label:
+            id: v2cab_open_lbl_2
+            text: 打开
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0xA57BEA
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 180
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '14'
+              entity: !lambda 'return id(cfg_entities)[14];'
+              action: stop_cover
+        widgets:
+        - label:
+            id: v2cab_stop_icon_2
+            text: 󰏤
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0xA57BEA
+        - label:
+            id: v2cab_stop_lbl_2
+            text: 暂停
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0xA57BEA
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 320
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '14'
+              entity: !lambda 'return id(cfg_entities)[14];'
+              action: close_cover
+        widgets:
+        - label:
+            id: v2cab_close_icon_2
+            text: 󰡌
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0xA57BEA
+        - label:
+            id: v2cab_close_lbl_2
+            text: 关闭
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0xA57BEA
+  - id: cab_3_page
+    bg_color: 0x0A0F18
+    bg_opa: 0%
+    scrollbar_mode: 'OFF'
+    on_load:
+    - lambda: id(hcp_current_page) = 3;
+    - lvgl.label.update:
+        id: cab_title_3
+        text: !lambda 'return std::string(id(cfg_names)[15]) + "窗帘";'
+    widgets:
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        id: v2cab_back_hot_3
+        x: 8
+        y: 8
+        width: 56
+        height: 48
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - lvgl.page.show: curtain_page
+    - label:
+        id: cab_title_3
+        text: 次卧窗帘
+        align: TOP_MID
+        y: 12
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+    - image:
+        id: hcp_cab_icon_15
+        src: cab_img_blind_open
+        x: 113
+        y: 71
+        width: 254
+        height: 230
+        clickable: false
+    - label:
+        id: cab_detail_name_3
+        text: 已关闭
+        align: TOP_MID
+        y: 311
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 40
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '15'
+              entity: !lambda 'return id(cfg_entities)[15];'
+              action: open_cover
+        widgets:
+        - label:
+            id: v2cab_open_icon_3
+            text: 󰡎
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0xF59BB2
+        - label:
+            id: v2cab_open_lbl_3
+            text: 打开
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0xF59BB2
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 180
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '15'
+              entity: !lambda 'return id(cfg_entities)[15];'
+              action: stop_cover
+        widgets:
+        - label:
+            id: v2cab_stop_icon_3
+            text: 󰏤
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0xF59BB2
+        - label:
+            id: v2cab_stop_lbl_3
+            text: 暂停
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0xF59BB2
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 320
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '15'
+              entity: !lambda 'return id(cfg_entities)[15];'
+              action: close_cover
+        widgets:
+        - label:
+            id: v2cab_close_icon_3
+            text: 󰡌
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0xF59BB2
+        - label:
+            id: v2cab_close_lbl_3
+            text: 关闭
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0xF59BB2
+  - id: cab_4_page
+    bg_color: 0x0A0F18
+    bg_opa: 0%
+    scrollbar_mode: 'OFF'
+    on_load:
+    - lambda: id(hcp_current_page) = 3;
+    - lvgl.label.update:
+        id: cab_title_4
+        text: !lambda 'return std::string(id(cfg_names)[16]) + "窗帘";'
+    widgets:
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        id: v2cab_back_hot_4
+        x: 8
+        y: 8
+        width: 56
+        height: 48
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - lvgl.page.show: curtain_page
+    - label:
+        id: cab_title_4
+        text: 阳台左窗帘
+        align: TOP_MID
+        y: 12
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+    - image:
+        id: hcp_cab_icon_16
+        src: cab_img_cloth_open
+        x: 113
+        y: 71
+        width: 254
+        height: 230
+        clickable: false
+    - label:
+        id: cab_detail_name_4
+        text: 已关闭
+        align: TOP_MID
+        y: 311
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 40
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '16'
+              entity: !lambda 'return id(cfg_entities)[16];'
+              action: open_cover
+        widgets:
+        - label:
+            id: v2cab_open_icon_4
+            text: 󰡎
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0xF7CE5B
+        - label:
+            id: v2cab_open_lbl_4
+            text: 打开
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0xF7CE5B
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 180
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '16'
+              entity: !lambda 'return id(cfg_entities)[16];'
+              action: stop_cover
+        widgets:
+        - label:
+            id: v2cab_stop_icon_4
+            text: 󰏤
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0xF7CE5B
+        - label:
+            id: v2cab_stop_lbl_4
+            text: 暂停
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0xF7CE5B
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 320
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '16'
+              entity: !lambda 'return id(cfg_entities)[16];'
+              action: close_cover
+        widgets:
+        - label:
+            id: v2cab_close_icon_4
+            text: 󰡌
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0xF7CE5B
+        - label:
+            id: v2cab_close_lbl_4
+            text: 关闭
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0xF7CE5B
+  - id: cab_5_page
+    bg_color: 0x0A0F18
+    bg_opa: 0%
+    scrollbar_mode: 'OFF'
+    on_load:
+    - lambda: id(hcp_current_page) = 3;
+    - lvgl.label.update:
+        id: cab_title_5
+        text: !lambda 'return std::string(id(cfg_names)[17]) + "窗帘";'
+    widgets:
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        id: v2cab_back_hot_5
+        x: 8
+        y: 8
+        width: 56
+        height: 48
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - lvgl.page.show: curtain_page
+    - label:
+        id: cab_title_5
+        text: 阳台右窗帘
+        align: TOP_MID
+        y: 12
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+    - image:
+        id: hcp_cab_icon_17
+        src: cab_img_cloth_open
+        x: 113
+        y: 71
+        width: 254
+        height: 230
+        clickable: false
+    - label:
+        id: cab_detail_name_5
+        text: 已关闭
+        align: TOP_MID
+        y: 311
+        text_font: ui_font_large
+        text_color: 0xFFFFFF
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 40
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '17'
+              entity: !lambda 'return id(cfg_entities)[17];'
+              action: open_cover
+        widgets:
+        - label:
+            id: v2cab_open_icon_5
+            text: 󰡎
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0xF7CE5B
+        - label:
+            id: v2cab_open_lbl_5
+            text: 打开
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0xF7CE5B
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 180
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '17'
+              entity: !lambda 'return id(cfg_entities)[17];'
+              action: stop_cover
+        widgets:
+        - label:
+            id: v2cab_stop_icon_5
+            text: 󰏤
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0xF7CE5B
+        - label:
+            id: v2cab_stop_lbl_5
+            text: 暂停
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0xF7CE5B
+    - button:
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 320
+        y: 386
+        width: 120
+        height: 74
+        bg_opa: transp
+        border_width: 0
+        outline_width: 0
+        radius: 0
+        on_press:
+        - homeassistant.event:
+            event: esphome.hcp_scene_press
+            data:
+              slot: '17'
+              entity: !lambda 'return id(cfg_entities)[17];'
+              action: close_cover
+        widgets:
+        - label:
+            id: v2cab_close_icon_5
+            text: 󰡌
+            align: TOP_MID
+            y: 4
+            text_font: mdi_icons_44
+            text_color: 0xF7CE5B
+        - label:
+            id: v2cab_close_lbl_5
+            text: 关闭
+            align: BOTTOM_MID
+            y: -8
+            text_font: ui_font_song_sm
+            text_color: 0xF7CE5B
