@@ -190,7 +190,7 @@ def main():
            "# dashboard_import：ESPHome Dashboard 可直接从本仓库导入发行版配置\n"
            "#   package_import_url 格式 github://owner/repo/path.yaml@ref\n"
            "dashboard_import:\n"
-           "  package_import_url: github://lambilly/HA-Control-Panel/ha-control-panel-release.yaml@main\n"
+           "  package_import_url: github://lambilly/HA-Control-Panel/hcp_firmware/ha-control-panel-release.yaml@main\n"
            "  import_full_config: false\n")
     text = must_replace(text, old, new, "wifi/配网")
 

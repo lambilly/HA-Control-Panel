@@ -3,51 +3,53 @@
 基于 **ESPHome 2026.12 + LVGL 9** 的 86 型墙面控制面板固件，适配 OSPTEK `devkit-touch_lcd_4-220v`（ESP32-S3-N16R8 / ST7701S 480×480 RGB 屏 / FT6336U 触摸 / 24V→5V+3V3 供电）。通信全部走 **ESPHome Native API**，无 MQTT；一份固件通刷所有面板，按 MAC 后缀自动区分设备与实体。
 
 当前发行版：**20261226-R61** · 仓库 `https://github.com/lambilly/HA-Control-Panel`
+固件工程根目录为 [`hcp_firmware/`](hcp_firmware/)，成品交付包为 [`hcp_firmware/release/`](hcp_firmware/release/)。
 
 ## 快速开始（终端用户）
 
-1. 下载成品固件 [`release/ha-control-panel-firmware.factory.bin`](release/ha-control-panel-firmware.factory.bin)。
-2. Type-C 线接电脑，用 [ESPHome Web](https://web.esphome.io) 选 **Install → Factory** 刷入（详见 [`release/使用说明.md`](release/使用说明.md)）。
+1. 下载成品固件 [`hcp_firmware/release/ha-control-panel-firmware.factory.bin`](hcp_firmware/release/ha-control-panel-firmware.factory.bin)。
+2. Type-C 线接电脑，用 [ESPHome Web](https://web.esphome.io) 选 **Install → Factory** 刷入（详见 [`hcp_firmware/release/使用说明.md`](hcp_firmware/release/使用说明.md)）。
 3. 首次开机连热点 `HCP Setup`（密码 `hcp12345`），浏览器打开 `192.168.4.1` 填自家 2.4G WiFi。
 4. HA → **设置 → 设备与服务 → ESPHome** → 采用 `ha-control-panel-xxxxxx`，HA 自动生成独立 key。
-5. 双击打开离线网页 [`release/config-builder.html`](release/config-builder.html)，填 MAC 后 6 位、改按键名并填自己 HA 的实体，导出 YAML 放入 HA `automations/` 并重载自动化 —— **改配置不用刷机**。
-6. HA 侧必装通用按键分派模板 [`release/ha/hcp_scene_dispatch.yaml`](release/ha/hcp_scene_dispatch.yaml)（放 `packages/` 或 `automations/`）。
+5. 双击打开离线网页 [`hcp_firmware/release/config-builder.html`](hcp_firmware/release/config-builder.html)，填 MAC 后 6 位、改按键名并填自己 HA 的实体，导出 YAML 放入 HA `automations/` 并重载自动化 —— **改配置不用刷机**。
+6. HA 侧必装通用按键分派模板 [`hcp_firmware/release/ha/hcp_scene_dispatch.yaml`](hcp_firmware/release/ha/hcp_scene_dispatch.yaml)（放 `packages/` 或 `automations/`）。
 
-> 右侧 [`release/preview/index.html`](release/preview/index.html) 是 1:1 浏览器 UI 模拟器；[`release/ASRPRO接线大图/index.html`](release/ASRPRO接线大图/index.html) 是可选语音模块的拆电阻/飞线教程。
+> [`hcp_firmware/release/preview/index.html`](hcp_firmware/release/preview/index.html) 是 1:1 浏览器 UI 模拟器；[`hcp_firmware/release/ASRPRO接线大图/index.html`](hcp_firmware/release/ASRPRO接线大图/index.html) 是可选语音模块的拆电阻/飞线教程。
 
 ## ESPHome Dashboard 导入（开发者）
 
-发行版主配置 [`ha-control-panel-release.yaml`](ha-control-panel-release.yaml) 已启用 `dashboard_import`：
+发行版主配置 [`hcp_firmware/ha-control-panel-release.yaml`](hcp_firmware/ha-control-panel-release.yaml) 已启用 `dashboard_import`，指向本仓库内的实际路径：
 
 ```yaml
 dashboard_import:
-  package_import_url: github://lambilly/HA-Control-Panel/ha-control-panel-release.yaml@main
+  package_import_url: github://lambilly/HA-Control-Panel/hcp_firmware/ha-control-panel-release.yaml@main
   import_full_config: false
 ```
 
-Dashboard 会按相对路径从本仓库拉取 `board/`、`components/`、`ui_ha_control_panel/`、`include/`、`fonts/`、`assets/` 等全部依赖。也可本地编译：
+Dashboard 会按相对路径从 `hcp_firmware/` 拉取 `board/`、`components/`、`ui_ha_control_panel/`、`include/`、`fonts/`、`assets/` 等全部依赖。也可本地编译：
 
 ```bash
+cd hcp_firmware
 python tools/check_ui_yaml.py
 esphome compile ha-control-panel-release.yaml
 ```
 
-自用版 `ha-control-panel.yaml`（预置 WiFi / API key）保持独立，发行版由 `python tools/gen_release_firmware.py` 派生，不直接编辑发行版配置。
+自用版 `hcp_firmware/ha-control-panel.yaml`（预置 WiFi / API key）保持独立，发行版由 `python tools/gen_release_firmware.py` 派生，不直接编辑发行版配置。
 
 ## 目录结构
 
 | 路径 | 说明 |
 |---|---|
-| `release/` | **成品交付包**：factory.bin、使用说明、配置生成器、UI 模拟器、ASRPRO 接线大图、HA 侧模板（不含源码） |
-| `ha-control-panel-release.yaml` | 发行版主配置（无 `!secret`，配网 + 首次接入引导 + dashboard_import） |
-| `ha-control-panel.yaml` | 自用版主配置（来源配置，由生成器派生发行版） |
-| `board/` | 板级定义：RGB 屏、触摸、背光、UART |
-| `components/` | 自定义组件：`mipi_rgb`（RGB 屏稳定补丁）、`uart_read_line_sensor`（ASRPRO 串口收行） |
-| `ui_ha_control_panel/` | 全部 LVGL 页面、刷新脚本与字库配置 |
-| `include/` | 运行时 C++ 头文件：配置槽位/NVS/状态/主题/空调/音乐/农历 |
-| `fonts/`、`assets/` | 字体、壁纸、缩略图、窗帘插画 |
-| `ha/` | 作者自用 HA 下发包（含真实 MAC 与实体，仅作格式参考；终端用户用 `config-builder.html` 生成） |
-| `tools/` | 生成器与静态校验脚本 |
+| `hcp_firmware/release/` | **成品交付包**：factory.bin、使用说明、配置生成器、UI 模拟器、ASRPRO 接线大图、HA 侧模板（不含源码） |
+| `hcp_firmware/ha-control-panel-release.yaml` | 发行版主配置（无 `!secret`，配网 + 首次接入引导 + dashboard_import） |
+| `hcp_firmware/ha-control-panel.yaml` | 自用版主配置（来源配置，由生成器派生发行版） |
+| `hcp_firmware/board/` | 板级定义：RGB 屏、触摸、背光、UART |
+| `hcp_firmware/components/` | 自定义组件：`mipi_rgb`（RGB 屏稳定补丁）、`uart_read_line_sensor`（ASRPRO 串口收行） |
+| `hcp_firmware/ui_ha_control_panel/` | 全部 LVGL 页面、刷新脚本与字库配置 |
+| `hcp_firmware/include/` | 运行时 C++ 头文件：配置槽位/NVS/状态/主题/空调/音乐/农历 |
+| `hcp_firmware/fonts/`、`hcp_firmware/assets/` | 字体、壁纸、缩略图、窗帘插画 |
+| `hcp_firmware/ha/` | 作者自用 HA 下发包（含真实 MAC 与实体，仅作格式参考；终端用户用 `config-builder.html` 生成） |
+| `hcp_firmware/tools/` | 生成器与静态校验脚本 |
 | `hardware_docs/` | 实板引脚核对、ASRPRO 接线大图、页面排版规范 |
 | `HCP_固件开发实录_论坛帖.md` | 开发过程实录（另有可一键复制网页版） |
 

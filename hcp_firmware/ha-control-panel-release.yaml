@@ -270,7 +270,7 @@ web_server:
 # dashboard_import：ESPHome Dashboard 可直接从本仓库导入发行版配置
 #   package_import_url 格式 github://owner/repo/path.yaml@ref
 dashboard_import:
-  package_import_url: github://lambilly/HA-Control-Panel/ha-control-panel-release.yaml@main
+  package_import_url: github://lambilly/HA-Control-Panel/hcp_firmware/ha-control-panel-release.yaml@main
   import_full_config: false
 
 # 2026-12-23：关闭 web_server 给 RGB 补数让出内存/中断/CPU 余量（触摸闪影优化）。
