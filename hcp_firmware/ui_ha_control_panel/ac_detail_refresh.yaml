@@ -42,7 +42,7 @@
 
           // 模式：文字/颜色/圆环弧色/图标（fan_only 归一为送风）
           const char* m_txt = "关闭";
-          uint32_t m_col = 0x8AA6C8, m_arc = 0x5A6472;
+          uint32_t m_col = 0x8AA6C8, m_arc = 0x8AA6C8;
           const char* m_ico = "\U000F0902";
           if (a.mode == "cool") { m_txt = "制冷"; m_col = 0x00B0FF; m_arc = 0x00B0FF; m_ico = "\U000F0717"; }
           else if (a.mode == "heat") { m_txt = "制热"; m_col = 0xFFA726; m_arc = 0xFFA726; m_ico = "\U000F0238"; }
@@ -72,7 +72,7 @@
           int kx = 240 + (int) lroundf(113.0f * sinf(ang)) - 9;
           int ky = 224 - (int) lroundf(113.0f * cosf(ang)) - 9;
           lv_obj_set_pos(KN[i], kx, ky);
-          lv_obj_set_style_bg_color(KN[i], rgb(off ? 0xD8DEE8 : 0xFFFFFF), 0);
+          lv_obj_set_style_bg_color(KN[i], rgb(off ? 0xFFFFFF : 0xFFFFFF), 0);
           lv_label_set_text(SETTEMP[i], a.temp.c_str());
 
           // 风速：自动绿 / 低风蓝 / 中风黄 / 高风红（静音灰）

@@ -1,4 +1,4 @@
-# HPH 全套状态联动配色（自动生成，勿手改；源 tools/gen_state_refresh.py）
+# HPH 全套状态联动配色（含 R35/R42/R69/R83 后续手工增量；tools/gen_state_refresh.py 为旧版基础模板，勿直接覆盖本文件）
 #   作为主配置 interval 1s 巡检内的一条 lambda action 引入。
 #   状态串由 HA 侧 hcp_state_push.yaml 调用 esphome.<设备>_set_panel_states 下发：
 #   '-' 未绑定 / '0' 关或未知 / '1' 开 / 'C' 制冷 / 'H' 制热 / 'A' 其他模式
@@ -11,7 +11,7 @@ lambda: |-
   if (!hcp_rt::state_dirty && sig == last_sig) return;
   last_sig = sig;
   hcp_rt::state_dirty = false;
-  if (sig.size() < 47) return;
+  if (sig.size() < 51) return;
   if (sig.find_first_of("01CHA") == std::string::npos) return;
 
   auto rgb = [](uint32_t c) { return lv_color_hex(c); };
@@ -24,8 +24,8 @@ lambda: |-
   if (copa < 0) copa = 0;
   if (copa > 100) copa = 100;
   auto card_opa = [&](bool act) -> lv_opa_t { return (lv_opa_t) (act ? 255 : (255 * copa) / 100); };
-  static lv_obj_t* IC[47] = {id(hcp_icon_0), id(hcp_icon_1), id(hcp_icon_2), id(hcp_icon_3), id(hcp_icon_4), id(hcp_icon_5), id(hcp_icon_6), id(hcp_icon_7), id(hcp_icon_8), id(hcp_icon_9), id(hcp_icon_10), id(hcp_icon_11), id(hcp_icon_12), id(hcp_icon_13), id(hcp_icon_14), id(hcp_icon_15), id(hcp_icon_16), id(hcp_icon_17), id(hcp_icon_18), id(hcp_icon_19), id(hcp_icon_20), id(hcp_icon_21), id(hcp_icon_22), id(hcp_icon_23), id(hcp_icon_24), id(hcp_icon_25), id(hcp_icon_26), id(hcp_icon_27), id(hcp_icon_28), id(hcp_icon_29), id(hcp_icon_30), id(hcp_icon_31), id(hcp_icon_32), id(hcp_icon_33), id(hcp_icon_34), id(hcp_icon_35), id(hcp_icon_36), id(hcp_icon_37), id(hcp_icon_38), id(hcp_icon_39), id(hcp_icon_40), id(hcp_icon_41), id(hcp_icon_42), id(hcp_icon_43), id(hcp_icon_44), id(hcp_icon_45), id(hcp_icon_46)};
-  static lv_obj_t* LN[47] = {id(v2_bar_0), id(v2_bar_1), id(v2_bar_2), id(v2_bar_3), id(v2_bar_4), id(v2_bar_5), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, id(hcp_line_18), id(hcp_line_19), id(hcp_line_20), id(hcp_line_21), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, id(hcp_line_38), id(hcp_line_39), id(hcp_line_40), id(hcp_line_41), id(hcp_line_42), id(hcp_line_43), id(hcp_line_44), id(hcp_line_45), id(hcp_line_46)};
+  static lv_obj_t* IC[47] = {id(hcp_icon_0), id(hcp_icon_1), id(hcp_icon_2), id(hcp_icon_3), id(hcp_icon_4), id(hcp_icon_5), id(hcp_icon_6), id(hcp_icon_7), id(hcp_icon_8), id(hcp_icon_9), id(hcp_icon_10), id(hcp_icon_11), id(hcp_icon_12), id(hcp_icon_13), id(hcp_icon_14), id(hcp_icon_15), id(hcp_icon_16), id(hcp_icon_17), nullptr, nullptr, nullptr, nullptr, id(hcp_icon_22), id(hcp_icon_23), id(hcp_icon_24), id(hcp_icon_25), id(hcp_icon_26), id(hcp_icon_27), id(hcp_icon_28), id(hcp_icon_29), id(hcp_icon_30), id(hcp_icon_31), id(hcp_icon_32), id(hcp_icon_33), id(hcp_icon_34), id(hcp_icon_35), id(hcp_icon_36), id(hcp_icon_37), id(hcp_icon_38), id(hcp_icon_39), id(hcp_icon_40), id(hcp_icon_41), id(hcp_icon_42), id(hcp_icon_43), id(hcp_icon_44), id(hcp_icon_45), id(hcp_icon_46)};
+  static lv_obj_t* LN[47] = {id(v2_bar_0), id(v2_bar_1), id(v2_bar_2), id(v2_bar_3), id(v2_bar_4), id(v2_bar_5), id(v2_bar_6), id(v2_bar_7), id(v2_bar_8), id(v2_bar_9), id(v2_bar_10), id(v2_bar_11), id(v2_bar_12), id(v2_bar_13), id(v2_bar_14), id(v2_bar_15), id(v2_bar_16), id(v2_bar_17), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, id(hcp_line_38), id(hcp_line_39), id(hcp_line_40), id(hcp_line_41), id(hcp_line_42), id(hcp_line_43), id(hcp_line_44), id(hcp_line_45), id(hcp_line_46)};
   static lv_obj_t* BTN_SC[6] = {id(hcp_btn_0), id(hcp_btn_1), id(hcp_btn_2), id(hcp_btn_3), id(hcp_btn_4), id(hcp_btn_5)};
   static lv_obj_t* BTN_LT[25] = {id(hcp_btn_22), id(hcp_btn_23), id(hcp_btn_24), id(hcp_btn_25), id(hcp_btn_26), id(hcp_btn_27), id(hcp_btn_28), id(hcp_btn_29), id(hcp_btn_30), id(hcp_btn_31), id(hcp_btn_32), id(hcp_btn_33), id(hcp_btn_34), id(hcp_btn_35), id(hcp_btn_36), id(hcp_btn_37), id(hcp_btn_38), id(hcp_btn_39), id(hcp_btn_40), id(hcp_btn_41), id(hcp_btn_42), id(hcp_btn_43), id(hcp_btn_44), id(hcp_btn_45), id(hcp_btn_46)};
   static lv_obj_t* NM_LT[25] = {id(lg_keting_0), id(lg_keting_1), id(lg_keting_2), id(lg_keting_3), id(lg_keting_4), id(lg_keting_5), id(lg_canting_0), id(lg_canting_1), id(lg_canting_2), id(lg_canting_3), id(lg_zhuwu_0), id(lg_zhuwu_1), id(lg_zhuwu_2), id(lg_zhuwu_3), id(lg_zhuwu_4), id(lg_zhuwu_5), id(lg_ciwo_0), id(lg_ciwo_1), id(lg_ciwo_2), id(lg_shufang_0), id(lg_shufang_1), id(lg_shufang_2), id(lg_yangtai_0), id(lg_yangtai_1), id(lg_yangtai_2)};
@@ -34,6 +34,8 @@ lambda: |-
   static lv_obj_t* BAR[25] = {id(v2_bar_22), id(v2_bar_23), id(v2_bar_24), id(v2_bar_25), id(v2_bar_26), id(v2_bar_27), id(v2_bar_28), id(v2_bar_29), id(v2_bar_30), id(v2_bar_31), id(v2_bar_32), id(v2_bar_33), id(v2_bar_34), id(v2_bar_35), id(v2_bar_36), id(v2_bar_37), nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
   static lv_obj_t* PWR[25] = {id(v2_power_22), id(v2_power_23), id(v2_power_24), id(v2_power_25), id(v2_power_26), id(v2_power_27), id(v2_power_28), id(v2_power_29), id(v2_power_30), id(v2_power_31), id(v2_power_32), id(v2_power_33), id(v2_power_34), id(v2_power_35), id(v2_power_36), id(v2_power_37), id(v2_power_38), id(v2_power_39), id(v2_power_40), id(v2_power_41), id(v2_power_42), id(v2_power_43), id(v2_power_44), id(v2_power_45), id(v2_power_46)};
   static lv_obj_t* EN_SC[6] = {id(v2_scene_en_0), id(v2_scene_en_1), id(v2_scene_en_2), id(v2_scene_en_3), id(v2_scene_en_4), id(v2_scene_en_5)};
+  static lv_obj_t* LT_ST[6] = {id(v2_light_en_0), id(v2_light_en_1), id(v2_light_en_2), id(v2_light_en_3), id(v2_light_en_4), id(v2_light_en_5)};
+  static lv_obj_t* CAB_LIST_ST[6] = {id(v2_cab_en_0), id(v2_cab_en_1), id(v2_cab_en_2), id(v2_cab_en_3), id(v2_cab_en_4), id(v2_cab_en_5)};
 
   // 1) 场景页 6 键（回家/电视/休息/离家开=激活；语音/感应关=激活，整卡高亮+线/图标反白）
   const uint32_t SC_COL[6] = {0xFFA726, 0x59D98B, 0xB39DFF, 0x4FD8FA, 0xFF5252, 0xFFD54F};
@@ -54,10 +56,21 @@ lambda: |-
   }
 
   // 2) 灯光二级 6 房间：开=橙 / 关=灰（图标与顶部装饰条同色；每房图标固定为 HPH 对应款，不改字形）
+  //    名称下副标题参照 HMP 改为真实亮灯数「全部关闭 / N 盏灯亮」（亮橙 / 全关灰蓝）
+  static const int LS_FROM[6] = {22, 28, 32, 38, 41, 44};
+  static const int LS_TO[6]   = {27, 31, 37, 40, 43, 46};
   for (int k = 6; k < 12; k++) {
+    int on_cnt = 0;
+    for (int s = LS_FROM[k - 6]; s <= LS_TO[k - 6]; s++) { if (s == 46) continue;  // slot46 晾衣架不是灯
+      if (sig[s] == '1') on_cnt++; }
+    if (k == 7) { if (sig[49] == '1') on_cnt++; if (sig[50] == '1') on_cnt++; }  // R69 餐厅新增厨房灯/水房灯
+    std::string stxt = on_cnt > 0 ? (std::to_string(on_cnt) + " 盏灯亮") : std::string("全部关闭");
+    lv_label_set_text(LT_ST[k - 6], stxt.c_str());
+    lv_obj_set_style_text_color(LT_ST[k - 6], rgb(on_cnt > 0 ? 0xFFA726 : 0x8AA6C8), 0);
     if (sig[k] == '-') continue;
     uint32_t col = (sig[k] == '1') ? 0xFFA726 : 0x8AA6C8;
     lv_obj_set_style_text_color(IC[k], rgb(col), 0);
+    if (LN[k]) lv_obj_set_style_bg_color(LN[k], rgb(col), 0);   // 二级左竖线与图标同色
   }
 
   // 3) 窗帘二级 6 房间：图标随开(黄)/关(紫)；三级大图按房型/开合切插画（颜色已烘焙在图中）
@@ -74,23 +87,20 @@ lambda: |-
     uint32_t col = on ? 0xFFD54F : 0xB39DFF;
     lv_obj_set_style_text_color(IC[k], rgb(col), 0);
     lv_label_set_text(IC[k], ico);
+    if (LN[k]) lv_obj_set_style_bg_color(LN[k], rgb(col), 0);   // 二级左竖线与图标同色
     bool study = (k == 13 || k == 15);
     lv_image_set_src(CAB[k - 12], (study ? CAB_BLIND : CAB_CLOTH)[on ? 1 : 0]);
     lv_label_set_text(CAB_ST[k - 12], on ? "已打开" : "已关闭");
+    // 二级名称下显示开关状态，颜色与窗帘图标一致（开=黄 / 关=紫）
+    lv_label_set_text(CAB_LIST_ST[k - 12], on ? "已打开" : "已关闭");
+    lv_obj_set_style_text_color(CAB_LIST_ST[k - 12], rgb(col), 0);
   }
 
-  // 4) 空调二级 4 房间：关=灰 / 制热=橙 / 制冷及其他=亮蓝
-  for (int k = 18; k < 22; k++) {
-    if (sig[k] == '-') continue;
-    uint32_t col = 0x8AA6C8;
-    if (sig[k] == 'H') col = 0xFFA726;
-    else if (sig[k] == 'C' || sig[k] == 'A') col = 0x00B0FF;
-    lv_obj_set_style_text_color(IC[k], rgb(col), 0);
-    lv_obj_set_style_bg_color(LN[k], rgb(col), 0);
-  }
+  // 4) 槽位 18..21（空调）：R62 删除二级房间选择页，状态由 ac_detail_refresh 按房间直接刷新
 
   // 5) 灯光三级 25 格：开=橙图标/竖线/电源+白名+橙边深橙底；关=灰图标/竖线/电源+白名+蓝边深蓝底
   for (int k = 22; k < 47; k++) {
+    if (k == 46) continue;   // slot46 晾衣架走 hcp_airer_refresh 三步循环，不按灯格刷
     if (sig[k] == '-') continue;
     bool on = (sig[k] == '1');
     int j = k - 22;
@@ -99,8 +109,30 @@ lambda: |-
     lv_obj_set_style_text_color(NM_LT[j], rgb(0xFFFFFF), 0);
     lv_obj_set_style_bg_color(BTN_LT[j], rgb(on ? 0x33270F : CARD_BG), 0);
     lv_obj_set_style_bg_opa(BTN_LT[j], card_opa(on), 0);   // R42 激活背景不随卡片透明度，未激活跟随
-    lv_obj_set_style_border_color(BTN_LT[j], rgb(tp.edge), 0);
+    lv_obj_set_style_border_color(BTN_LT[j], rgb(on ? fc : tp.edge), 0);   // 激活外框随图标变橙
     lv_obj_set_style_text_color(PWR[j], rgb(fc), 0);
     if (BAR[j]) lv_obj_set_style_bg_color(BAR[j], rgb(fc), 0);
     if (LN[k]) lv_obj_set_style_bg_color(LN[k], rgb(fc), 0);
+  }
+
+  // 5b) R69 餐厅新增两键（槽位 49 厨房灯 / 50 水房灯，追加在末尾不重编号已有槽位）
+  {
+    static lv_obj_t* CT_IC[2] = {id(hcp_icon_49), id(hcp_icon_50)};
+    static lv_obj_t* CT_NM[2] = {id(lg_canting_4), id(lg_canting_5)};
+    static lv_obj_t* CT_BTN[2] = {id(hcp_btn_49), id(hcp_btn_50)};
+    static lv_obj_t* CT_BAR[2] = {id(v2_bar_49), id(v2_bar_50)};
+    static lv_obj_t* CT_PWR[2] = {id(v2_power_49), id(v2_power_50)};
+    for (int j = 0; j < 2; j++) {
+      int k = 49 + j;
+      if (sig[k] == '-') continue;
+      bool on = (sig[k] == '1');
+      uint32_t fc = on ? 0xFFA726 : 0x8AA6C8;
+      lv_obj_set_style_text_color(CT_IC[j], rgb(fc), 0);
+      lv_obj_set_style_text_color(CT_NM[j], rgb(0xFFFFFF), 0);
+      lv_obj_set_style_bg_color(CT_BTN[j], rgb(on ? 0x33270F : CARD_BG), 0);
+      lv_obj_set_style_bg_opa(CT_BTN[j], card_opa(on), 0);
+      lv_obj_set_style_border_color(CT_BTN[j], rgb(on ? fc : tp.edge), 0);   // 激活外框随图标变橙
+      lv_obj_set_style_text_color(CT_PWR[j], rgb(fc), 0);
+      lv_obj_set_style_bg_color(CT_BAR[j], rgb(fc), 0);
+    }
   }

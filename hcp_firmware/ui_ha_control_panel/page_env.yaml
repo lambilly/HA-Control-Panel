@@ -39,7 +39,7 @@ lvgl:
             y: 20
             text: "12月24日 周四"
             text_font: ui_font_song_sm
-            text_color: 0xE8F1FC
+            text_color: 0xFFFFFF
         - label:
             id: env_s0_lunar
             align: TOP_LEFT
@@ -47,14 +47,14 @@ lvgl:
             y: 44
             text: "农历冬月初五"
             text_font: ui_font_small
-            text_color: 0x8FB2D4
+            text_color: 0x8AA6C8
         - label:
             id: env_s0_wxicon
             align: TOP_RIGHT
             x: -80
-            y: 13
+            y: 17
             text: "\U000F0595"
-            text_font: mdi_icons_wx32
+            text_font: mdi_icons_24
             text_color: 0xFFD54F
         - label:
             id: env_s0_wxtemp
@@ -71,7 +71,7 @@ lvgl:
             y: 46
             text: "晴 · 湿度 45%"
             text_font: ui_font_small
-            text_color: 0xB9CEE6
+            text_color: 0xFFFFFF
         # 毛玻璃底卡（垫在大时钟后面，半径 28 的圆角胶囊）
         - obj:
             id: env_s0_card
@@ -115,24 +115,17 @@ lvgl:
             outline_width: 0
             radius: 9
             widgets:
-              - obj:
-                  id: env_voice_dot
-                  pad_all: 0
-                  scrollable: false
-                  scrollbar_mode: "OFF"
+              - label:
+                  id: env_voice_mic
                   align: LEFT_MID
-                  x: 94
-                  width: 8
-                  height: 8
-                  bg_color: 0x8AA6C8
-                  bg_opa: cover
-                  border_width: 0
-                  outline_width: 0
-                  radius: 2
+                  x: 89
+                  text: "\U000F036C"
+                  text_font: mdi_icons_20
+                  text_color: 0x5FE3A1
               - label:
                   id: env_voice_label
                   align: LEFT_MID
-                  x: 110
+                  x: 115
                   text: "等待语音指令"
                   text_font: ui_font_song_sm
                   text_color: 0x8AA6C8
@@ -143,7 +136,7 @@ lvgl:
             y: -16
             text: "轻触屏幕或语音唤醒"
             text_font: ui_font_small
-            text_color: 0x93A9C4
+            text_color: 0x8AA6C8
 
         # ======================= 样式 1：时钟（极简对称） =======================
         - label:
@@ -152,28 +145,28 @@ lvgl:
             y: 34
             text: "晴 23℃ · 湿度 45%"
             text_font: ui_font_small
-            text_color: 0x9FBBD8
+            text_color: 0x8AA6C8
         - label:
             id: env_s1_date
             align: TOP_MID
             y: 288
             text: "12月24日 周四"
             text_font: ui_font_song_sm
-            text_color: 0xE8F1FC
+            text_color: 0xFFFFFF
         - label:
             id: env_s1_lunar
             align: TOP_MID
             y: 314
             text: "农历冬月初五"
             text_font: ui_font_small
-            text_color: 0x8FB2D4
+            text_color: 0x8AA6C8
         - label:
             id: env_s1_tip
             align: BOTTOM_MID
             y: -16
             text: "轻触屏幕或语音唤醒"
             text_font: ui_font_small
-            text_color: 0x93A9C4
+            text_color: 0x8AA6C8
 
         # ======================= 样式 2：背景图（壁纸为主 + 底部毛玻璃条） =======================
         - label:
@@ -183,7 +176,7 @@ lvgl:
             y: 20
             text: "12月24日 周四"
             text_font: ui_font_song_sm
-            text_color: 0xF2F7FF
+            text_color: 0xFFFFFF
         - label:
             id: env_s2_lunar
             align: TOP_LEFT
@@ -191,14 +184,14 @@ lvgl:
             y: 44
             text: "农历冬月初五"
             text_font: ui_font_small
-            text_color: 0xC7D8EA
+            text_color: 0xFFFFFF
         - label:
             id: env_s2_tip
             align: BOTTOM_MID
             y: -16
             text: "轻触屏幕或语音唤醒"
             text_font: ui_font_small
-            text_color: 0xC7D8EA
+            text_color: 0xFFFFFF
         - obj:
             id: env_s2_bar
             pad_all: 0
@@ -227,9 +220,9 @@ lvgl:
                   id: env_s2_wxicon
                   align: TOP_RIGHT
                   x: -80
-                  y: 13
+                  y: 17
                   text: "\U000F0595"
-                  text_font: mdi_icons_wx32
+                  text_font: mdi_icons_24
                   text_color: 0xFFD54F
               - label:
                   id: env_s2_wxtemp
@@ -246,4 +239,4 @@ lvgl:
                   y: 50
                   text: "晴 · 湿度 45%"
                   text_font: ui_font_small
-                  text_color: 0xC7D8EA
+                  text_color: 0xFFFFFF

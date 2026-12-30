@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-HCP 方案 A：从 ha/hcp_config_push.yaml 提取 4 台面板的 49 槽位实体映射，
+HCP 方案 A：从 ha/hcp_config_push.yaml 提取 4 台面板的 51 槽位实体映射，
 生成 HA 侧状态回灌自动化 ha/hcp_state_push.yaml。
 
-固件侧由 API action `set_panel_states` 接收 49 字符状态串（写进 include/hcp_runtime_state.h），
+固件侧由 API action `set_panel_states` 接收 51 字符状态串（写进 include/hcp_runtime_state.h），
 按 HPH 全套状态联动配色刷新图标/装饰条/卡片（关灰、开橙、窗帘黄/紫、空调灰/蓝/橙等）。
 
 回家/休息/离家三键（scene_0/2/4）按下触发 button.quick_home/rest/leave，
@@ -39,13 +39,13 @@ def extract_panels(src=SRC):
     for mac in macs:
         seg = re.search(rf"^        {mac}:[^\n]*\n(.*?)(?=^        [0-9a-f]{{6}}:|\Z)", block, re.M | re.S).group(1)
         rows = re.findall(r"^          - \[(\w+), \"([^\"]*)\", \"([^\"]*)\"\]", seg, re.M)
-        assert len(rows) == 49 and rows[0][0] == "scene_0" and rows[-1][0] == "player_audio", \
-            f"{mac} 期望 49 槽位，实际 {len(rows)}"
+        assert len(rows) == 51 and rows[0][0] == "scene_0" and rows[-1][0] == "light_canting_5", \
+            f"{mac} 期望 51 槽位，实际 {len(rows)}"
     return block.rstrip("\n")
 
 
 def watch_entities(panels_block):
-    """生成 state 触发器的实体白名单（49 槽位去重 + 居家模式(场景) + 天气 + 4 台空调辅助开关/室内湿度）"""
+    """生成 state 触发器的实体白名单（51 槽位去重 + 居家模式(场景) + 天气 + 4 台空调辅助开关/室内湿度）"""
     rows = re.findall(r"^          - \[\w+, \"[^\"]*\", \"([^\"]*)\"\]", panels_block, re.M)
     ents = sorted({e for e in rows if e})
     for e in ents:
@@ -67,12 +67,12 @@ def watch_entities(panels_block):
 def make_header(ents):
     ent_lines = "\n".join(f"          - {e}" for e in ents)
     return f"""# ==========================================================
-# HCP 方案 A — 按设备下发 49 槽位实体状态（自动生成，勿手改生成区）
+# HCP 方案 A — 按设备下发 51 槽位实体状态（自动生成，勿手改生成区）
 #   部署：与 hcp_config_push.yaml 一同放进 HA 的 automations/ 目录
 #   生成源：ha/hcp_config_push.yaml · 脚本：tools/gen_state_push.py
 #   ★ 迁移 HPH 全套状态联动配色：关灰 / 开橙 / 窗帘黄紫 / 空调灰蓝橙 / 场景高亮
 #   ★ 不改配置、不刷机：实体变化实时调用 esphome.<设备>_set_panel_states / _set_panel_weather
-#   ★ 状态编码（每槽位 1 字符，共 49）：
+#   ★ 状态编码（每槽位 1 字符，共 51）：
 #       '-' 未绑定 / '0' 关或未知 / '1' 开
 #       'C' 空调制冷 / 'H' 空调制热 / 'A' 空调其他模式
 #   ★ 只用 state 触发器白名单 + 目标存在/在线/变化三重检查，杜绝自激风暴
@@ -80,7 +80,7 @@ def make_header(ents):
 automation:
   - id: hcp_state_push
     alias: "HCP: 按设备下发实体状态（状态联动配色）"
-    description: "把 49 槽位关联实体的当前状态编码下发到面板，驱动 HPH 全套状态配色"
+    description: "把 51 槽位关联实体的当前状态编码下发到面板，驱动 HPH 全套状态配色"
     mode: restart
     triggers:
       - trigger: state
@@ -235,7 +235,7 @@ def main():
     panels = extract_panels(args.src)
     ents = watch_entities(panels)
     io.open(args.out, "w", encoding="utf-8").write(make_header(ents) + panels + "\n" + BODY)
-    print(f"OK: {args.out} (4 panels x 49 slots, {len(ents)} state triggers)")
+    print(f"OK: {args.out} (4 panels x 51 slots, {len(ents)} state triggers)")
 
 
 if __name__ == "__main__":

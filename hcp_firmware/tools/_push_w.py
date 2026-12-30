@@ -28,7 +28,8 @@ def main():
     os.makedirs(BK, exist_ok=True)
     # 1) 备份 W 现有文件
     for name in ('ha-control-panel.yaml', 'ha-control-panel-release.yaml'):
-        backup(name, W)
+        if os.path.exists(os.path.join(W, name)):
+            backup(name, W)
     for fn in os.listdir(os.path.join(W, 'ha_control_panel/ui_ha_control_panel')):
         backup('ha_control_panel/ui_ha_control_panel/' + fn, W)
     for fn in os.listdir(os.path.join(W, 'ha_control_panel/include')):
@@ -38,6 +39,8 @@ def main():
     # 2) 生成主配置/发行版
     for name in ('ha-control-panel.yaml', 'ha-control-panel-release.yaml'):
         src = os.path.join(ROOT, name)
+        if not os.path.exists(src):
+            continue
         t = prefix_cfg(io.open(src, encoding='utf-8').read())
         # 自检：不应残留未加前缀的相对 include
         import re

@@ -15,16 +15,14 @@ lvgl:
             pad_all: 0
             scrollable: false
             scrollbar_mode: "OFF"
-            bg_opa: 80%
+            bg_opa: 0%
             x: 16
             y: 8
             width: 56
             height: 40
-            bg_color: 0x1B3A5E
-            border_width: 1
-            border_color: 0x34557A
+            border_width: 0
             outline_width: 0
-            radius: 5
+            radius: 0
             on_press:
               - lvgl.page.show: home_page
             widgets:
@@ -45,7 +43,7 @@ lvgl:
             x: 21
             y: 52
             text_font: ui_font_small
-            text_color: 0x8FB6E6
+            text_color: 0x8AA6C8
         - obj:
             pad_all: 0
             scrollable: false
@@ -95,7 +93,7 @@ lvgl:
                         align: LEFT_MID
                         x: 15
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
                     - label:
                         text: "显示与亮度"
@@ -103,7 +101,7 @@ lvgl:
                         x: 50
                         y: -12
                         text_font: ui_font_song_sm
-                        text_color: 0xEAF2FF
+                        text_color: 0xFFFFFF
                     - label:
                         text: "亮度 · 夜间模式"
                         align: LEFT_MID
@@ -112,13 +110,13 @@ lvgl:
                         width: 280
                         long_mode: CLIP
                         text_font: ui_font_small
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
                     - label:
                         text: "\U000F0142"
                         align: RIGHT_MID
                         x: -12
                         text_font: mdi_icons_24
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
                         opa: 85%
               - button:
                   pad_all: 0
@@ -154,7 +152,7 @@ lvgl:
                         align: LEFT_MID
                         x: 15
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
                     - label:
                         text: "待机与屏保"
@@ -162,7 +160,7 @@ lvgl:
                         x: 50
                         y: -12
                         text_font: ui_font_song_sm
-                        text_color: 0xEAF2FF
+                        text_color: 0xFFFFFF
                     - label:
                         text: "屏保 · 唤醒 · 24小时制"
                         align: LEFT_MID
@@ -171,13 +169,13 @@ lvgl:
                         width: 280
                         long_mode: CLIP
                         text_font: ui_font_small
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
                     - label:
                         text: "\U000F0142"
                         align: RIGHT_MID
                         x: -12
                         text_font: mdi_icons_24
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
                         opa: 85%
               - button:
                   pad_all: 0
@@ -213,7 +211,7 @@ lvgl:
                         align: LEFT_MID
                         x: 15
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
                     - label:
                         text: "个性化"
@@ -221,7 +219,7 @@ lvgl:
                         x: 50
                         y: -12
                         text_font: ui_font_song_sm
-                        text_color: 0xEAF2FF
+                        text_color: 0xFFFFFF
                     - label:
                         text: "主题 · 壁纸"
                         align: LEFT_MID
@@ -230,20 +228,20 @@ lvgl:
                         width: 280
                         long_mode: CLIP
                         text_font: ui_font_small
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
                     - label:
                         text: "\U000F0142"
                         align: RIGHT_MID
                         x: -12
                         text_font: mdi_icons_24
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
                         opa: 85%
         - label:
             text: "系统"
             x: 21
             y: 244
             text_font: ui_font_small
-            text_color: 0x8FB6E6
+            text_color: 0x8AA6C8
         - obj:
             pad_all: 0
             scrollable: false
@@ -293,7 +291,7 @@ lvgl:
                         align: LEFT_MID
                         x: 15
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
                     - label:
                         text: "声音"
@@ -301,7 +299,7 @@ lvgl:
                         x: 50
                         y: -12
                         text_font: ui_font_song_sm
-                        text_color: 0xEAF2FF
+                        text_color: 0xFFFFFF
                     - label:
                         text: "音量 · 触摸音 · 提示音"
                         align: LEFT_MID
@@ -310,13 +308,13 @@ lvgl:
                         width: 280
                         long_mode: CLIP
                         text_font: ui_font_small
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
                     - label:
                         text: "\U000F0142"
                         align: RIGHT_MID
                         x: -12
                         text_font: mdi_icons_24
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
                         opa: 85%
               - button:
                   pad_all: 0
@@ -352,7 +350,7 @@ lvgl:
                         align: LEFT_MID
                         x: 15
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
                     - label:
                         text: "系统信息"
@@ -360,22 +358,22 @@ lvgl:
                         x: 50
                         y: -12
                         text_font: ui_font_song_sm
-                        text_color: 0xEAF2FF
+                        text_color: 0xFFFFFF
                     - label:
-                        text: "设备 · 网络 · 固件 · 硬件"
+                        text: "设备 · 网络 · 硬件"
                         align: LEFT_MID
                         x: 50
                         y: 8
                         width: 280
                         long_mode: CLIP
                         text_font: ui_font_small
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
                     - label:
                         text: "\U000F0142"
                         align: RIGHT_MID
                         x: -12
                         text_font: mdi_icons_24
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
                         opa: 85%
         - button:
             id: settings_save_btn
@@ -404,7 +402,7 @@ lvgl:
             y: 378
             text: "Designed & Developed by Lambilly from Fujian Putian @ 2026"
             text_font: ui_font_small
-            text_color: 0x6B8DB3
+            text_color: 0x8AA6C8
         - label:
             id: tb_time_settings
             align: TOP_RIGHT
@@ -412,7 +410,7 @@ lvgl:
             y: 16
             text: "20:58"
             text_font: ui_font_song_sm
-            text_color: 0xBFD4EA
+            text_color: 0xFFFFFF
     - id: settings_display
       bg_color: 0x0A0F18
       bg_opa: 0%   # 透出 bottom_layer 全局壁纸（所有页面共用）
@@ -439,16 +437,14 @@ lvgl:
             pad_all: 0
             scrollable: false
             scrollbar_mode: "OFF"
-            bg_opa: 80%
+            bg_opa: 0%
             x: 16
             y: 8
             width: 56
             height: 40
-            bg_color: 0x1B3A5E
-            border_width: 1
-            border_color: 0x34557A
+            border_width: 0
             outline_width: 0
-            radius: 5
+            radius: 0
             on_press:
               - lvgl.page.show: settings_page
             widgets:
@@ -469,7 +465,7 @@ lvgl:
             x: 21
             y: 52
             text_font: ui_font_small
-            text_color: 0x8FB6E6
+            text_color: 0x8AA6C8
         - obj:
             pad_all: 0
             scrollable: false
@@ -503,14 +499,14 @@ lvgl:
                   x: 15
                   y: 18
                   text_font: mdi_icons_20
-                  text_color: 0xBFE0FF
+                  text_color: 0xFFFFFF
                   opa: 85%
               - label:
                   text: "屏幕亮度"
                   x: 50
                   y: 15
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - obj:
                   pad_all: 0
                   scrollable: false
@@ -601,14 +597,14 @@ lvgl:
                   x: 15
                   y: 18
                   text_font: mdi_icons_20
-                  text_color: 0xBFE0FF
+                  text_color: 0xFFFFFF
                   opa: 85%
               - label:
                   text: "卡片透明度"
                   x: 50
                   y: 15
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - obj:
                   pad_all: 0
                   scrollable: false
@@ -693,7 +689,7 @@ lvgl:
                   align: LEFT_MID
                   x: 15
                   text_font: mdi_icons_20
-                  text_color: 0xBFE0FF
+                  text_color: 0xFFFFFF
                   opa: 85%
               - label:
                   text: "夜间模式"
@@ -701,16 +697,16 @@ lvgl:
                   x: 50
                   y: -11
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - label:
-                  text: "手动降亮至 50%"
+                  text: "手动降亮至 75%"
                   align: LEFT_MID
                   x: 50
                   y: 12
                   width: 300
                   long_mode: CLIP
                   text_font: ui_font_small
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - button:
                   pad_all: 0
                   scrollable: false
@@ -779,7 +775,7 @@ lvgl:
                   align: LEFT_MID
                   x: 15
                   text_font: mdi_icons_20
-                  text_color: 0xBFE0FF
+                  text_color: 0xFFFFFF
                   opa: 85%
               - label:
                   text: "自动夜间模式"
@@ -787,7 +783,7 @@ lvgl:
                   x: 50
                   y: -11
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - label:
                   text: "22:00–6:00 按系统时间生效"
                   align: LEFT_MID
@@ -796,7 +792,7 @@ lvgl:
                   width: 300
                   long_mode: CLIP
                   text_font: ui_font_small
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - button:
                   pad_all: 0
                   scrollable: false
@@ -839,7 +835,7 @@ lvgl:
             y: 16
             text: "20:58"
             text_font: ui_font_song_sm
-            text_color: 0xBFD4EA
+            text_color: 0xFFFFFF
     - id: settings_standby
       bg_color: 0x0A0F18
       bg_opa: 0%   # 透出 bottom_layer 全局壁纸（所有页面共用）
@@ -861,7 +857,7 @@ lvgl:
               bool sel = (i == id(hcp_standby_style));
               lv_obj_set_style_bg_color(b[i], lv_color_hex(sel ? hcp_pal::pal(id(hcp_theme)).sel : hcp_pal::pal(id(hcp_theme)).unsel), 0);
               lv_obj_set_style_bg_opa(b[i], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-              lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+              lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
             }
         - lambda: |-
             lv_obj_t *b[4] = {id(std_time_opt_0), id(std_time_opt_1), id(std_time_opt_2), id(std_time_opt_3)};
@@ -876,36 +872,30 @@ lvgl:
               bool sel = (i == 0 ? v == 60 : (i == 1 ? v == 180 : (i == 2 ? v == 300 : (v >= 3600))));
               lv_obj_set_style_bg_color(b[i], lv_color_hex(sel ? hcp_pal::pal(id(hcp_theme)).sel : hcp_pal::pal(id(hcp_theme)).unsel), 0);
               lv_obj_set_style_bg_opa(b[i], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-              lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+              lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
             }
         - lambda: |-
             lv_obj_t *b[2] = {id(std_wake_opt_0), id(std_wake_opt_1)};
             lv_obj_t *l[2] = {id(std_wake_lbl_0), id(std_wake_lbl_1)};
             bool sel[2] = {id(hcp_wake_touch), id(hcp_wake_voice)};
-            for (int i = 0; i < 2; i++) {
+            for (int i = 0; i < 3; i++) {
               lv_obj_set_style_bg_color(b[i], lv_color_hex(sel[i] ? hcp_pal::pal(id(hcp_theme)).sel : hcp_pal::pal(id(hcp_theme)).unsel), 0);
-              lv_obj_set_style_text_color(l[i], lv_color_hex(sel[i] ? 0xFFFFFF : 0x93A9C4), 0);
+              lv_obj_set_style_text_color(l[i], lv_color_hex(sel[i] ? 0xFFFFFF : 0x8AA6C8), 0);
+              lv_obj_set_style_opa(b[i], LV_OPA_COVER, 0);
             }
-            // 人体唤醒：本板无 PIR/人体传感器，置灰且不可点
-            lv_obj_set_style_bg_color(id(std_wake_opt_2), lv_color_hex(0x0C1420), 0);
-            lv_obj_set_style_border_color(id(std_wake_opt_2), lv_color_hex(0x1C2A3C), 0);
-            lv_obj_set_style_text_color(id(std_wake_lbl_2), lv_color_hex(0x4C5C70), 0);
-            lv_obj_set_style_opa(id(std_wake_opt_2), (lv_opa_t) (45 * 255 / 100), 0);
       widgets:
         - button:
             pad_all: 0
             scrollable: false
             scrollbar_mode: "OFF"
-            bg_opa: 80%
+            bg_opa: 0%
             x: 16
             y: 8
             width: 56
             height: 40
-            bg_color: 0x1B3A5E
-            border_width: 1
-            border_color: 0x34557A
+            border_width: 0
             outline_width: 0
-            radius: 5
+            radius: 0
             on_press:
               - lvgl.page.show: settings_page
             widgets:
@@ -926,7 +916,7 @@ lvgl:
             x: 21
             y: 52
             text_font: ui_font_small
-            text_color: 0x8FB6E6
+            text_color: 0x8AA6C8
         - obj:
             pad_all: 0
             scrollable: false
@@ -960,7 +950,7 @@ lvgl:
                   align: LEFT_MID
                   x: 15
                   text_font: mdi_icons_20
-                  text_color: 0xBFE0FF
+                  text_color: 0xFFFFFF
                   opa: 85%
               - label:
                   text: "待机屏保"
@@ -968,7 +958,7 @@ lvgl:
                   x: 50
                   y: -11
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - label:
                   text: "无操作超时后自动进入"
                   align: LEFT_MID
@@ -977,7 +967,7 @@ lvgl:
                   width: 300
                   long_mode: CLIP
                   text_font: ui_font_small
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - button:
                   pad_all: 0
                   scrollable: false
@@ -1047,7 +1037,7 @@ lvgl:
                   align: LEFT_MID
                   x: 15
                   text_font: mdi_icons_20
-                  text_color: 0xBFE0FF
+                  text_color: 0xFFFFFF
                   opa: 85%
               - label:
                   text: "24 小时制"
@@ -1055,7 +1045,7 @@ lvgl:
                   x: 50
                   y: -11
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - label:
                   text: "关闭则使用 12 小时制"
                   align: LEFT_MID
@@ -1064,7 +1054,7 @@ lvgl:
                   width: 300
                   long_mode: CLIP
                   text_font: ui_font_small
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - button:
                   pad_all: 0
                   scrollable: false
@@ -1122,9 +1112,9 @@ lvgl:
                   bg_opa: cover
                   id: std_style_opt_0
                   x: 6
-                  y: 7
+                  y: 12
                   width: 140
-                  height: 46
+                  height: 36
                   bg_color: 0x0F2038
                   border_width: 1
                   border_color: 0x223049
@@ -1139,7 +1129,7 @@ lvgl:
                           bool sel = (i == 0);
                           lv_obj_set_style_bg_color(b[i], lv_color_hex(sel ? hcp_pal::pal(id(hcp_theme)).sel : hcp_pal::pal(id(hcp_theme)).unsel), 0);
                           lv_obj_set_style_bg_opa(b[i], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-                          lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+                          lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
                         }
                   widgets:
                     - label:
@@ -1147,7 +1137,7 @@ lvgl:
                         text: "环境"
                         align: CENTER
                         text_font: ui_font_song_sm
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
               - button:
                   pad_all: 0
                   scrollable: false
@@ -1155,9 +1145,9 @@ lvgl:
                   bg_opa: cover
                   id: std_style_opt_1
                   x: 152
-                  y: 7
+                  y: 12
                   width: 140
-                  height: 46
+                  height: 36
                   bg_color: 0x0F2038
                   border_width: 1
                   border_color: 0x223049
@@ -1172,7 +1162,7 @@ lvgl:
                           bool sel = (i == 1);
                           lv_obj_set_style_bg_color(b[i], lv_color_hex(sel ? hcp_pal::pal(id(hcp_theme)).sel : hcp_pal::pal(id(hcp_theme)).unsel), 0);
                           lv_obj_set_style_bg_opa(b[i], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-                          lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+                          lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
                         }
                   widgets:
                     - label:
@@ -1180,7 +1170,7 @@ lvgl:
                         text: "时钟"
                         align: CENTER
                         text_font: ui_font_song_sm
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
               - button:
                   pad_all: 0
                   scrollable: false
@@ -1188,9 +1178,9 @@ lvgl:
                   bg_opa: cover
                   id: std_style_opt_2
                   x: 298
-                  y: 7
+                  y: 12
                   width: 140
-                  height: 46
+                  height: 36
                   bg_color: 0x0F2038
                   border_width: 1
                   border_color: 0x223049
@@ -1205,7 +1195,7 @@ lvgl:
                           bool sel = (i == 2);
                           lv_obj_set_style_bg_color(b[i], lv_color_hex(sel ? hcp_pal::pal(id(hcp_theme)).sel : hcp_pal::pal(id(hcp_theme)).unsel), 0);
                           lv_obj_set_style_bg_opa(b[i], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-                          lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+                          lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
                         }
                   widgets:
                     - label:
@@ -1213,13 +1203,13 @@ lvgl:
                         text: "背景图"
                         align: CENTER
                         text_font: ui_font_song_sm
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
         - label:
             text: "熄屏超时"
             x: 21
             y: 282
             text_font: ui_font_small
-            text_color: 0x8FB6E6
+            text_color: 0x8AA6C8
         - obj:
             pad_all: 0
             scrollable: false
@@ -1242,9 +1232,9 @@ lvgl:
                   bg_opa: cover
                   id: std_time_opt_0
                   x: 7
-                  y: 7
+                  y: 12
                   width: 103
-                  height: 46
+                  height: 36
                   bg_color: 0x0F2038
                   border_width: 1
                   border_color: 0x223049
@@ -1259,7 +1249,7 @@ lvgl:
                           bool sel = (i == 0);
                           lv_obj_set_style_bg_color(b[i], lv_color_hex(sel ? hcp_pal::pal(id(hcp_theme)).sel : hcp_pal::pal(id(hcp_theme)).unsel), 0);
                           lv_obj_set_style_bg_opa(b[i], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-                          lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+                          lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
                         }
                   widgets:
                     - label:
@@ -1267,7 +1257,7 @@ lvgl:
                         text: "1分钟"
                         align: CENTER
                         text_font: ui_font_song_sm
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
               - button:
                   pad_all: 0
                   scrollable: false
@@ -1275,9 +1265,9 @@ lvgl:
                   bg_opa: cover
                   id: std_time_opt_1
                   x: 116
-                  y: 7
+                  y: 12
                   width: 103
-                  height: 46
+                  height: 36
                   bg_color: 0x0F2038
                   border_width: 1
                   border_color: 0x223049
@@ -1292,7 +1282,7 @@ lvgl:
                           bool sel = (i == 1);
                           lv_obj_set_style_bg_color(b[i], lv_color_hex(sel ? hcp_pal::pal(id(hcp_theme)).sel : hcp_pal::pal(id(hcp_theme)).unsel), 0);
                           lv_obj_set_style_bg_opa(b[i], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-                          lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+                          lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
                         }
                   widgets:
                     - label:
@@ -1300,7 +1290,7 @@ lvgl:
                         text: "3分钟"
                         align: CENTER
                         text_font: ui_font_song_sm
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
               - button:
                   pad_all: 0
                   scrollable: false
@@ -1308,9 +1298,9 @@ lvgl:
                   bg_opa: cover
                   id: std_time_opt_2
                   x: 225
-                  y: 7
+                  y: 12
                   width: 103
-                  height: 46
+                  height: 36
                   bg_color: 0x0F2038
                   border_width: 1
                   border_color: 0x223049
@@ -1325,7 +1315,7 @@ lvgl:
                           bool sel = (i == 2);
                           lv_obj_set_style_bg_color(b[i], lv_color_hex(sel ? hcp_pal::pal(id(hcp_theme)).sel : hcp_pal::pal(id(hcp_theme)).unsel), 0);
                           lv_obj_set_style_bg_opa(b[i], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-                          lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+                          lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
                         }
                   widgets:
                     - label:
@@ -1333,7 +1323,7 @@ lvgl:
                         text: "5分钟"
                         align: CENTER
                         text_font: ui_font_song_sm
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
               - button:
                   pad_all: 0
                   scrollable: false
@@ -1341,9 +1331,9 @@ lvgl:
                   bg_opa: cover
                   id: std_time_opt_3
                   x: 334
-                  y: 7
+                  y: 12
                   width: 103
-                  height: 46
+                  height: 36
                   bg_color: 0x0F2038
                   border_width: 1
                   border_color: 0x223049
@@ -1358,7 +1348,7 @@ lvgl:
                           bool sel = (i == 3);
                           lv_obj_set_style_bg_color(b[i], lv_color_hex(sel ? hcp_pal::pal(id(hcp_theme)).sel : hcp_pal::pal(id(hcp_theme)).unsel), 0);
                           lv_obj_set_style_bg_opa(b[i], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-                          lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+                          lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
                         }
                   widgets:
                     - label:
@@ -1366,13 +1356,13 @@ lvgl:
                         text: "从不"
                         align: CENTER
                         text_font: ui_font_song_sm
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
         - label:
             text: "唤醒方式（可多选）"
             x: 21
             y: 372
             text_font: ui_font_small
-            text_color: 0x8FB6E6
+            text_color: 0x8AA6C8
         - obj:
             pad_all: 0
             scrollable: false
@@ -1395,9 +1385,9 @@ lvgl:
                   bg_opa: cover
                   id: std_wake_opt_0
                   x: 6
-                  y: 7
-                  width: 140
-                  height: 46
+                  y: 12
+                  width: 214
+                  height: 36
                   bg_color: 0x0F2038
                   border_width: 1
                   border_color: 0x223049
@@ -1409,24 +1399,24 @@ lvgl:
                         bool on = id(hcp_wake_touch);
                         lv_obj_set_style_bg_color(id(std_wake_opt_0), lv_color_hex(on ? hcp_pal::pal(id(hcp_theme)).sel : hcp_pal::pal(id(hcp_theme)).unsel), 0);
                         lv_obj_set_style_bg_opa(id(std_wake_opt_0), (lv_opa_t) (on ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-                        lv_obj_set_style_text_color(id(std_wake_lbl_0), lv_color_hex(on ? 0xFFFFFF : 0x93A9C4), 0);
+                        lv_obj_set_style_text_color(id(std_wake_lbl_0), lv_color_hex(on ? 0xFFFFFF : 0x8AA6C8), 0);
                   widgets:
                     - label:
                         id: std_wake_lbl_0
                         text: "触摸"
                         align: CENTER
                         text_font: ui_font_song_sm
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
               - button:
                   pad_all: 0
                   scrollable: false
                   scrollbar_mode: "OFF"
                   bg_opa: cover
                   id: std_wake_opt_1
-                  x: 152
-                  y: 7
-                  width: 140
-                  height: 46
+                  x: 226
+                  y: 12
+                  width: 214
+                  height: 36
                   bg_color: 0x0F2038
                   border_width: 1
                   border_color: 0x223049
@@ -1438,37 +1428,14 @@ lvgl:
                         bool on = id(hcp_wake_voice);
                         lv_obj_set_style_bg_color(id(std_wake_opt_1), lv_color_hex(on ? hcp_pal::pal(id(hcp_theme)).sel : hcp_pal::pal(id(hcp_theme)).unsel), 0);
                         lv_obj_set_style_bg_opa(id(std_wake_opt_1), (lv_opa_t) (on ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-                        lv_obj_set_style_text_color(id(std_wake_lbl_1), lv_color_hex(on ? 0xFFFFFF : 0x93A9C4), 0);
+                        lv_obj_set_style_text_color(id(std_wake_lbl_1), lv_color_hex(on ? 0xFFFFFF : 0x8AA6C8), 0);
                   widgets:
                     - label:
                         id: std_wake_lbl_1
                         text: "语音"
                         align: CENTER
                         text_font: ui_font_song_sm
-                        text_color: 0x93A9C4
-              - button:
-                  pad_all: 0
-                  scrollable: false
-                  scrollbar_mode: "OFF"
-                  bg_opa: cover
-                  id: std_wake_opt_2
-                  x: 298
-                  y: 7
-                  width: 140
-                  height: 46
-                  bg_color: 0x0C1420
-                  border_width: 1
-                  border_color: 0x1C2A3C
-                  outline_width: 0
-                  radius: 4
-                  opa: 45%
-                  widgets:
-                    - label:
-                        id: std_wake_lbl_2
-                        text: "人体"
-                        align: CENTER
-                        text_font: ui_font_song_sm
-                        text_color: 0x4C5C70
+                        text_color: 0x8AA6C8
         - label:
             id: tb_time_settings_standby
             align: TOP_RIGHT
@@ -1476,7 +1443,7 @@ lvgl:
             y: 16
             text: "20:58"
             text_font: ui_font_song_sm
-            text_color: 0xBFD4EA
+            text_color: 0xFFFFFF
 
     - id: settings_sound
       bg_color: 0x0A0F18
@@ -1513,16 +1480,14 @@ lvgl:
             pad_all: 0
             scrollable: false
             scrollbar_mode: "OFF"
-            bg_opa: 80%
+            bg_opa: 0%
             x: 16
             y: 8
             width: 56
             height: 40
-            bg_color: 0x1B3A5E
-            border_width: 1
-            border_color: 0x34557A
+            border_width: 0
             outline_width: 0
-            radius: 5
+            radius: 0
             on_press:
               - lvgl.page.show: settings_page
             widgets:
@@ -1543,7 +1508,7 @@ lvgl:
             x: 21
             y: 52
             text_font: ui_font_small
-            text_color: 0x8FB6E6
+            text_color: 0x8AA6C8
         - obj:
             pad_all: 0
             scrollable: false
@@ -1577,14 +1542,14 @@ lvgl:
                   x: 15
                   y: 18
                   text_font: mdi_icons_20
-                  text_color: 0xBFE0FF
+                  text_color: 0xFFFFFF
                   opa: 85%
               - label:
                   text: "系统音量"
                   x: 50
                   y: 15
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - button:
                   pad_all: 0
                   scrollable: false
@@ -1656,7 +1621,7 @@ lvgl:
             x: 21
             y: 183
             text_font: ui_font_small
-            text_color: 0x8FB6E6
+            text_color: 0x8AA6C8
         - obj:
             pad_all: 0
             scrollable: false
@@ -1690,7 +1655,7 @@ lvgl:
                   align: LEFT_MID
                   x: 15
                   text_font: mdi_icons_20
-                  text_color: 0xBFE0FF
+                  text_color: 0xFFFFFF
                   opa: 85%
               - label:
                   text: "触摸反馈音"
@@ -1698,7 +1663,7 @@ lvgl:
                   x: 50
                   y: 0
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - button:
                   pad_all: 0
                   scrollable: false
@@ -1767,7 +1732,7 @@ lvgl:
                   align: LEFT_MID
                   x: 15
                   text_font: mdi_icons_20
-                  text_color: 0xBFE0FF
+                  text_color: 0xFFFFFF
                   opa: 85%
               - label:
                   text: "语音识别提示音"
@@ -1775,7 +1740,7 @@ lvgl:
                   x: 50
                   y: 0
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - button:
                   pad_all: 0
                   scrollable: false
@@ -1843,14 +1808,14 @@ lvgl:
                         text: "\U000F05CB"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "ASR CMD"
                   align: LEFT_MID
                   x: 50
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - label:
                   id: sys_asr_cmd
                   text: "等待语音指令"
@@ -1868,7 +1833,7 @@ lvgl:
             y: 16
             text: "20:58"
             text_font: ui_font_song_sm
-            text_color: 0xBFD4EA
+            text_color: 0xFFFFFF
     - id: settings_personal
       bg_color: 0x0A0F18
       bg_opa: 0%   # 透出 bottom_layer 全局壁纸（所有页面共用）
@@ -1876,35 +1841,33 @@ lvgl:
       on_load:
         - lambda: id(hcp_current_page) = 9;
         - lambda: |-
-            lv_obj_t *b[4] = {id(wp_btn_0), id(wp_btn_1), id(wp_btn_2), id(wp_btn_3)};
-            for (int i = 0; i < 4; i++) lv_obj_set_style_border_color(b[i], lv_color_hex(id(hcp_wallpaper) == i ? hcp_pal::pal(id(hcp_theme)).accent : hcp_pal::pal(id(hcp_theme)).edge), 0);
+            lv_obj_t *b[6] = {id(wp_btn_0), id(wp_btn_1), id(wp_btn_2), id(wp_btn_3), id(wp_btn_4), id(wp_btn_5)};
+            for (int i = 0; i < 6; i++) lv_obj_set_style_border_color(b[i], lv_color_hex(id(hcp_wallpaper) == i ? hcp_pal::pal(id(hcp_theme)).accent : hcp_pal::pal(id(hcp_theme)).edge), 0);
         - lambda: |-
             int th = id(hcp_theme);
-            if (th < 0 || th > 3) th = 0;
+            if (th < 0 || th > 5) th = 0;
             const auto &tp = hcp_pal::pal(th);
-            lv_obj_t *b[4] = {id(per_theme_opt_0), id(per_theme_opt_1), id(per_theme_opt_2), id(per_theme_opt_3)};
-            lv_obj_t *l[4] = {id(per_theme_lbl_0), id(per_theme_lbl_1), id(per_theme_lbl_2), id(per_theme_lbl_3)};
-            for (int i = 0; i < 4; i++) {
+            lv_obj_t *b[6] = {id(per_theme_opt_0), id(per_theme_opt_1), id(per_theme_opt_2), id(per_theme_opt_3), id(per_theme_opt_4), id(per_theme_opt_5)};
+            lv_obj_t *l[6] = {id(per_theme_lbl_0), id(per_theme_lbl_1), id(per_theme_lbl_2), id(per_theme_lbl_3), id(per_theme_lbl_4), id(per_theme_lbl_5)};
+            for (int i = 0; i < 6; i++) {
               bool sel = (i == th);
               lv_obj_set_style_bg_color(b[i], lv_color_hex(sel ? tp.sel : tp.unsel), 0);
               lv_obj_set_style_bg_opa(b[i], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-              lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+              lv_obj_set_style_text_color(l[i], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
             }
       widgets:
         - button:
             pad_all: 0
             scrollable: false
             scrollbar_mode: "OFF"
-            bg_opa: 80%
+            bg_opa: 0%
             x: 16
             y: 8
             width: 56
             height: 40
-            bg_color: 0x1B3A5E
-            border_width: 1
-            border_color: 0x34557A
+            border_width: 0
             outline_width: 0
-            radius: 5
+            radius: 0
             on_press:
               - lvgl.page.show: settings_page
             widgets:
@@ -1925,7 +1888,7 @@ lvgl:
             x: 21
             y: 52
             text_font: ui_font_small
-            text_color: 0x8FB6E6
+            text_color: 0x8AA6C8
         - obj:
             pad_all: 0
             scrollable: false
@@ -1949,7 +1912,7 @@ lvgl:
                   id: per_theme_opt_0
                   x: 7
                   y: 7
-                  width: 103
+                  width: 67
                   height: 46
                   bg_color: 0x0F2038
                   border_width: 1
@@ -1961,13 +1924,13 @@ lvgl:
                         id(hcp_theme) = 0;
                         int th = id(hcp_theme);
                         const auto &tp = hcp_pal::pal(th);
-                        lv_obj_t *b[4] = {id(per_theme_opt_0), id(per_theme_opt_1), id(per_theme_opt_2), id(per_theme_opt_3)};
-                        lv_obj_t *l[4] = {id(per_theme_lbl_0), id(per_theme_lbl_1), id(per_theme_lbl_2), id(per_theme_lbl_3)};
-                        for (int k = 0; k < 4; k++) {
+                        lv_obj_t *b[6] = {id(per_theme_opt_0), id(per_theme_opt_1), id(per_theme_opt_2), id(per_theme_opt_3), id(per_theme_opt_4), id(per_theme_opt_5)};
+                        lv_obj_t *l[6] = {id(per_theme_lbl_0), id(per_theme_lbl_1), id(per_theme_lbl_2), id(per_theme_lbl_3), id(per_theme_lbl_4), id(per_theme_lbl_5)};
+                        for (int k = 0; k < 6; k++) {
                           bool sel = (k == th);
                           lv_obj_set_style_bg_color(b[k], lv_color_hex(sel ? tp.sel : tp.unsel), 0);
                           lv_obj_set_style_bg_opa(b[k], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-                          lv_obj_set_style_text_color(l[k], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+                          lv_obj_set_style_text_color(l[k], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
                         }
                         id(hcp_apply_theme).execute();
                   widgets:
@@ -1976,16 +1939,16 @@ lvgl:
                         text: "深蓝"
                         align: CENTER
                         text_font: ui_font_song_sm
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
               - button:
                   pad_all: 0
                   scrollable: false
                   scrollbar_mode: "OFF"
                   bg_opa: cover
                   id: per_theme_opt_1
-                  x: 116
+                  x: 80
                   y: 7
-                  width: 103
+                  width: 67
                   height: 46
                   bg_color: 0x0F2038
                   border_width: 1
@@ -1997,13 +1960,13 @@ lvgl:
                         id(hcp_theme) = 1;
                         int th = id(hcp_theme);
                         const auto &tp = hcp_pal::pal(th);
-                        lv_obj_t *b[4] = {id(per_theme_opt_0), id(per_theme_opt_1), id(per_theme_opt_2), id(per_theme_opt_3)};
-                        lv_obj_t *l[4] = {id(per_theme_lbl_0), id(per_theme_lbl_1), id(per_theme_lbl_2), id(per_theme_lbl_3)};
-                        for (int k = 0; k < 4; k++) {
+                        lv_obj_t *b[6] = {id(per_theme_opt_0), id(per_theme_opt_1), id(per_theme_opt_2), id(per_theme_opt_3), id(per_theme_opt_4), id(per_theme_opt_5)};
+                        lv_obj_t *l[6] = {id(per_theme_lbl_0), id(per_theme_lbl_1), id(per_theme_lbl_2), id(per_theme_lbl_3), id(per_theme_lbl_4), id(per_theme_lbl_5)};
+                        for (int k = 0; k < 6; k++) {
                           bool sel = (k == th);
                           lv_obj_set_style_bg_color(b[k], lv_color_hex(sel ? tp.sel : tp.unsel), 0);
                           lv_obj_set_style_bg_opa(b[k], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-                          lv_obj_set_style_text_color(l[k], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+                          lv_obj_set_style_text_color(l[k], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
                         }
                         id(hcp_apply_theme).execute();
                   widgets:
@@ -2012,16 +1975,16 @@ lvgl:
                         text: "灰黑"
                         align: CENTER
                         text_font: ui_font_song_sm
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
               - button:
                   pad_all: 0
                   scrollable: false
                   scrollbar_mode: "OFF"
                   bg_opa: cover
                   id: per_theme_opt_2
-                  x: 225
+                  x: 153
                   y: 7
-                  width: 103
+                  width: 67
                   height: 46
                   bg_color: 0x0F2038
                   border_width: 1
@@ -2033,13 +1996,13 @@ lvgl:
                         id(hcp_theme) = 2;
                         int th = id(hcp_theme);
                         const auto &tp = hcp_pal::pal(th);
-                        lv_obj_t *b[4] = {id(per_theme_opt_0), id(per_theme_opt_1), id(per_theme_opt_2), id(per_theme_opt_3)};
-                        lv_obj_t *l[4] = {id(per_theme_lbl_0), id(per_theme_lbl_1), id(per_theme_lbl_2), id(per_theme_lbl_3)};
-                        for (int k = 0; k < 4; k++) {
+                        lv_obj_t *b[6] = {id(per_theme_opt_0), id(per_theme_opt_1), id(per_theme_opt_2), id(per_theme_opt_3), id(per_theme_opt_4), id(per_theme_opt_5)};
+                        lv_obj_t *l[6] = {id(per_theme_lbl_0), id(per_theme_lbl_1), id(per_theme_lbl_2), id(per_theme_lbl_3), id(per_theme_lbl_4), id(per_theme_lbl_5)};
+                        for (int k = 0; k < 6; k++) {
                           bool sel = (k == th);
                           lv_obj_set_style_bg_color(b[k], lv_color_hex(sel ? tp.sel : tp.unsel), 0);
                           lv_obj_set_style_bg_opa(b[k], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-                          lv_obj_set_style_text_color(l[k], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+                          lv_obj_set_style_text_color(l[k], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
                         }
                         id(hcp_apply_theme).execute();
                   widgets:
@@ -2048,16 +2011,16 @@ lvgl:
                         text: "墨绿"
                         align: CENTER
                         text_font: ui_font_song_sm
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
               - button:
                   pad_all: 0
                   scrollable: false
                   scrollbar_mode: "OFF"
                   bg_opa: cover
                   id: per_theme_opt_3
-                  x: 334
+                  x: 226
                   y: 7
-                  width: 103
+                  width: 67
                   height: 46
                   bg_color: 0x0F2038
                   border_width: 1
@@ -2069,13 +2032,13 @@ lvgl:
                         id(hcp_theme) = 3;
                         int th = id(hcp_theme);
                         const auto &tp = hcp_pal::pal(th);
-                        lv_obj_t *b[4] = {id(per_theme_opt_0), id(per_theme_opt_1), id(per_theme_opt_2), id(per_theme_opt_3)};
-                        lv_obj_t *l[4] = {id(per_theme_lbl_0), id(per_theme_lbl_1), id(per_theme_lbl_2), id(per_theme_lbl_3)};
-                        for (int k = 0; k < 4; k++) {
+                        lv_obj_t *b[6] = {id(per_theme_opt_0), id(per_theme_opt_1), id(per_theme_opt_2), id(per_theme_opt_3), id(per_theme_opt_4), id(per_theme_opt_5)};
+                        lv_obj_t *l[6] = {id(per_theme_lbl_0), id(per_theme_lbl_1), id(per_theme_lbl_2), id(per_theme_lbl_3), id(per_theme_lbl_4), id(per_theme_lbl_5)};
+                        for (int k = 0; k < 6; k++) {
                           bool sel = (k == th);
                           lv_obj_set_style_bg_color(b[k], lv_color_hex(sel ? tp.sel : tp.unsel), 0);
                           lv_obj_set_style_bg_opa(b[k], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
-                          lv_obj_set_style_text_color(l[k], lv_color_hex(sel ? 0xFFFFFF : 0x93A9C4), 0);
+                          lv_obj_set_style_text_color(l[k], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
                         }
                         id(hcp_apply_theme).execute();
                   widgets:
@@ -2084,19 +2047,91 @@ lvgl:
                         text: "暮紫"
                         align: CENTER
                         text_font: ui_font_song_sm
-                        text_color: 0x93A9C4
+                        text_color: 0x8AA6C8
+              - button:
+                  pad_all: 0
+                  scrollable: false
+                  scrollbar_mode: "OFF"
+                  bg_opa: cover
+                  id: per_theme_opt_4
+                  x: 299
+                  y: 7
+                  width: 67
+                  height: 46
+                  bg_color: 0x0F2038
+                  border_width: 1
+                  border_color: 0x223049
+                  outline_width: 0
+                  radius: 4
+                  on_press:
+                    - lambda: |-
+                        id(hcp_theme) = 4;
+                        int th = id(hcp_theme);
+                        const auto &tp = hcp_pal::pal(th);
+                        lv_obj_t *b[6] = {id(per_theme_opt_0), id(per_theme_opt_1), id(per_theme_opt_2), id(per_theme_opt_3), id(per_theme_opt_4), id(per_theme_opt_5)};
+                        lv_obj_t *l[6] = {id(per_theme_lbl_0), id(per_theme_lbl_1), id(per_theme_lbl_2), id(per_theme_lbl_3), id(per_theme_lbl_4), id(per_theme_lbl_5)};
+                        for (int k = 0; k < 6; k++) {
+                          bool sel = (k == th);
+                          lv_obj_set_style_bg_color(b[k], lv_color_hex(sel ? tp.sel : tp.unsel), 0);
+                          lv_obj_set_style_bg_opa(b[k], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
+                          lv_obj_set_style_text_color(l[k], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
+                        }
+                        id(hcp_apply_theme).execute();
+                  widgets:
+                    - label:
+                        id: per_theme_lbl_4
+                        text: "琥珀"
+                        align: CENTER
+                        text_font: ui_font_song_sm
+                        text_color: 0x8AA6C8
+              - button:
+                  pad_all: 0
+                  scrollable: false
+                  scrollbar_mode: "OFF"
+                  bg_opa: cover
+                  id: per_theme_opt_5
+                  x: 372
+                  y: 7
+                  width: 67
+                  height: 46
+                  bg_color: 0x0F2038
+                  border_width: 1
+                  border_color: 0x223049
+                  outline_width: 0
+                  radius: 4
+                  on_press:
+                    - lambda: |-
+                        id(hcp_theme) = 5;
+                        int th = id(hcp_theme);
+                        const auto &tp = hcp_pal::pal(th);
+                        lv_obj_t *b[6] = {id(per_theme_opt_0), id(per_theme_opt_1), id(per_theme_opt_2), id(per_theme_opt_3), id(per_theme_opt_4), id(per_theme_opt_5)};
+                        lv_obj_t *l[6] = {id(per_theme_lbl_0), id(per_theme_lbl_1), id(per_theme_lbl_2), id(per_theme_lbl_3), id(per_theme_lbl_4), id(per_theme_lbl_5)};
+                        for (int k = 0; k < 6; k++) {
+                          bool sel = (k == th);
+                          lv_obj_set_style_bg_color(b[k], lv_color_hex(sel ? tp.sel : tp.unsel), 0);
+                          lv_obj_set_style_bg_opa(b[k], (lv_opa_t) (sel ? 255 : (255 * id(hcp_card_opa) / 100)), 0);   // R42 激活实色/未激活随卡片透明度
+                          lv_obj_set_style_text_color(l[k], lv_color_hex(sel ? 0xFFFFFF : 0x8AA6C8), 0);
+                        }
+                        id(hcp_apply_theme).execute();
+                  widgets:
+                    - label:
+                        id: per_theme_lbl_5
+                        text: "酒红"
+                        align: CENTER
+                        text_font: ui_font_song_sm
+                        text_color: 0x8AA6C8
         - label:
             text: "壁纸"
             x: 21
             y: 142
             text_font: ui_font_small
-            text_color: 0x8FB6E6
+            text_color: 0x8AA6C8
         - button:
             scrollable: false
             scrollbar_mode: "OFF"
             bg_opa: cover
             id: wp_btn_0
-            x: 85
+            x: 14
             y: 160
             width: 140
             height: 120
@@ -2110,8 +2145,8 @@ lvgl:
             on_press:
               - lambda: |-
                   id(hcp_wallpaper) = 0;
-                  lv_obj_t *b[4] = {id(wp_btn_0), id(wp_btn_1), id(wp_btn_2), id(wp_btn_3)};
-                  for (int i = 0; i < 4; i++) lv_obj_set_style_border_color(b[i], lv_color_hex(id(hcp_wallpaper) == i ? hcp_pal::pal(id(hcp_theme)).accent : hcp_pal::pal(id(hcp_theme)).edge), 0);
+                  lv_obj_t *b[6] = {id(wp_btn_0), id(wp_btn_1), id(wp_btn_2), id(wp_btn_3), id(wp_btn_4), id(wp_btn_5)};
+                  for (int j = 0; j < 6; j++) lv_obj_set_style_border_color(b[j], lv_color_hex(id(hcp_wallpaper) == j ? hcp_pal::pal(id(hcp_theme)).accent : hcp_pal::pal(id(hcp_theme)).edge), 0);
               - script.execute: hcp_apply_wallpaper
             widgets:
               - image:
@@ -2130,7 +2165,7 @@ lvgl:
             scrollbar_mode: "OFF"
             bg_opa: cover
             id: wp_btn_1
-            x: 255
+            x: 170
             y: 160
             width: 140
             height: 120
@@ -2144,8 +2179,8 @@ lvgl:
             on_press:
               - lambda: |-
                   id(hcp_wallpaper) = 1;
-                  lv_obj_t *b[4] = {id(wp_btn_0), id(wp_btn_1), id(wp_btn_2), id(wp_btn_3)};
-                  for (int i = 0; i < 4; i++) lv_obj_set_style_border_color(b[i], lv_color_hex(id(hcp_wallpaper) == i ? hcp_pal::pal(id(hcp_theme)).accent : hcp_pal::pal(id(hcp_theme)).edge), 0);
+                  lv_obj_t *b[6] = {id(wp_btn_0), id(wp_btn_1), id(wp_btn_2), id(wp_btn_3), id(wp_btn_4), id(wp_btn_5)};
+                  for (int j = 0; j < 6; j++) lv_obj_set_style_border_color(b[j], lv_color_hex(id(hcp_wallpaper) == j ? hcp_pal::pal(id(hcp_theme)).accent : hcp_pal::pal(id(hcp_theme)).edge), 0);
               - script.execute: hcp_apply_wallpaper
             widgets:
               - image:
@@ -2164,8 +2199,8 @@ lvgl:
             scrollbar_mode: "OFF"
             bg_opa: cover
             id: wp_btn_2
-            x: 85
-            y: 316
+            x: 326
+            y: 160
             width: 140
             height: 120
             bg_color: 0x142A48
@@ -2178,8 +2213,8 @@ lvgl:
             on_press:
               - lambda: |-
                   id(hcp_wallpaper) = 2;
-                  lv_obj_t *b[4] = {id(wp_btn_0), id(wp_btn_1), id(wp_btn_2), id(wp_btn_3)};
-                  for (int i = 0; i < 4; i++) lv_obj_set_style_border_color(b[i], lv_color_hex(id(hcp_wallpaper) == i ? hcp_pal::pal(id(hcp_theme)).accent : hcp_pal::pal(id(hcp_theme)).edge), 0);
+                  lv_obj_t *b[6] = {id(wp_btn_0), id(wp_btn_1), id(wp_btn_2), id(wp_btn_3), id(wp_btn_4), id(wp_btn_5)};
+                  for (int j = 0; j < 6; j++) lv_obj_set_style_border_color(b[j], lv_color_hex(id(hcp_wallpaper) == j ? hcp_pal::pal(id(hcp_theme)).accent : hcp_pal::pal(id(hcp_theme)).edge), 0);
               - script.execute: hcp_apply_wallpaper
             widgets:
               - image:
@@ -2198,8 +2233,8 @@ lvgl:
             scrollbar_mode: "OFF"
             bg_opa: cover
             id: wp_btn_3
-            x: 255
-            y: 316
+            x: 14
+            y: 296
             width: 140
             height: 120
             bg_color: 0x142A48
@@ -2212,8 +2247,8 @@ lvgl:
             on_press:
               - lambda: |-
                   id(hcp_wallpaper) = 3;
-                  lv_obj_t *b[4] = {id(wp_btn_0), id(wp_btn_1), id(wp_btn_2), id(wp_btn_3)};
-                  for (int i = 0; i < 4; i++) lv_obj_set_style_border_color(b[i], lv_color_hex(id(hcp_wallpaper) == i ? hcp_pal::pal(id(hcp_theme)).accent : hcp_pal::pal(id(hcp_theme)).edge), 0);
+                  lv_obj_t *b[6] = {id(wp_btn_0), id(wp_btn_1), id(wp_btn_2), id(wp_btn_3), id(wp_btn_4), id(wp_btn_5)};
+                  for (int j = 0; j < 6; j++) lv_obj_set_style_border_color(b[j], lv_color_hex(id(hcp_wallpaper) == j ? hcp_pal::pal(id(hcp_theme)).accent : hcp_pal::pal(id(hcp_theme)).edge), 0);
               - script.execute: hcp_apply_wallpaper
             widgets:
               - image:
@@ -2227,6 +2262,74 @@ lvgl:
                   y: -8
                   text_font: ui_font_small
                   text_color: 0xFFFFFF
+        - button:
+            scrollable: false
+            scrollbar_mode: "OFF"
+            bg_opa: cover
+            id: wp_btn_4
+            x: 170
+            y: 296
+            width: 140
+            height: 120
+            bg_color: 0x142A48
+            border_width: 1
+            border_color: 0x34557A
+            outline_width: 0
+            radius: 5
+            pad_all: 0
+            clip_corner: true
+            on_press:
+              - lambda: |-
+                  id(hcp_wallpaper) = 4;
+                  lv_obj_t *b[6] = {id(wp_btn_0), id(wp_btn_1), id(wp_btn_2), id(wp_btn_3), id(wp_btn_4), id(wp_btn_5)};
+                  for (int j = 0; j < 6; j++) lv_obj_set_style_border_color(b[j], lv_color_hex(id(hcp_wallpaper) == j ? hcp_pal::pal(id(hcp_theme)).accent : hcp_pal::pal(id(hcp_theme)).edge), 0);
+              - script.execute: hcp_apply_wallpaper
+            widgets:
+              - image:
+                  src: thumb_night
+                  x: 0
+                  y: 0
+                  clickable: false
+              - label:
+                  text: "夜幕"
+                  align: BOTTOM_MID
+                  y: -8
+                  text_font: ui_font_small
+                  text_color: 0xFFFFFF
+        - button:
+            scrollable: false
+            scrollbar_mode: "OFF"
+            bg_opa: cover
+            id: wp_btn_5
+            x: 326
+            y: 296
+            width: 140
+            height: 120
+            bg_color: 0x142A48
+            border_width: 1
+            border_color: 0x34557A
+            outline_width: 0
+            radius: 5
+            pad_all: 0
+            clip_corner: true
+            on_press:
+              - lambda: |-
+                  id(hcp_wallpaper) = 5;
+                  lv_obj_t *b[6] = {id(wp_btn_0), id(wp_btn_1), id(wp_btn_2), id(wp_btn_3), id(wp_btn_4), id(wp_btn_5)};
+                  for (int j = 0; j < 6; j++) lv_obj_set_style_border_color(b[j], lv_color_hex(id(hcp_wallpaper) == j ? hcp_pal::pal(id(hcp_theme)).accent : hcp_pal::pal(id(hcp_theme)).edge), 0);
+              - script.execute: hcp_apply_wallpaper
+            widgets:
+              - image:
+                  src: thumb_dawn
+                  x: 0
+                  y: 0
+                  clickable: false
+              - label:
+                  text: "黎明"
+                  align: BOTTOM_MID
+                  y: -8
+                  text_font: ui_font_small
+                  text_color: 0xFFFFFF
         - label:
             id: tb_time_settings_personal
             align: TOP_RIGHT
@@ -2234,7 +2337,7 @@ lvgl:
             y: 16
             text: "20:58"
             text_font: ui_font_song_sm
-            text_color: 0xBFD4EA
+            text_color: 0xFFFFFF
 
     - id: settings_system
       bg_color: 0x0A0F18
@@ -2242,6 +2345,7 @@ lvgl:
       scrollbar_mode: "OFF"
       on_load:
         - lambda: id(hcp_current_page) = 10;
+        - lambda: lv_obj_set_hidden(id(reset_confirm_ov), true);
         - lvgl.label.update:
             id: sys_ip
             text: !lambda |-
@@ -2278,16 +2382,14 @@ lvgl:
             pad_all: 0
             scrollable: false
             scrollbar_mode: "OFF"
-            bg_opa: 80%
+            bg_opa: 0%
             x: 16
             y: 8
             width: 56
             height: 40
-            bg_color: 0x1B3A5E
-            border_width: 1
-            border_color: 0x34557A
+            border_width: 0
             outline_width: 0
-            radius: 5
+            radius: 0
             on_press:
               - lvgl.page.show: settings_page
             widgets:
@@ -2308,7 +2410,7 @@ lvgl:
             x: 21
             y: 52
             text_font: ui_font_small
-            text_color: 0x8FB6E6
+            text_color: 0x8AA6C8
         - obj:
             pad_all: 0
             scrollable: false
@@ -2341,7 +2443,7 @@ lvgl:
                         text: "\U000F0004"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "设备名称"
@@ -2349,7 +2451,7 @@ lvgl:
                   x: 50
                   y: -36
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_dev_name
                   text: "HA控制面板"
@@ -2357,7 +2459,7 @@ lvgl:
                   x: -16
                   y: -36
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - obj:
                   align: LEFT_MID
                   x: 10
@@ -2375,7 +2477,7 @@ lvgl:
                         text: "\U000F02FD"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "设备 ID"
@@ -2383,7 +2485,7 @@ lvgl:
                   x: 50
                   y: 0
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_dev_id
                   text: "ha-control-panel-xxxxxx"
@@ -2391,7 +2493,7 @@ lvgl:
                   x: -16
                   y: 0
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - obj:
                   align: LEFT_MID
                   x: 10
@@ -2409,7 +2511,7 @@ lvgl:
                         text: "\U000F061A"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "固件版本"
@@ -2417,21 +2519,21 @@ lvgl:
                   x: 50
                   y: 36
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_fw_ver
-                  text: "v1.0.0 · 20261226-R61"
+                  text: "v1.0.0 · 20261229-R20"
                   align: RIGHT_MID
                   x: -16
                   y: 36
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
         - label:
             text: "网络"
             x: 21
             y: 200
             text_font: ui_font_small
-            text_color: 0x8FB6E6
+            text_color: 0x8AA6C8
         - obj:
             pad_all: 0
             scrollable: false
@@ -2464,7 +2566,7 @@ lvgl:
                         text: "\U000F0469"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "WiFi 名称"
@@ -2472,7 +2574,7 @@ lvgl:
                   x: 50
                   y: -72
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_ssid
                   text: "--"
@@ -2483,7 +2585,7 @@ lvgl:
                   text_align: RIGHT
                   long_mode: CLIP
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - obj:
                   align: LEFT_MID
                   x: 10
@@ -2501,7 +2603,7 @@ lvgl:
                         text: "\U000F0A5F"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "IP 地址"
@@ -2509,7 +2611,7 @@ lvgl:
                   x: 50
                   y: -36
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_ip
                   text: "--"
@@ -2517,7 +2619,7 @@ lvgl:
                   x: -16
                   y: -36
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - obj:
                   align: LEFT_MID
                   x: 10
@@ -2535,7 +2637,7 @@ lvgl:
                         text: "\U000F0EFE"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "MAC 地址"
@@ -2543,7 +2645,7 @@ lvgl:
                   x: 50
                   y: 0
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_mac
                   text: "--"
@@ -2551,7 +2653,7 @@ lvgl:
                   x: -16
                   y: 0
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - obj:
                   align: LEFT_MID
                   x: 10
@@ -2569,7 +2671,7 @@ lvgl:
                         text: "\U000F05A9"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "WiFi 信号"
@@ -2577,7 +2679,7 @@ lvgl:
                   x: 50
                   y: 36
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_wifi
                   text: "--"
@@ -2585,7 +2687,7 @@ lvgl:
                   x: -16
                   y: 36
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - obj:
                   align: LEFT_MID
                   x: 10
@@ -2603,7 +2705,7 @@ lvgl:
                         text: "\U000F06B0"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "运行时长"
@@ -2611,7 +2713,7 @@ lvgl:
                   x: 50
                   y: 72
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_uptime
                   text: "--"
@@ -2619,7 +2721,7 @@ lvgl:
                   x: -16
                   y: 72
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
         - button:
             pad_all: 0
             scrollable: false
@@ -2682,8 +2784,7 @@ lvgl:
             radius: 5
             on_press:
               - lambda: |-
-                  hcp_cfg::clear_saved();
-                  esp_restart();
+                  lv_obj_set_hidden(id(reset_confirm_ov), false);
             widgets:
               - label:
                   text: "恢复出厂设置"
@@ -2697,7 +2798,116 @@ lvgl:
             y: 16
             text: "20:58"
             text_font: ui_font_song_sm
-            text_color: 0xBFD4EA
+            text_color: 0xFFFFFF
+        # ---- 恢复出厂设置二次确认弹窗（与 HA 实体 Factory Reset 一致：擦除整片 NVS 含 WiFi 与全部偏好，重启进首次接入引导页） ----
+        - obj:
+            id: reset_confirm_ov
+            x: 0
+            y: 0
+            width: 480
+            height: 480
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: "OFF"
+            bg_color: 0x000000
+            bg_opa: 65%
+            border_width: 0
+            outline_width: 0
+            radius: 0
+            hidden: true
+            clickable: true
+            widgets:
+              - obj:
+                  id: reset_confirm_card
+                  x: 70
+                  y: 162
+                  width: 340
+                  height: 156
+                  pad_all: 0
+                  scrollable: false
+                  scrollbar_mode: "OFF"
+                  bg_color: 0x142A48
+                  bg_opa: cover
+                  border_width: 1
+                  border_color: 0x2E6B4A
+                  outline_width: 0
+                  radius: 13
+                  widgets:
+                    - label:
+                        text: "恢复出厂设置？"
+                        x: 0
+                        y: 14
+                        width: 340
+                        text_align: CENTER
+                        text_font: ui_font_large
+                        text_color: 0xFFFFFF
+                    - label:
+                        text: "将清空 WiFi 配网及全部界面偏好并重启，"
+                        x: 0
+                        y: 46
+                        width: 340
+                        text_align: CENTER
+                        text_font: ui_font_small
+                        text_color: 0x93A9C4
+                    - label:
+                        text: "重启后进入首次接入引导页。"
+                        x: 0
+                        y: 65
+                        width: 340
+                        text_align: CENTER
+                        text_font: ui_font_small
+                        text_color: 0x93A9C4
+                    - button:
+                        id: reset_confirm_cancel
+                        pad_all: 0
+                        scrollable: false
+                        scrollbar_mode: "OFF"
+                        bg_opa: cover
+                        x: 29
+                        y: 107
+                        width: 136
+                        height: 32
+                        bg_color: 0x1B3A5E
+                        border_width: 0
+                        outline_width: 0
+                        radius: 6
+                        on_press:
+                          - lambda: |-
+                              lv_obj_set_hidden(id(reset_confirm_ov), true);
+                        widgets:
+                          - label:
+                              text: "取消"
+                              align: CENTER
+                              text_font: ui_font_song_sm
+                              text_color: 0xFFFFFF
+                    - button:
+                        id: reset_confirm_ok
+                        pad_all: 0
+                        scrollable: false
+                        scrollbar_mode: "OFF"
+                        bg_opa: cover
+                        x: 175
+                        y: 107
+                        width: 136
+                        height: 32
+                        bg_color: 0x7A2C38
+                        border_width: 0
+                        outline_width: 0
+                        radius: 6
+                        on_press:
+                          - lambda: |-
+                              // 与 HA 实体 Factory Reset 完全相同：global_preferences->reset() 内部执行
+                              // nvs_flash_erase()，清空 WiFi 凭证、hcp_adopted 与全部界面偏好，再安全重启
+                              // → 重启后进入首次接入引导页
+                              ESP_LOGI("hcp_build", "factory reset: erase NVS (wifi + prefs), reboot to provision");
+                              global_preferences->reset();
+                              App.safe_reboot();
+                        widgets:
+                          - label:
+                              text: "重置"
+                              align: CENTER
+                              text_font: ui_font_song_sm
+                              text_color: 0xFFFFFF
     - id: settings_hardware
       bg_color: 0x0A0F18
       bg_opa: 0%   # 透出 bottom_layer 全局壁纸（所有页面共用）
@@ -2709,16 +2919,14 @@ lvgl:
             pad_all: 0
             scrollable: false
             scrollbar_mode: "OFF"
-            bg_opa: 80%
+            bg_opa: 0%
             x: 16
             y: 8
             width: 56
             height: 40
-            bg_color: 0x1B3A5E
-            border_width: 1
-            border_color: 0x34557A
+            border_width: 0
             outline_width: 0
-            radius: 5
+            radius: 0
             on_press:
               - lvgl.page.show: settings_system
             widgets:
@@ -2739,7 +2947,7 @@ lvgl:
             x: 21
             y: 52
             text_font: ui_font_small
-            text_color: 0x8FB6E6
+            text_color: 0x8AA6C8
         - obj:
             pad_all: 0
             scrollable: false
@@ -2772,7 +2980,7 @@ lvgl:
                         text: "\U000F0EE0"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "主控"
@@ -2780,7 +2988,7 @@ lvgl:
                   x: 50
                   y: -126
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_hw_soc
                   text: "ESP32-S3-WROOM-1-N16R8"
@@ -2788,7 +2996,7 @@ lvgl:
                   x: -16
                   y: -126
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - obj:
                   align: LEFT_MID
                   x: 10
@@ -2806,7 +3014,7 @@ lvgl:
                         text: "\U000F035B"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "存储"
@@ -2814,7 +3022,7 @@ lvgl:
                   x: 50
                   y: -90
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_hw_mem
                   text: "16MB Flash · 8MB PSRAM"
@@ -2822,7 +3030,7 @@ lvgl:
                   x: -16
                   y: -90
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - obj:
                   align: LEFT_MID
                   x: 10
@@ -2840,7 +3048,7 @@ lvgl:
                         text: "\U000F0379"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "屏幕"
@@ -2848,7 +3056,7 @@ lvgl:
                   x: 50
                   y: -54
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_hw_lcd
                   text: '3.95" 480×480 · ST7701S'
@@ -2856,7 +3064,7 @@ lvgl:
                   x: -16
                   y: -54
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - obj:
                   align: LEFT_MID
                   x: 10
@@ -2874,7 +3082,7 @@ lvgl:
                         text: "\U000F0741"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "触摸"
@@ -2882,7 +3090,7 @@ lvgl:
                   x: 50
                   y: -18
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_hw_touch
                   text: "FT6336U · I2C"
@@ -2890,7 +3098,7 @@ lvgl:
                   x: -16
                   y: -18
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - obj:
                   align: LEFT_MID
                   x: 10
@@ -2908,7 +3116,7 @@ lvgl:
                         text: "\U000F05CB"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "语音"
@@ -2916,7 +3124,7 @@ lvgl:
                   x: 50
                   y: 18
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_hw_voice
                   text: "ASRPRO · UART1"
@@ -2924,7 +3132,7 @@ lvgl:
                   x: -16
                   y: 18
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - obj:
                   align: LEFT_MID
                   x: 10
@@ -2942,7 +3150,7 @@ lvgl:
                         text: "\U000F057E"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "音频"
@@ -2950,7 +3158,7 @@ lvgl:
                   x: 50
                   y: 54
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_hw_aud
                   text: "IO42 PWM · BUZZER"
@@ -2958,7 +3166,7 @@ lvgl:
                   x: -16
                   y: 54
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - obj:
                   align: LEFT_MID
                   x: 10
@@ -2976,7 +3184,7 @@ lvgl:
                         text: "\U000F00E0"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "背光"
@@ -2984,7 +3192,7 @@ lvgl:
                   x: 50
                   y: 90
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_hw_bl
                   text: "GPIO13 PWM · 40mA"
@@ -2992,7 +3200,7 @@ lvgl:
                   x: -16
                   y: 90
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
               - obj:
                   align: LEFT_MID
                   x: 10
@@ -3010,7 +3218,7 @@ lvgl:
                         text: "\U000F0241"
                         align: CENTER
                         text_font: mdi_icons_20
-                        text_color: 0xBFE0FF
+                        text_color: 0xFFFFFF
                         opa: 85%
               - label:
                   text: "供电"
@@ -3018,7 +3226,7 @@ lvgl:
                   x: 50
                   y: 126
                   text_font: ui_font_song_sm
-                  text_color: 0x93A9C4
+                  text_color: 0x8AA6C8
               - label:
                   id: sys_hw_pwr
                   text: "220V · 24V / 5V / 3.3V"
@@ -3026,11 +3234,11 @@ lvgl:
                   x: -16
                   y: 126
                   text_font: ui_font_song_sm
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF
 
         - label:
             text: "Designed & Developed by Lambilly from Fujian Putian @ 2026"
             align: TOP_MID
             y: 424
             text_font: ui_font_small
-            text_color: 0x6B8DB3
+            text_color: 0x8AA6C8

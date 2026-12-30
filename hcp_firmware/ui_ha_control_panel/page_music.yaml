@@ -68,7 +68,7 @@ lvgl:
             pad_all: 0
             scrollable: false
             scrollbar_mode: "OFF"
-            x: 153
+            x: 136
             y: 26
             width: 94
             height: 36
@@ -91,7 +91,7 @@ lvgl:
                 y: 0
                 align: LEFT_MID
                 text_font: mdi_icons_20
-                text_color: 0x93A9C4
+                text_color: 0x8AA6C8
             - label:
                 id: v2mp_zone1_lbl
                 text: "客厅"
@@ -99,13 +99,13 @@ lvgl:
                 y: 0
                 align: LEFT_MID
                 text_font: ui_font_song_sm
-                text_color: 0x93A9C4
+                text_color: 0x8AA6C8
         - button:
             id: v2mp_zone2
             pad_all: 0
             scrollable: false
             scrollbar_mode: "OFF"
-            x: 267
+            x: 250
             y: 26
             width: 94
             height: 36
@@ -128,7 +128,7 @@ lvgl:
                 y: 0
                 align: LEFT_MID
                 text_font: mdi_icons_20
-                text_color: 0x93A9C4
+                text_color: 0x8AA6C8
             - label:
                 id: v2mp_zone2_lbl
                 text: "书房"
@@ -136,7 +136,7 @@ lvgl:
                 y: 0
                 align: LEFT_MID
                 text_font: ui_font_song_sm
-                text_color: 0x93A9C4
+                text_color: 0x8AA6C8
         - button:
             id: v2mp_src_btn
             pad_all: 0
@@ -168,14 +168,14 @@ lvgl:
             x: 24
             y: 96
             text_font: mdi_icons_28
-            text_color: 0xD8DEE8
+            text_color: 0xFFFFFF
         - label:
             id: v2mp_vl_val
             text: "80"
             x: 28
             y: 134
             text_font: ui_font_large
-            text_color: 0xD8DEE8
+            text_color: 0xFFFFFF
         - obj:
             id: v2mp_vl_trk
             x: 36
@@ -263,7 +263,7 @@ lvgl:
             y: 96
             align: TOP_RIGHT
             text_font: mdi_icons_28
-            text_color: 0x8A94A6
+            text_color: 0x8AA6C8
         - label:
             id: v2mp_vr_val
             text: "50"
@@ -271,7 +271,7 @@ lvgl:
             y: 134
             align: TOP_RIGHT
             text_font: ui_font_large
-            text_color: 0x8A94A6
+            text_color: 0x8AA6C8
         - obj:
             id: v2mp_vr_trk
             x: 436
@@ -295,7 +295,7 @@ lvgl:
             pad_all: 0
             scrollable: false
             scrollbar_mode: "OFF"
-            bg_color: 0xA0A8B6
+            bg_color: 0x8AA6C8
             bg_opa: cover
             radius: 4
             border_width: 0
@@ -464,7 +464,7 @@ lvgl:
             pad_all: 0
             scrollable: false
             scrollbar_mode: "OFF"
-            x: 50
+            x: 72
             y: 352
             width: 44
             height: 44
@@ -491,7 +491,7 @@ lvgl:
             pad_all: 0
             scrollable: false
             scrollbar_mode: "OFF"
-            x: 94
+            x: 116
             y: 352
             width: 44
             height: 44
@@ -512,7 +512,7 @@ lvgl:
                     text: "󰒞"
                     align: CENTER
                     text_font: mdi_icons_28
-                    text_color: 0x8A94A6
+                    text_color: 0x8AA6C8
         - label:
             id: v2mp_song
             text: "Without You"
@@ -529,7 +529,7 @@ lvgl:
             pad_all: 0
             scrollable: false
             scrollbar_mode: "OFF"
-            x: 386
+            x: 364
             y: 352
             width: 44
             height: 44
@@ -550,12 +550,12 @@ lvgl:
                     text: "󰐥"
                     align: CENTER
                     text_font: mdi_icons_28
-                    text_color: 0x8A94A6
+                    text_color: 0x8AA6C8
         - obj:
             id: v2mp_prog_bg
-            x: 16
+            x: 64
             y: 404
-            width: 448
+            width: 352
             height: 3
             pad_all: 0
             scrollable: false
@@ -567,9 +567,9 @@ lvgl:
             outline_width: 0
         - obj:
             id: v2mp_prog_fg
-            x: 16
+            x: 64
             y: 404
-            width: 224
+            width: 176
             height: 3
             pad_all: 0
             scrollable: false
@@ -584,9 +584,9 @@ lvgl:
             pad_all: 0
             scrollable: false
             scrollbar_mode: "OFF"
-            x: 16
+            x: 64
             y: 396
-            width: 448
+            width: 352
             height: 20
             bg_opa: 0%
             border_width: 0

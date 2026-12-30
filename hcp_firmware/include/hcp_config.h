@@ -1,9 +1,9 @@
 // ==========================================================
 // HCP — 运行时配置槽位表（B 档 / 配置在 HA 侧）
-//   49 个按键 × (显示名, 关联实体)，槽位号 = 下方枚举顺序。
+//   51 个按键 × (显示名, 关联实体)，槽位号 = 下方枚举顺序。
 //   HA 侧 input_text（ha/hcp_input_text.yaml）用同名 slug：
 //     input_text.hcp_<slug>_name / hcp_<slug>_entity
-//   固件在 on_boot 把 49 个默认值（参考工程原名）灌入 cfg_names/cfg_entities，
+//   固件在 on_boot 把 51 个默认值（参考工程原名）灌入 cfg_names/cfg_entities，
 //   再由 homeassistant text_sensor 的 on_value 覆盖为 HA 侧当前值。
 //   空串 = 未绑定 → 屏幕画虚线格并提示。
 // ==========================================================
@@ -27,7 +27,9 @@ enum HcpCfgSlot {
   CFG_LIGHT_YANGTAI_0, CFG_LIGHT_YANGTAI_1, CFG_LIGHT_YANGTAI_2,                                                        // 44-46
   // 音乐
   CFG_PLAYER_MUSIC, CFG_PLAYER_AUDIO,                                                                                    // 47-48
-  CFG_COUNT = 49
+  // R69：餐厅扩为 6 键，新增两键追加在末尾（不重编号已有 49 槽位，兼容已下发 NVS/HA 配置）
+  CFG_LIGHT_CANTING_4, CFG_LIGHT_CANTING_5,                                                                             // 49-50
+  CFG_COUNT = 51
 };
 
 // HA 侧 input_text 的 entity_id 前缀（完整 ID = 前缀 + slug + 后缀）
@@ -42,13 +44,14 @@ static const char *HCP_CFG_DEFAULT_NAME[CFG_COUNT] = {
   "客厅","餐厅","主卧","次卧","书房","阳台",
   "餐厅","书房","主卧","次卧","阳台左","阳台右",
   "客厅","主卧","次卧","书房",
-  "客厅灯","灯带","筒灯","电视柜灯","橱柜灯","过道灯",
-  "餐厅灯","灯带","酒柜灯","筒灯",
-  "主卧灯","灯带","筒灯","玄关灯","床头灯","主卫灯",
-  "次卧灯","床头灯","筒灯",
-  "书房灯","床头灯","台灯",
-  "灯带","阳台灯","晾衣架",
-  "客厅音乐","书房音响"
+  "客厅灯","灯　带","筒　灯","电视灯","橱柜灯","过道灯",
+  "餐厅灯","灯　带","酒柜灯","筒　灯",
+  "主卧灯","灯　带","筒　灯","玄关灯","床头灯","主卫灯",
+  "次卧灯","床头灯","筒　灯",
+  "书房灯","床头灯","台　灯",
+  "灯　带","阳台灯","晾衣架",
+  "客厅音乐","书房音响",
+  "厨房灯","水房灯"
 };
 static const char *HCP_CFG_DEFAULT_ENTITY[CFG_COUNT] = {
   "button.quick_home","switch.dian_shi_kai_guan","button.quick_rest","switch.voice_auto","button.quick_leave","switch.motion_auto",
@@ -61,7 +64,8 @@ static const char *HCP_CFG_DEFAULT_ENTITY[CFG_COUNT] = {
   "light.leishi_cn_672677652_eps127_s_2_light","light.tuodi_cn_1200065230_tdssd_s_2_light","light.ci_wo_tong_deng_switch",
   "light.leishi_cn_672663904_eps127_s_2_light","light.tuodi_cn_1200065997_tdssd_s_2_light","light.yeelink_cn_61869209_lamp1_s_2_light",
   "light.yang_tai_deng_dai_switch","light.mrbond_m33a_a862_light","cover.mrbond_m33a_a862_airer",
-  "media_player.esplayer_main","media_player.hifi_usb_audio"
+  "media_player.esplayer_main","media_player.hifi_usb_audio",
+  "light.chu_fang_deng","light.shui_fang_deng_switch"
 };
 
 // 把默认值灌入两个 vector（在 on_boot 调用一次）

@@ -13,8 +13,8 @@ from landlib import Hex
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 UI = os.path.join(ROOT, 'ui_ha_control_panel')
 
-SCENE_EN = ('Back Home', 'TV Time', 'Rest Time', 'Voice Switch', 'Away Home', 'Motion Switch')
-EN_ROOMS = ('Living Room', 'Dining Room', 'Main Bedroom', 'Guest Bedroom', 'Study Room', 'Balcony')
+SCENE_EN = ('Back Home', 'Media Time', 'Rest Time', 'Voice Auto', 'Away Home', 'Motion Auto')
+EN_ROOMS = ('Living Room', 'Dining Room', 'Main Room', 'Second Room', 'Study Room', 'Balcony')
 AC_ROOMS = ('Living Room', 'Main Bedroom', 'Guest Bedroom', 'Study Room')
 
 
@@ -173,6 +173,8 @@ def land_light():
 
 
 def land_climate():
+    # R62：空调二级房间选择页已删除，顶部 4 房间胶囊直接切换，无需二级英文副标题
+    return
     path = os.path.join(UI, 'page_climate.yaml')
     d = L.load(path)
     p = L.pages(d)['climate_page']

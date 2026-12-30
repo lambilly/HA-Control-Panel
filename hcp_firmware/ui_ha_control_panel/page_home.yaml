@@ -23,7 +23,7 @@ lvgl:
             text_align: LEFT
             text: "2026年12月24日 周四"
             text_font: ui_font_song_sm
-            text_color: 0xBFD4EA
+            text_color: 0xFFFFFF
         # 右一：时间同步状态（文字在左、图标在右）
         - label:
             id: home_sync_text
@@ -32,7 +32,7 @@ lvgl:
             y: 6
             text: "已同步"
             text_font: ui_font_song_sm
-            text_color: 0xBFD4EA
+            text_color: 0xFFFFFF
         - label:
             id: home_sync_icon
             align: TOP_LEFT
@@ -49,7 +49,7 @@ lvgl:
             y: 6
             text: "已连接"
             text_font: ui_font_song_sm
-            text_color: 0xBFD4EA
+            text_color: 0xFFFFFF
         - label:
             id: home_wifi_icon
             align: TOP_LEFT
@@ -64,7 +64,7 @@ lvgl:
             id: home_clock_label
             align: TOP_LEFT
             x: 43
-            y: 30
+            y: 41
             text: "10:41"
             text_font: ui_font_clock
             text_color: 0xFFFFFF
@@ -72,10 +72,11 @@ lvgl:
             id: home_lunar_label
             align: TOP_LEFT
             x: 53
-            y: 124
+            y: 135   # 上移 3px（时钟同步上移保持行距不变）
+            height: 20
             text: "农历冬月十六"
             text_font: ui_font_song_sm
-            text_color: 0x7FA8CC
+            text_color: 0x8AA6C8
 
         # ---------------- 天气卡（右侧）----------------
         - obj:
@@ -85,7 +86,7 @@ lvgl:
             id: home_weather_card
             align: TOP_LEFT
             x: 277
-            y: 44
+            y: 58
             width: 186
             height: 110
             bg_color: 0x14315A
@@ -111,7 +112,7 @@ lvgl:
                   y: 8
                   text: "23℃"
                   text_font: ui_font_wx
-                  text_color: 0xD7F0FF
+                  text_color: 0xFFFFFF
               - label:
                   id: home_wx_cond
                   align: TOP_LEFT
@@ -122,7 +123,7 @@ lvgl:
                   long_mode: CLIP
                   text: "晴"
                   text_font: ui_font_song_sm
-                  text_color: 0xB9DDF5
+                  text_color: 0xFFFFFF
               - label:
                   id: home_hum_icon
                   align: TOP_LEFT
@@ -143,7 +144,7 @@ lvgl:
                   long_mode: CLIP
                   text: "45%"
                   text_font: ui_font_large
-                  text_color: 0xBFE3F5
+                  text_color: 0xFFFFFF
 
         # ---------------- 语音助手状态条 ----------------
         - obj:
@@ -153,9 +154,9 @@ lvgl:
             id: home_voice_bar
             align: TOP_LEFT
             x: 17
-            y: 164
+            y: 178
             width: 446
-            height: 48
+            height: 40
             bg_color: 0x14315A
             bg_opa: cover
             border_width: 1
@@ -178,7 +179,7 @@ lvgl:
                   y: 0
                   text: "语音助手"
                   text_font: ui_font_song_sm
-                  text_color: 0xE8F6FF
+                  text_color: 0xFFFFFF
               - label:
                   id: home_voice_state
                   align: RIGHT_MID
@@ -197,9 +198,9 @@ lvgl:
             scrollbar_mode: "OFF"
             id: btn_scene
             x: 17
-            y: 222
+            y: 228
             width: 102
-            height: 124
+            height: 118
             bg_color: 0x14315A
             bg_opa: cover
             border_width: 1
@@ -209,15 +210,33 @@ lvgl:
             on_press:
               - lvgl.page.show: scene_page
             widgets:
-              - label:
+              # HMP 式图标小卡片：56×56 圆角色块（主题色 16% 透明），图标居中
+              - obj:
+                  clickable: false
+                  id: home_icon_card_scene
+                  pad_all: 0
+                  scrollable: false
+                  scrollbar_mode: "OFF"
                   align: TOP_MID
-                  y: 18
-                  text: "\U000F0826"
-                  text_font: mdi_icons_44
-                  text_color: 0x59D98B
+                  y: 12
+                  width: 56
+                  height: 56
+                  bg_color: 0x59D98B
+                  bg_opa: 24%
+                  border_width: 0
+                  outline_width: 0
+                  radius: 14
+                  widgets:
+                    - label:
+                        clickable: false
+                        align: CENTER
+                        text: "\U000F0826"
+                        text_font: mdi_icons_44
+                        text_color: 0x59D98B
               - label:
+                  clickable: false
                   align: BOTTOM_MID
-                  y: -18
+                  y: -12
                   text: "场景"
                   text_font: ui_font_large
                   text_color: 0xFFFFFF
@@ -227,9 +246,9 @@ lvgl:
             scrollbar_mode: "OFF"
             id: btn_light
             x: 131
-            y: 222
+            y: 228
             width: 102
-            height: 124
+            height: 118
             bg_color: 0x14315A
             bg_opa: cover
             border_width: 1
@@ -239,15 +258,32 @@ lvgl:
             on_press:
               - lvgl.page.show: light_page
             widgets:
-              - label:
+              - obj:
+                  clickable: false
+                  id: home_icon_card_light
+                  pad_all: 0
+                  scrollable: false
+                  scrollbar_mode: "OFF"
                   align: TOP_MID
-                  y: 18
-                  text: "\U000F18DD"
-                  text_font: mdi_icons_44
-                  text_color: 0xFFA726
+                  y: 12
+                  width: 56
+                  height: 56
+                  bg_color: 0xFFA726
+                  bg_opa: 24%
+                  border_width: 0
+                  outline_width: 0
+                  radius: 14
+                  widgets:
+                    - label:
+                        clickable: false
+                        align: CENTER
+                        text: "\U000F18DD"
+                        text_font: mdi_icons_44
+                        text_color: 0xFFA726
               - label:
+                  clickable: false
                   align: BOTTOM_MID
-                  y: -18
+                  y: -12
                   text: "灯光"
                   text_font: ui_font_large
                   text_color: 0xFFFFFF
@@ -257,9 +293,9 @@ lvgl:
             scrollbar_mode: "OFF"
             id: btn_curtain
             x: 245
-            y: 222
+            y: 228
             width: 102
-            height: 124
+            height: 118
             bg_color: 0x14315A
             bg_opa: cover
             border_width: 1
@@ -269,15 +305,32 @@ lvgl:
             on_press:
               - lvgl.page.show: curtain_page
             widgets:
-              - label:
+              - obj:
+                  clickable: false
+                  id: home_icon_card_curtain
+                  pad_all: 0
+                  scrollable: false
+                  scrollbar_mode: "OFF"
                   align: TOP_MID
-                  y: 18
-                  text: "\U000F1846"
-                  text_font: mdi_icons_44
-                  text_color: 0xB39DFF
+                  y: 12
+                  width: 56
+                  height: 56
+                  bg_color: 0xB39DFF
+                  bg_opa: 24%
+                  border_width: 0
+                  outline_width: 0
+                  radius: 14
+                  widgets:
+                    - label:
+                        clickable: false
+                        align: CENTER
+                        text: "\U000F1846"
+                        text_font: mdi_icons_44
+                        text_color: 0xB39DFF
               - label:
+                  clickable: false
                   align: BOTTOM_MID
-                  y: -18
+                  y: -12
                   text: "窗帘"
                   text_font: ui_font_large
                   text_color: 0xFFFFFF
@@ -287,9 +340,9 @@ lvgl:
             scrollbar_mode: "OFF"
             id: btn_climate
             x: 359
-            y: 222
+            y: 228
             width: 102
-            height: 124
+            height: 118
             bg_color: 0x14315A
             bg_opa: cover
             border_width: 1
@@ -297,18 +350,34 @@ lvgl:
             outline_width: 0
             radius: 5
             on_press:
-              - lvgl.page.show: climate_page
+              - lvgl.page.show: ac_1_page
             widgets:
-              - image:
-                  src: icon_ac_home
-                  align: TOP_MID
-                  y: 18
-                  width: 44
-                  height: 44
+              - obj:
                   clickable: false
+                  id: home_icon_card_climate
+                  pad_all: 0
+                  scrollable: false
+                  scrollbar_mode: "OFF"
+                  align: TOP_MID
+                  y: 12
+                  width: 56
+                  height: 56
+                  bg_color: 0x4FC3F7
+                  bg_opa: 24%
+                  border_width: 0
+                  outline_width: 0
+                  radius: 14
+                  widgets:
+                    - image:
+                        src: icon_ac_home
+                        align: CENTER
+                        width: 44
+                        height: 44
+                        clickable: false
               - label:
+                  clickable: false
                   align: BOTTOM_MID
-                  y: -18
+                  y: -12
                   text: "空调"
                   text_font: ui_font_large
                   text_color: 0xFFFFFF
@@ -332,17 +401,31 @@ lvgl:
             on_press:
               - lvgl.page.show: player_music_page
             widgets:
-              - label:
+              - obj:
+                  id: home_icon_card_music
+                  pad_all: 0
+                  scrollable: false
+                  scrollbar_mode: "OFF"
                   align: TOP_LEFT
-                  x: 84
-                  y: 13
-                  text: "\U000F075A"
-                  text_font: mdi_icons_28
-                  text_color: 0xFF7EB3
+                  x: 86
+                  y: 9
+                  width: 36
+                  height: 36
+                  bg_color: 0xFF7EB3
+                  bg_opa: 24%
+                  border_width: 0
+                  outline_width: 0
+                  radius: 10
+                  widgets:
+                    - label:
+                        align: CENTER
+                        text: "\U000F075A"
+                        text_font: mdi_icons_28
+                        text_color: 0xFF7EB3
               - label:
                   id: home_music_title
                   align: TOP_LEFT
-                  x: 118
+                  x: 132
                   y: 15
                   text: "音乐"
                   text_font: ui_font_large
@@ -416,17 +499,31 @@ lvgl:
             on_press:
               - lvgl.page.show: settings_page
             widgets:
-              - label:
+              - obj:
+                  id: home_icon_card_settings
+                  pad_all: 0
+                  scrollable: false
+                  scrollbar_mode: "OFF"
                   align: TOP_LEFT
-                  x: 83
-                  y: 13
-                  text: "\U000F0493"
-                  text_font: mdi_icons_28
-                  text_color: 0x8E9BAA
+                  x: 86
+                  y: 9
+                  width: 36
+                  height: 36
+                  bg_color: 0xFFD54F
+                  bg_opa: 24%
+                  border_width: 0
+                  outline_width: 0
+                  radius: 10
+                  widgets:
+                    - label:
+                        align: CENTER
+                        text: "\U000F0493"
+                        text_font: mdi_icons_28
+                        text_color: 0xFFD54F
               - label:
                   id: home_settings_title
                   align: TOP_LEFT
-                  x: 118
+                  x: 132
                   y: 15
                   text: "设置"
                   text_font: ui_font_large

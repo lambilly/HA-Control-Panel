@@ -7,7 +7,7 @@
 做三件事：
 1. 解析各 page_*.yaml 的 LVGL 控件树（位置/尺寸/对齐/颜色/字体/文字/图标/点击事件），
    以及 on_load 里 cfg_names[槽位] → label 的动态名称绑定；
-2. 解析 fonts.yaml（字号 + 是否 MDI 图标字库）与 include/hcp_config.h（49 键默认名/实体）；
+2. 解析 fonts.yaml（字号 + 是否 MDI 图标字库）与 include/hcp_config.h（51 键默认名/实体）；
 3. 套用 tools/preview_template.html 模板，输出 preview/index.html。
 
 硬件 UI 有改动时重跑本脚本即可同步模拟器，无需手改 HTML。
@@ -34,7 +34,7 @@ PAGE_FILES = [
 ]
 PAGE_TITLES = {
     'home_page': '首页', 'scene_page': '场景', 'light_page': '灯光', 'curtain_page': '窗帘',
-    'climate_page': '空调', 'music_page': '音乐', 'settings_page': '设置', 'env_page': '待机 / 屏保',
+    'music_page': '音乐', 'settings_page': '设置', 'env_page': '待机 / 屏保',
     'boot_page': '启动页', 'settings_hardware': '设置 · 硬件信息',
     'provision_page': '首次接入引导',
     # 灯光二级（6 个房间）
@@ -115,6 +115,40 @@ def _v2_purple(c):
     return c
 
 
+def _v2_amber(c):
+    """蓝系卡片背景 → 琥珀暖棕（同步 HMP 主题 4，与 include/hcp_theme.h map() 一致）"""
+    if not isinstance(c, str) or not c.startswith('#') or len(c) != 7:
+        return c
+    try:
+        r, g, b = int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16)
+    except ValueError:
+        return c
+    mx, mn = max(r, g, b), min(r, g, b)
+    sat = (mx - mn) / max(mx, 1)
+    if b >= r and b >= g and (b - r) >= 8 and sat < 0.9:
+        lum = 0.299 * r + 0.587 * g + 0.114 * b
+        v = int(max(0x12, min(0x32, 0x0E + lum * 0.40)))
+        return '#%02X%02X%02X' % (min(255, v + 14), min(255, v + 2), max(6, v - 12))
+    return c
+
+
+def _v2_wine(c):
+    """蓝系卡片背景 → 酒红（同步 HMP 主题 5，与 include/hcp_theme.h map() 一致）"""
+    if not isinstance(c, str) or not c.startswith('#') or len(c) != 7:
+        return c
+    try:
+        r, g, b = int(c[1:3], 16), int(c[3:5], 16), int(c[5:7], 16)
+    except ValueError:
+        return c
+    mx, mn = max(r, g, b), min(r, g, b)
+    sat = (mx - mn) / max(mx, 1)
+    if b >= r and b >= g and (b - r) >= 8 and sat < 0.9:
+        lum = 0.299 * r + 0.587 * g + 0.114 * b
+        v = int(max(0x10, min(0x30, 0x0C + lum * 0.38)))
+        return '#%02X%02X%02X' % (min(255, v + 16), max(6, v - 4), min(255, v + 4))
+    return c
+
+
 def _v2_node(n, depth=0):
     if not isinstance(n, dict):
         return
@@ -129,8 +163,8 @@ def _v2_node(n, depth=0):
             n['radius'] = max(2, int(round(n['radius'] * 0.45)))
         # 四套卡片配色：0=深蓝(原版) / 1=灰黑 / 2=墨绿 / 3=暮紫（默认灰黑）
         # 状态联动竖线 v2_bar_* 不参与主题映射，颜色由状态刷新直接控制
-        if 'bg' in n and not str(n.get('id', '')).startswith(('v2_bar_', 'hcp_line_')):
-            n['c4'] = [n['bg'], _v2_gray(n['bg']), _v2_green(n['bg']), _v2_purple(n['bg'])]
+        if 'bg' in n and not str(n.get('id', '')).startswith(('v2_bar_', 'hcp_line_', 'home_icon_card_')):
+            n['c4'] = [n['bg'], _v2_gray(n['bg']), _v2_green(n['bg']), _v2_purple(n['bg']), _v2_amber(n['bg']), _v2_wine(n['bg'])]
             n['bg'] = n['c4'][1]
         # 只替换最外层卡片容器（第一层）的原蓝框线为极淡描边，内层控件保留原边框
         if depth == 0:
@@ -146,11 +180,11 @@ def _v2_node(n, depth=0):
         _v2_node(ch, depth + 1)
 
 
-AC_PM_C4 = ('#1D4372', '#2C2F33', '#254131', '#332744')  # 空调三级 ± 圆键底（与 include/hcp_theme.h ac_pm 一致）
+AC_PM_C4 = ('#1D4372', '#2C2F33', '#254131', '#332744', '#3D2C14', '#3D1D28')  # 空调三级 ± 圆键底（与 include/hcp_theme.h ac_pm 一致，六主题）
 
 
 def apply_theme_meta(model):
-    """主题联动元数据（落地后仍需要）：为预览每个带底色控件填 c4=[深蓝,灰黑,墨绿,暮紫] 四套配色，
+    """主题联动元数据（落地后仍需要）：为预览每个带底色控件填 c4=[深蓝,灰黑,墨绿,暮紫,琥珀,酒红] 六套配色，
     以及首层淡描边 softBd 标记（颜色随主题 edge 变）；不改任何布局/圆角/文案。"""
     def walk(n, depth):
         if not isinstance(n, dict):
@@ -176,8 +210,8 @@ def apply_theme_meta(model):
                 walk(ch, depth + 1)
             return
         if n.get('t') in ('button', 'obj', 'slider'):
-            if 'bg' in n and not str(n.get('id', '')).startswith(('v2_bar_', 'hcp_line_')):
-                n['c4'] = [n['bg'], _v2_gray(n['bg']), _v2_green(n['bg']), _v2_purple(n['bg'])]
+            if 'bg' in n and not str(n.get('id', '')).startswith(('v2_bar_', 'hcp_line_', 'home_icon_card_')):
+                n['c4'] = [n['bg'], _v2_gray(n['bg']), _v2_green(n['bg']), _v2_purple(n['bg']), _v2_amber(n['bg']), _v2_wine(n['bg'])]
             if depth == 0 and str(n.get('border', '')).upper() == '#34557A' and (n.get('bw') or 0) == 1:
                 n.pop('border', None)
                 n.pop('bw', None)
@@ -209,10 +243,10 @@ def _v2_rewrite_text(n, old, new):
         _v2_rewrite_text(ch, old, new)
 
 
-EN_ROOMS = ('Living Room', 'Dining Room', 'Main Bedroom', 'Guest Bedroom', 'Study Room', 'Balcony')
-CAB_ROOMS = ('Dining Room', 'Study Room', 'Main Bedroom', 'Guest Bedroom', 'Balcony Left', 'Balcony Right')
+EN_ROOMS = ('Living Room', 'Dining Room', 'Main Room', 'Second Room', 'Study Room', 'Balcony')
+CAB_ROOMS = ('Dining Room', 'Study Room', 'Main Room', 'Second Room', 'Balcony Left', 'Balcony Right')
 AC_ROOMS = ('Living Room', 'Main Bedroom', 'Guest Bedroom', 'Study Room')
-SCENE_EN = ('Back Home', 'TV Time', 'Rest Time', 'Voice Switch', 'Away Home', 'Motion Switch')
+SCENE_EN = ('Back Home', 'Media Time', 'Rest Time', 'Voice Auto', 'Away Home', 'Motion Auto')
 
 
 def _v2_music_player(p):
@@ -234,29 +268,29 @@ def _v2_music_player(p):
         # 左上角透明返回热区（R36 下移至 y=56 并放大到 64x64）
         hot('v2mp_back_hot', x=16, y=8, w=56, h=40, act=[{'go': 'home_page'}]),
         # 顶部 Zone1 / Zone2 选择（R36 去掉 v2mp_src_bar 长外框，直接摊在壁纸上）
-        hot('v2mp_zone1', x=153, y=26, w=94, h=36, bg='#0F2038', border='#34557A', bw=1, radius=18, k=[
-            lb('\U000F0387', 'mdi_icons_20', '#93A9C4', id='v2mp_zone1_icon', x=18, y=8),
-            lb('客厅', 'ui_font_song_sm', '#93A9C4', id='v2mp_zone1_lbl', x=42, y=8),
+        hot('v2mp_zone1', x=136, y=26, w=94, h=36, bg='#0F2038', border='#34557A', bw=1, radius=18, k=[
+            lb('\U000F0387', 'mdi_icons_20', '#8AA6C8', id='v2mp_zone1_icon', x=18, y=8),
+            lb('客厅', 'ui_font_song_sm', '#8AA6C8', id='v2mp_zone1_lbl', x=42, y=8),
         ]),
-        hot('v2mp_zone2', x=267, y=26, w=94, h=36, bg='#0F2038', border='#34557A', bw=1, radius=18, k=[
-            lb('\U000F04C3', 'mdi_icons_20', '#93A9C4', id='v2mp_zone2_icon', x=18, y=8),
-            lb('书房', 'ui_font_song_sm', '#93A9C4', id='v2mp_zone2_lbl', x=42, y=8),
+        hot('v2mp_zone2', x=250, y=26, w=94, h=36, bg='#0F2038', border='#34557A', bw=1, radius=18, k=[
+            lb('\U000F04C3', 'mdi_icons_20', '#8AA6C8', id='v2mp_zone2_icon', x=18, y=8),
+            lb('书房', 'ui_font_song_sm', '#8AA6C8', id='v2mp_zone2_lbl', x=42, y=8),
         ]),
         hot('v2mp_src_btn', x=408, y=20, w=48, h=48, k=[
             lb('\U000F0CB8', 'mdi_icons_28', '#C6E85A', id='v2mp_src_icon', align='CENTER'),
         ]),
         # 左音量条 = Zone1（客厅音乐 esplayer_main）
-        lb('\U000F057E', 'mdi_icons_28', '#D8DEE8', id='v2mp_vl_icon', x=24, y=96),
-        lb('80', 'ui_font_large', '#D8DEE8', id='v2mp_vl_val', x=28, y=134),
+        lb('\U000F057E', 'mdi_icons_28', '#FFFFFF', id='v2mp_vl_icon', x=24, y=96),
+        lb('80', 'ui_font_large', '#FFFFFF', id='v2mp_vl_val', x=28, y=134),
         obj(id='v2mp_vl_trk', x=36, y=180, w=8, h=150, bg='#2A303C', radius=4),
         obj(id='v2mp_vl_fill', x=36, y=210, w=8, h=120, bg='#FF9800', radius=4),
         obj(id='v2mp_vl_kn', x=24, y=194, w=32, h=32, bg='#FFFFFF', radius=16),
         hot('v2mp_vl_hot', x=12, y=170, w=56, h=170),
         # 右音量条 = Zone2（书房音响 hifi_usb_audio）
-        lb('\U000F057E', 'mdi_icons_28', '#8A94A6', id='v2mp_vr_icon', x=-24, y=96, align='TOP_RIGHT'),
-        lb('50', 'ui_font_large', '#8A94A6', id='v2mp_vr_val', x=-28, y=134, align='TOP_RIGHT'),
+        lb('\U000F057E', 'mdi_icons_28', '#8AA6C8', id='v2mp_vr_icon', x=-24, y=96, align='TOP_RIGHT'),
+        lb('50', 'ui_font_large', '#8AA6C8', id='v2mp_vr_val', x=-28, y=134, align='TOP_RIGHT'),
         obj(id='v2mp_vr_trk', x=436, y=180, w=8, h=150, bg='#2A303C', radius=4),
-        obj(id='v2mp_vr_fill', x=436, y=255, w=8, h=75, bg='#A0A8B6', radius=4),
+        obj(id='v2mp_vr_fill', x=436, y=255, w=8, h=75, bg='#8AA6C8', radius=4),
         obj(id='v2mp_vr_kn', x=424, y=239, w=32, h=32, bg='#FFFFFF', radius=16),
         hot('v2mp_vr_hot', x=412, y=170, w=56, h=170),
         # 圆形专辑封面（缩小至 200px；三层颜色随当前 Zone 主题色联动，点按播放/暂停）
@@ -270,24 +304,24 @@ def _v2_music_player(p):
         ]),
         # 信息行：循环（含单曲循环）/ 无序顺序播放 / 超长滚动歌名 / 书房音响电源圆键
         # 循环键右移收紧与顺序播放键的间距：两键各 44 宽紧邻（中心 72 / 116，图标视觉间距 28→16px）
-        hot('v2mp_repeat_btn', x=50, y=352, w=44, h=44, act=[{'ev': 'repeat_all', 'slot': 47}], k=[
+        hot('v2mp_repeat_btn', x=72, y=352, w=44, h=44, act=[{'ev': 'repeat_all', 'slot': 47}], k=[
             lb('\U000F0456', 'mdi_icons_28', '#FFFFFF', id='v2mp_repeat_icon', align='CENTER'),
         ]),
-        hot('v2mp_shuffle_btn', x=94, y=352, w=44, h=44, act=[{'ev': 'shuffle_toggle', 'slot': 47}], k=[
-            lb('\U000F049E', 'mdi_icons_28', '#8A94A6', id='v2mp_shuffle_icon', align='CENTER'),
+        hot('v2mp_shuffle_btn', x=116, y=352, w=44, h=44, act=[{'ev': 'shuffle_toggle', 'slot': 47}], k=[
+            lb('\U000F049E', 'mdi_icons_28', '#8AA6C8', id='v2mp_shuffle_icon', align='CENTER'),
         ]),
         # 曲名用全字库 ui_font_song_sm（16px，与首页/设备音乐页曲名同一字库，不再新增 20px 全字库）
         lb('Without You', 'ui_font_song_sm', '#FFFFFF', id='v2mp_song',
            x=0, y=365, w=200, align='TOP_MID', ta='CENTER', lm='SCROLL_CIRCULAR'),
         # 取代原 USB 标签：圆形书房音响电源开关（关联 switch.cmpower_w1_slave_switch / media_player.hifi_usb_audio）
         # 与左侧循环键左右对称：循环键 x=50..94（中心 72）→ 镜像中心 408，电源键 x=386..430
-        hot('v2mp_power_btn', x=386, y=352, w=44, h=44, k=[
-            lb('\U000F0425', 'mdi_icons_28', '#8A94A6', id='v2mp_power_icon', align='CENTER'),
+        hot('v2mp_power_btn', x=364, y=352, w=44, h=44, k=[
+            lb('\U000F0425', 'mdi_icons_28', '#8AA6C8', id='v2mp_power_icon', align='CENTER'),
         ]),
         # 底部进度条（无 SD 音源，进度对应当前 Zone 媒体实体）
-        obj(id='v2mp_prog_bg', x=16, y=404, w=448, h=3, bg='#3A404C', radius=2),
-        obj(id='v2mp_prog_fg', x=16, y=404, w=224, h=3, bg='#FF9800', radius=2),
-        hot('v2mp_prog_hot', x=16, y=396, w=448, h=20),
+        obj(id='v2mp_prog_bg', x=64, y=404, w=352, h=3, bg='#3A404C', radius=2),
+        obj(id='v2mp_prog_fg', x=64, y=404, w=176, h=3, bg='#FF9800', radius=2),
+        hot('v2mp_prog_hot', x=64, y=396, w=352, h=20),
         # 底部播控（无卡片背景）
         {'t': 'button', 'id': 'v2mp_prev_btn', 'x': 64, 'y': 414, 'w': 96, 'h': 58,
          'act': [{'ev': 'previous', 'slot': 47}],
@@ -336,21 +370,28 @@ def _v2_curtain_level2(p):
         if n.get('t') != 'button' or n.get('w') != 200 or n.get('h') != 108:
             continue
         kids = [c for c in (n.get('k') or [])
-                if not str(c.get('id', '')).startswith(('hcp_line_', 'v2_cab_en_'))]
+                if not str(c.get('id', '')).startswith(('hcp_line_', 'v2_cab_en_', 'v2_bar_'))]
         icon = next((c for c in kids if str(c.get('id', '')).startswith('hcp_icon_')), None)
         name = next((c for c in kids if str(c.get('id', '')).startswith('cab_name_')), None)
         if not icon and not name:
             continue
+        idx = int(str(icon['id']).split('_')[-1]) if icon else int(str(name['id']).split('_')[-1]) + 12
         if icon:
-            icon.update({'align': 'LEFT_MID', 'x': 32, 'y': 0})
+            # 图标位置与场景二级完全一致（竖线右缘 21→图标左缘 45，间距 24）
+            icon.update({'align': 'CENTER', 'x': -33, 'y': 0})
         if name:
-            idx = int(str(name['id']).split('_')[-1])
-            name.update({'align': 'RIGHT_MID', 'x': -26, 'y': -10, 'font': 'ui_font_large'})
+            name.update({'align': 'LEFT_MID', 'x': 113, 'y': -10, 'font': 'ui_font_large'})
             kids.append({
-                't': 'label', 'id': 'v2_cab_en_' + str(idx),
-                'text': CAB_ROOMS[idx], 'font': 'ui_font_small', 'color': '#8AA6C8',
-                'align': 'RIGHT_MID', 'x': -26, 'y': 18,
+                't': 'label', 'id': 'v2_cab_en_' + str(idx - 12),
+                'text': '已关闭', 'font': 'ui_font_small', 'color': '#B39DFF',
+                'align': 'LEFT_MID', 'x': 113, 'y': 18,
             })
+        # 左侧状态竖线：位置/尺寸同场景二级，颜色由状态刷新联动
+        kids.append({
+            't': 'obj', 'id': 'v2_bar_' + str(idx),
+            'x': 18, 'y': 0, 'w': 3, 'h': 72, 'align': 'LEFT_MID',
+            'bg': '#B39DFF', 'bgo': 1.0, 'bw': 0, 'radius': 2,
+        })
         n['k'] = kids
 
 
@@ -428,7 +469,7 @@ def _v2_climate_level2(p):
 
 AC_NAMES = ('客厅空调', '主卧空调', '次卧空调', '书房空调')
 # 空调四键底色跟随四套主题（与沉浸式圆环固定配色区分开）
-AC_KEY_C4 = ('#16345C', '#232426', '#1D2F23', '#281E32')
+AC_KEY_C4 = ('#16345C', '#232426', '#1D2F23', '#281E32', '#33240F', '#31161F')
 
 
 def _v2_ac_detail(p):
@@ -464,13 +505,13 @@ def _v2_ac_detail(p):
 
     p['k'] = [
         # 同音乐页：无返回键，左上角全透明热区兜底 + 中部下滑返回
-        btn(id='v2ac_back_hot_' + s, x=16, y=8, w=56, h=40, act=[{'go': 'climate_page'}]),
+        btn(id='v2ac_back_hot_' + s, x=8, y=8, w=40, h=40, act=[{'go': 'home_page'}]),
         lb(AC_NAMES[i], 'ui_font_large', '#FFFFFF', id='v2ac_title_' + s, x=0, y=12, align='TOP_MID'),
         # 当前温度 / 当前湿度（顶栏不再放提示音/屏显/时间）
-        lb('当前温度', 'ui_font_small', '#8AA6C8', x=48, y=62),
-        lb('--℃', 'ui_font_large', '#FFFFFF', id='v2ac_room_' + s, x=48, y=82),
-        lb('当前湿度', 'ui_font_small', '#8AA6C8', x=-48, y=62, align='TOP_RIGHT'),
-        lb('--%', 'ui_font_large', '#FFFFFF', id='v2ac_hum_' + s, x=-48, y=82, align='TOP_RIGHT'),
+        lb('当前温度', 'ui_font_small', '#8AA6C8', x=48, y=72),
+        lb('--℃', 'ui_font_large', '#FFFFFF', id='v2ac_room_' + s, x=48, y=92),
+        lb('当前湿度', 'ui_font_small', '#8AA6C8', x=-48, y=72, align='TOP_RIGHT'),
+        lb('--%', 'ui_font_large', '#FFFFFF', id='v2ac_hum_' + s, x=-48, y=92, align='TOP_RIGHT'),
         # 大圆环：270° 弧（底部 90° 缺口，from 225 / span 270），弧色/进度/圆点由 applyAc() 按模式与设定温度刷新
         {'t': 'arc', 'id': 'v2ac_arc_' + s, 'x': 120, 'y': 104, 'w': 240, 'h': 240,
          'val': 62, 'aw': 14, 'ind': '#FFA726', 'arc': '#2A2B2E', 'from': 225, 'span': 270},
@@ -483,18 +524,18 @@ def _v2_ac_detail(p):
         lb('℃', 'ui_font_large', '#FFFFFF', x=286, y=208),
         # 圆环内 -/+ 圆键（加 1px 细外框线，纯静态描边）
         btn(id='v2ac_down_' + s, x=172, y=288, w=48, h=48, bg='#262728', bgo=1.0, radius=24,
-            border='#5A6472', bw=1,
+            border='#8AA6C8', bw=1,
             act=[{'ev': 'temp_down', 'slot': slot}], k=[
                 lb('\U000F0374', 'mdi_icons_28', '#FFFFFF', align='CENTER')]),
         btn(id='v2ac_up_' + s, x=260, y=288, w=48, h=48, bg='#262728', bgo=1.0, radius=24,
-            border='#5A6472', bw=1,
+            border='#8AA6C8', bw=1,
             act=[{'ev': 'temp_up', 'slot': slot}], k=[
                 lb('\U000F0415', 'mdi_icons_28', '#FFFFFF', align='CENTER')]),
-        # 下排四键：宽 117、高 49（130/54 各缩短 10%），列间距 14（x116 / x247 整体居中 240），行距 8（y352 / y409）
-        key('mode', 116, 352, '\U000F0717', 'mode_cycle', '关闭'),
-        key('fan', 247, 352, '\U000F0210', 'fan_cycle', '自动'),
-        key('sleep', 116, 409, '\U000F04B2', 'sleep_toggle', '关'),
-        key('power', 247, 409, '\U000F0425', 'power_toggle', '关'),
+        # 下排四键：宽 117、高 49（130/54 各缩短 10%），列间距 26（x110 / x253 整体居中 240），行距 8（y352 / y409）
+        key('mode', 110, 352, '\U000F0717', 'mode_cycle', '关闭'),
+        key('fan', 253, 352, '\U000F0210', 'fan_cycle', '自动'),
+        key('sleep', 110, 409, '\U000F04B2', 'sleep_toggle', '关'),
+        key('power', 253, 409, '\U000F0425', 'power_toggle', '关'),
         # 提示音/屏显：纯图标小键（无外圈/底色），分列圆环内模式状态字「制冷」左右，与文字距 16px
         # 左 = 提示音 switch.<ac>_prompt_tone（x186..204）；右 = 屏显 switch.<ac>_screen_display_alternate（x276..294）
         btn(id='v2ac_beep_btn_' + s, x=186, y=170, w=18, h=18, bgo=0,
@@ -515,22 +556,28 @@ def _v2_light_level2(p):
             continue
         kids = [c for c in (n.get('k') or [])
                 if not str(c.get('id', '')).startswith(('hcp_line_', 'v2_power_',
-                                                         'v2_light_stat_', 'v2_light_en_'))]
+                                                         'v2_light_stat_', 'v2_light_en_', 'v2_bar_'))]
         icon = next((c for c in kids if str(c.get('id', '')).startswith('hcp_icon_')), None)
         name = next((c for c in kids if str(c.get('id', '')).startswith('light_room_name_')), None)
         if not icon and not name:
             continue
+        idx = int(str(icon['id']).split('_')[-1]) if icon else int(str(name['id']).split('_')[-1]) + 6
         if icon:
-            # 与右侧房间名两行同一垂直中线对齐并靠近；颜色交由状态刷新联动
-            icon.update({'align': 'LEFT_MID', 'x': 32, 'y': 0, 'color': '#8AA6C8'})
+            # 图标/文字/竖线位置与场景二级完全一致（竖线-图标=图标-文字=24px）
+            icon.update({'align': 'CENTER', 'x': -33, 'y': 0, 'color': '#8AA6C8'})
         if name:
-            idx = int(str(name['id']).split('_')[-1])
-            name.update({'align': 'RIGHT_MID', 'x': -26, 'y': -10, 'font': 'ui_font_large'})
+            name.update({'align': 'LEFT_MID', 'x': 113, 'y': -10, 'font': 'ui_font_large'})
             kids.append({
-                't': 'label', 'id': 'v2_light_en_' + str(idx),
-                'text': EN_ROOMS[idx], 'font': 'ui_font_small', 'color': '#8AA6C8',
-                'align': 'RIGHT_MID', 'x': -26, 'y': 18,
+                't': 'label', 'id': 'v2_light_en_' + str(idx - 6),
+                'text': '全部关闭', 'font': 'ui_font_small', 'color': '#8AA6C8',
+                'align': 'LEFT_MID', 'x': 113, 'y': 18,
             })
+        # 左侧状态竖线：位置/尺寸同场景二级，颜色由状态刷新联动
+        kids.append({
+            't': 'obj', 'id': 'v2_bar_' + str(idx),
+            'x': 18, 'y': 0, 'w': 3, 'h': 72, 'align': 'LEFT_MID',
+            'bg': '#8AA6C8', 'bgo': 1.0, 'bw': 0, 'radius': 2,
+        })
         n['k'] = kids
     # 次卧与书房图标对调（仅模拟页）
     cards = [c for n in (p.get('k') or []) for c in (n.get('k') or [])]
@@ -715,6 +762,8 @@ def parse_node(w):
     if not isinstance(spec, dict):
         return None
     n = {'t': typ}
+    if spec.get('hidden') is True:
+        n['hid'] = True
     if 'id' in spec:
         n['id'] = str(spec['id'])
     if 'text' in spec:
@@ -825,7 +874,7 @@ def parse_cfg_def():
         return re.findall(r'"([^"]*)"', m.group(1))
 
     names, ents = arr('NAME'), arr('ENTITY')
-    assert len(names) == len(ents) == 49, (len(names), len(ents))
+    assert len(names) == len(ents) == 51, (len(names), len(ents))
     return {'names': names, 'entities': ents}
 
 
@@ -891,6 +940,11 @@ def main():
             for w in (p.get('widgets') or []):
                 cn = parse_node(w)
                 if cn:
+                    # 音乐页全屏透明下滑手势层：设备上是静默手势载体，预览里若渲染成 .btn 会让整页/首行
+                    # 都出现指针与按下高亮、与左上返回热区连成一片；改渲染为非交互 .obj，
+                    # 下滑返回仍由 preview_template.html 的页面级 pointerdown/up 手势处理。
+                    if cn.get('id') == 'v2mp_swipe_bg':
+                        cn['t'] = 'obj'
                     kids.append(cn)
             node['k'] = kids
             model['pages'].append(node)

@@ -325,7 +325,7 @@
     mode: text
     optimistic: true
     restore_value: true
-    initial_value: "灯带"
+    initial_value: "灯　带"
     set_action:
       - lambda: |-
           if (id(cfg_names).size() > 23) id(cfg_names)[23] = x;
@@ -338,7 +338,7 @@
     mode: text
     optimistic: true
     restore_value: true
-    initial_value: "筒灯"
+    initial_value: "筒　灯"
     set_action:
       - lambda: |-
           if (id(cfg_names).size() > 24) id(cfg_names)[24] = x;
@@ -351,7 +351,7 @@
     mode: text
     optimistic: true
     restore_value: true
-    initial_value: "电视柜灯"
+    initial_value: "电视灯"
     set_action:
       - lambda: |-
           if (id(cfg_names).size() > 25) id(cfg_names)[25] = x;
@@ -403,7 +403,7 @@
     mode: text
     optimistic: true
     restore_value: true
-    initial_value: "灯带"
+    initial_value: "灯　带"
     set_action:
       - lambda: |-
           if (id(cfg_names).size() > 29) id(cfg_names)[29] = x;
@@ -429,7 +429,7 @@
     mode: text
     optimistic: true
     restore_value: true
-    initial_value: "筒灯"
+    initial_value: "筒　灯"
     set_action:
       - lambda: |-
           if (id(cfg_names).size() > 31) id(cfg_names)[31] = x;
@@ -455,7 +455,7 @@
     mode: text
     optimistic: true
     restore_value: true
-    initial_value: "灯带"
+    initial_value: "灯　带"
     set_action:
       - lambda: |-
           if (id(cfg_names).size() > 33) id(cfg_names)[33] = x;
@@ -468,7 +468,7 @@
     mode: text
     optimistic: true
     restore_value: true
-    initial_value: "筒灯"
+    initial_value: "筒　灯"
     set_action:
       - lambda: |-
           if (id(cfg_names).size() > 34) id(cfg_names)[34] = x;
@@ -546,7 +546,7 @@
     mode: text
     optimistic: true
     restore_value: true
-    initial_value: "筒灯"
+    initial_value: "筒　灯"
     set_action:
       - lambda: |-
           if (id(cfg_names).size() > 40) id(cfg_names)[40] = x;
@@ -585,7 +585,7 @@
     mode: text
     optimistic: true
     restore_value: true
-    initial_value: "台灯"
+    initial_value: "台　灯"
     set_action:
       - lambda: |-
           if (id(cfg_names).size() > 43) id(cfg_names)[43] = x;
@@ -598,7 +598,7 @@
     mode: text
     optimistic: true
     restore_value: true
-    initial_value: "灯带"
+    initial_value: "灯　带"
     set_action:
       - lambda: |-
           if (id(cfg_names).size() > 44) id(cfg_names)[44] = x;

@@ -15,12 +15,12 @@ lvgl:
             id(hcp_boot_angle) = 0;
             bool ok = wifi::global_wifi_component != nullptr && wifi::global_wifi_component->is_connected();
             lv_label_set_text(id(boot_wifi_icon), ok ? "\U000F05A9" : "\U000F05AA");
-            lv_obj_set_style_text_color(id(boot_wifi_icon), lv_color_hex(ok ? 0xE8F6FF : 0xFF8A8A), 0);
-        # 兜底：12 秒后仍未连上 HA，直接进入主界面
+            lv_obj_set_style_text_color(id(boot_wifi_icon), lv_color_hex(ok ? 0xFFFFFF : 0xFF8A8A), 0);
+        # 兜底：12 秒后仍未连上 HA（且已 adopt），直接进入主界面；未 adopt 不在此页，绝不会跳首页
         - delay: 12s
         - if:
             condition:
-              lambda: 'return id(hcp_boot_loading);'
+              lambda: 'return id(hcp_boot_loading) && id(hcp_adopted);'
             then:
               - lambda: 'id(hcp_boot_loading) = false;'
               - lvgl.page.show: home_page
@@ -32,7 +32,7 @@ lvgl:
             x: 424
             y: 24
             text_font: mdi_icons_24
-            text_color: 0xE8F6FF
+            text_color: 0xFFFFFF
         # 中部：Home Assistant 实心蓝底白线标志（assets/backgrounds/icon_ha.png，44×44，无边框）+ 大标题
         - image:
             src: icon_ha
@@ -95,4 +95,4 @@ lvgl:
                   text: "HA Control Panel"
                   align: CENTER
                   text_font: ui_font_large
-                  text_color: 0xEAF2FF
+                  text_color: 0xFFFFFF

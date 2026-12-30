@@ -15,7 +15,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 PATH = os.path.join(ROOT, 'ui_ha_control_panel', 'page_curtain.yaml')
 
 TITLES = ('餐厅窗帘', '书房窗帘', '主卧窗帘', '次卧窗帘', '阳台左窗帘', '阳台右窗帘')
-EN = ('Dining Room', 'Study Room', 'Main Bedroom', 'Guest Bedroom', 'Balcony Left', 'Balcony Right')
+EN = ('Dining Room', 'Study Room', 'Main Room', 'Second Room', 'Balcony Left', 'Balcony Right')
 COL = ('#6F9BF0', '#8FCB90', '#A57BEA', '#F59BB2', '#F7CE5B', '#F7CE5B')
 ICON_OPEN, ICON_CLOSE = 0xF1846, 0xF1847
 CLOTH = (True, False, True, False, True, True)

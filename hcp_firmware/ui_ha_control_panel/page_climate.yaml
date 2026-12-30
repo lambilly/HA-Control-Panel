@@ -1,241 +1,6 @@
-# HCP page_climate — 空调二级(4)+三级圆环（v2 改版 2026-12-25 已落地，自动生成勿手改）
+# HCP page_climate — 空调三级圆环（R65 删除二级房间选择页；顶部 4 房间胶囊含房间图标直接切换，默认主卧；自动生成勿手改）
 lvgl:
   pages:
-  - id: climate_page
-    bg_color: 0x0A0F18
-    bg_opa: 0%
-    scrollbar_mode: 'OFF'
-    on_load:
-    - lambda: id(hcp_current_page) = 4;
-    - lvgl.label.update:
-        id: ac_name_0
-        text: !lambda 'return id(cfg_names)[18];'
-    - lvgl.label.update:
-        id: ac_name_1
-        text: !lambda 'return id(cfg_names)[19];'
-    - lvgl.label.update:
-        id: ac_name_2
-        text: !lambda 'return id(cfg_names)[20];'
-    - lvgl.label.update:
-        id: ac_name_3
-        text: !lambda 'return id(cfg_names)[21];'
-    widgets:
-    - button:
-        pad_all: 0
-        scrollable: false
-        scrollbar_mode: 'OFF'
-        bg_opa: 80%
-        x: 16
-        y: 8
-        width: 56
-        height: 40
-        bg_color: 0x1B3A5E
-        border_width: 1
-        border_color: 0x34557A
-        outline_width: 0
-        radius: 5
-        on_press:
-        - lvgl.page.show: home_page
-        widgets:
-        - label:
-            text: 󰅁
-            align: CENTER
-            text_font: mdi_icons_36
-            text_color: 0xFFFFFF
-    - label:
-        text: 空调
-        y: 12
-        align: TOP_MID
-        text_font: ui_font_large
-        text_color: 0xFFFFFF
-    - button:
-        pad_all: 0
-        scrollable: false
-        scrollbar_mode: 'OFF'
-        bg_opa: cover
-        x: 28
-        y: 82
-        width: 200
-        height: 174
-        bg_color: 0x16345C
-        border_width: 1
-        border_color: 0x34557A
-        outline_width: 0
-        radius: 6
-        on_press:
-        - lvgl.page.show: ac_0_page
-        widgets:
-        - obj:
-            pad_all: 0
-            scrollable: false
-            scrollbar_mode: 'OFF'
-            align: TOP_MID
-            y: 19
-            width: 142
-            height: 3
-            radius: 2
-            bg_opa: cover
-            border_width: 0
-            outline_width: 0
-            id: hcp_line_18
-            bg_color: 0x8AA6C8
-        - label:
-            align: CENTER
-            y: -18
-            id: hcp_icon_18
-            text: 󰀛
-            text_font: mdi_icons_44
-            text_color: 0x8AA6C8
-        - label:
-            align: CENTER
-            y: 32
-            id: ac_name_0
-            text: 客厅
-            text_font: ui_font_large
-            text_color: 0xFFFFFF
-    - button:
-        pad_all: 0
-        scrollable: false
-        scrollbar_mode: 'OFF'
-        bg_opa: cover
-        x: 252
-        y: 82
-        width: 200
-        height: 174
-        bg_color: 0x16345C
-        border_width: 1
-        border_color: 0x34557A
-        outline_width: 0
-        radius: 6
-        on_press:
-        - lvgl.page.show: ac_1_page
-        widgets:
-        - obj:
-            pad_all: 0
-            scrollable: false
-            scrollbar_mode: 'OFF'
-            align: TOP_MID
-            y: 19
-            width: 142
-            height: 3
-            radius: 2
-            bg_opa: cover
-            border_width: 0
-            outline_width: 0
-            id: hcp_line_19
-            bg_color: 0x8AA6C8
-        - label:
-            align: CENTER
-            y: -18
-            id: hcp_icon_19
-            text: 󰀛
-            text_font: mdi_icons_44
-            text_color: 0x8AA6C8
-        - label:
-            align: CENTER
-            y: 32
-            id: ac_name_1
-            text: 主卧
-            text_font: ui_font_large
-            text_color: 0xFFFFFF
-    - button:
-        pad_all: 0
-        scrollable: false
-        scrollbar_mode: 'OFF'
-        bg_opa: cover
-        x: 28
-        y: 280
-        width: 200
-        height: 174
-        bg_color: 0x16345C
-        border_width: 1
-        border_color: 0x34557A
-        outline_width: 0
-        radius: 6
-        on_press:
-        - lvgl.page.show: ac_2_page
-        widgets:
-        - obj:
-            pad_all: 0
-            scrollable: false
-            scrollbar_mode: 'OFF'
-            align: TOP_MID
-            y: 19
-            width: 142
-            height: 3
-            radius: 2
-            bg_opa: cover
-            border_width: 0
-            outline_width: 0
-            id: hcp_line_20
-            bg_color: 0x8AA6C8
-        - label:
-            align: CENTER
-            y: -18
-            id: hcp_icon_20
-            text: 󰀛
-            text_font: mdi_icons_44
-            text_color: 0x8AA6C8
-        - label:
-            align: CENTER
-            y: 32
-            id: ac_name_2
-            text: 次卧
-            text_font: ui_font_large
-            text_color: 0xFFFFFF
-    - button:
-        pad_all: 0
-        scrollable: false
-        scrollbar_mode: 'OFF'
-        bg_opa: cover
-        x: 252
-        y: 280
-        width: 200
-        height: 174
-        bg_color: 0x16345C
-        border_width: 1
-        border_color: 0x34557A
-        outline_width: 0
-        radius: 6
-        on_press:
-        - lvgl.page.show: ac_3_page
-        widgets:
-        - obj:
-            pad_all: 0
-            scrollable: false
-            scrollbar_mode: 'OFF'
-            align: TOP_MID
-            y: 19
-            width: 142
-            height: 3
-            radius: 2
-            bg_opa: cover
-            border_width: 0
-            outline_width: 0
-            id: hcp_line_21
-            bg_color: 0x8AA6C8
-        - label:
-            align: CENTER
-            y: -18
-            id: hcp_icon_21
-            text: 󰀛
-            text_font: mdi_icons_44
-            text_color: 0x8AA6C8
-        - label:
-            align: CENTER
-            y: 32
-            id: ac_name_3
-            text: 书房
-            text_font: ui_font_large
-            text_color: 0xFFFFFF
-    - label:
-        id: tb_time_climate
-        align: TOP_RIGHT
-        x: -16
-        y: 16
-        text: '20:58'
-        text_font: ui_font_song_sm
-        text_color: 0xBFD4EA
   - id: ac_0_page
     bg_color: 0x0A0F18
     bg_opa: 0%
@@ -243,8 +8,17 @@ lvgl:
     on_load:
     - lambda: id(hcp_current_page) = 4;
     - lvgl.label.update:
-        id: v2ac_title_0
-        text: !lambda 'return std::string(id(cfg_names)[18]) + "空调";'
+        id: v2ac_tab_lbl_0_0
+        text: !lambda 'return id(cfg_names)[18];'
+    - lvgl.label.update:
+        id: v2ac_tab_lbl_0_1
+        text: !lambda 'return id(cfg_names)[19];'
+    - lvgl.label.update:
+        id: v2ac_tab_lbl_0_2
+        text: !lambda 'return id(cfg_names)[20];'
+    - lvgl.label.update:
+        id: v2ac_tab_lbl_0_3
+        text: !lambda 'return id(cfg_names)[21];'
     - script.execute: hcp_ac_detail_refresh
     widgets:
     - button:
@@ -252,43 +26,163 @@ lvgl:
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 16
+        x: 8
         y: 8
-        width: 56
+        width: 40
         height: 40
         bg_opa: 0%
         border_width: 0
         outline_width: 0
         radius: 0
         on_press:
-        - lvgl.page.show: climate_page
-    - label:
-        text: 客厅空调
-        text_font: ui_font_large
-        text_color: 0xFFFFFF
-        id: v2ac_title_0
-        x: 0
-        y: 12
-        align: TOP_MID
+        - lvgl.page.show: home_page
+    - button:
+        id: v2ac_tab_0_0
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 56
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x1E4B6B
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_0_page
+        widgets:
+        - label:
+            text: 󰒹
+            text_font: mdi_icons
+            text_color: 0xFFFFFF
+            id: v2ac_tab_ico_0_0
+            x: 20
+            y: 10
+        - label:
+            text: 客厅
+            text_font: ui_font_song_sm
+            text_color: 0xFFFFFF
+            id: v2ac_tab_lbl_0_0
+            x: 40
+            y: 5
+    - button:
+        id: v2ac_tab_0_1
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 150
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x0F2038
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_1_page
+        widgets:
+        - label:
+            text: 󰿒
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_tab_ico_0_1
+            x: 20
+            y: 10
+        - label:
+            text: 主卧
+            text_font: ui_font_song_sm
+            text_color: 0x8AA6C8
+            id: v2ac_tab_lbl_0_1
+            x: 40
+            y: 5
+    - button:
+        id: v2ac_tab_0_2
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 244
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x0F2038
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_2_page
+        widgets:
+        - label:
+            text: 󱁭
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_tab_ico_0_2
+            x: 20
+            y: 10
+        - label:
+            text: 次卧
+            text_font: ui_font_song_sm
+            text_color: 0x8AA6C8
+            id: v2ac_tab_lbl_0_2
+            x: 40
+            y: 5
+    - button:
+        id: v2ac_tab_0_3
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 338
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x0F2038
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_3_page
+        widgets:
+        - label:
+            text: 󱉟
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_tab_ico_0_3
+            x: 20
+            y: 10
+        - label:
+            text: 书房
+            text_font: ui_font_song_sm
+            text_color: 0x8AA6C8
+            id: v2ac_tab_lbl_0_3
+            x: 40
+            y: 5
     - label:
         text: 当前温度
         text_font: ui_font_small
         text_color: 0x8AA6C8
         x: 48
-        y: 62
+        y: 72
     - label:
         text: --℃
         text_font: ui_font_large
         text_color: 0xFFFFFF
         id: v2ac_room_0
         x: 48
-        y: 82
+        y: 92
     - label:
         text: 当前湿度
         text_font: ui_font_small
         text_color: 0x8AA6C8
         x: -48
-        y: 62
+        y: 72
         align: TOP_RIGHT
     - label:
         text: --%
@@ -296,7 +190,7 @@ lvgl:
         text_color: 0xFFFFFF
         id: v2ac_hum_0
         x: -48
-        y: 82
+        y: 92
         align: TOP_RIGHT
     - arc:
         id: v2ac_arc_0
@@ -391,7 +285,7 @@ lvgl:
         bg_opa: cover
         radius: 24
         border_width: 1
-        border_color: 0x5A6472
+        border_color: 0x8AA6C8
         outline_width: 0
         on_press:
         - homeassistant.event:
@@ -419,7 +313,7 @@ lvgl:
         bg_opa: cover
         radius: 24
         border_width: 1
-        border_color: 0x5A6472
+        border_color: 0x8AA6C8
         outline_width: 0
         on_press:
         - homeassistant.event:
@@ -439,9 +333,9 @@ lvgl:
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 116
+        x: 70
         y: 352
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -462,29 +356,29 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_mode_icon_0
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 模式
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 关闭
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_mode_val_0
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_fan_btn_0
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 247
+        x: 268
         y: 352
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -505,29 +399,29 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_fan_icon_0
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 风速
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 自动
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_fan_val_0
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_sleep_btn_0
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 116
+        x: 70
         y: 409
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -548,29 +442,29 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_sleep_icon_0
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 睡眠
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 关
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_sleep_val_0
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_power_btn_0
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 247
+        x: 268
         y: 409
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -591,20 +485,20 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_power_icon_0
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 电源
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 关
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_power_val_0
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_beep_btn_0
@@ -667,8 +561,17 @@ lvgl:
     on_load:
     - lambda: id(hcp_current_page) = 4;
     - lvgl.label.update:
-        id: v2ac_title_1
-        text: !lambda 'return std::string(id(cfg_names)[19]) + "空调";'
+        id: v2ac_tab_lbl_1_0
+        text: !lambda 'return id(cfg_names)[18];'
+    - lvgl.label.update:
+        id: v2ac_tab_lbl_1_1
+        text: !lambda 'return id(cfg_names)[19];'
+    - lvgl.label.update:
+        id: v2ac_tab_lbl_1_2
+        text: !lambda 'return id(cfg_names)[20];'
+    - lvgl.label.update:
+        id: v2ac_tab_lbl_1_3
+        text: !lambda 'return id(cfg_names)[21];'
     - script.execute: hcp_ac_detail_refresh
     widgets:
     - button:
@@ -676,43 +579,163 @@ lvgl:
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 16
+        x: 8
         y: 8
-        width: 56
+        width: 40
         height: 40
         bg_opa: 0%
         border_width: 0
         outline_width: 0
         radius: 0
         on_press:
-        - lvgl.page.show: climate_page
-    - label:
-        text: 主卧空调
-        text_font: ui_font_large
-        text_color: 0xFFFFFF
-        id: v2ac_title_1
-        x: 0
-        y: 12
-        align: TOP_MID
+        - lvgl.page.show: home_page
+    - button:
+        id: v2ac_tab_1_0
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 56
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x0F2038
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_0_page
+        widgets:
+        - label:
+            text: 󰒹
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_tab_ico_1_0
+            x: 20
+            y: 10
+        - label:
+            text: 客厅
+            text_font: ui_font_song_sm
+            text_color: 0x8AA6C8
+            id: v2ac_tab_lbl_1_0
+            x: 40
+            y: 5
+    - button:
+        id: v2ac_tab_1_1
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 150
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x1E4B6B
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_1_page
+        widgets:
+        - label:
+            text: 󰿒
+            text_font: mdi_icons
+            text_color: 0xFFFFFF
+            id: v2ac_tab_ico_1_1
+            x: 20
+            y: 10
+        - label:
+            text: 主卧
+            text_font: ui_font_song_sm
+            text_color: 0xFFFFFF
+            id: v2ac_tab_lbl_1_1
+            x: 40
+            y: 5
+    - button:
+        id: v2ac_tab_1_2
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 244
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x0F2038
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_2_page
+        widgets:
+        - label:
+            text: 󱁭
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_tab_ico_1_2
+            x: 20
+            y: 10
+        - label:
+            text: 次卧
+            text_font: ui_font_song_sm
+            text_color: 0x8AA6C8
+            id: v2ac_tab_lbl_1_2
+            x: 40
+            y: 5
+    - button:
+        id: v2ac_tab_1_3
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 338
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x0F2038
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_3_page
+        widgets:
+        - label:
+            text: 󱉟
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_tab_ico_1_3
+            x: 20
+            y: 10
+        - label:
+            text: 书房
+            text_font: ui_font_song_sm
+            text_color: 0x8AA6C8
+            id: v2ac_tab_lbl_1_3
+            x: 40
+            y: 5
     - label:
         text: 当前温度
         text_font: ui_font_small
         text_color: 0x8AA6C8
         x: 48
-        y: 62
+        y: 72
     - label:
         text: --℃
         text_font: ui_font_large
         text_color: 0xFFFFFF
         id: v2ac_room_1
         x: 48
-        y: 82
+        y: 92
     - label:
         text: 当前湿度
         text_font: ui_font_small
         text_color: 0x8AA6C8
         x: -48
-        y: 62
+        y: 72
         align: TOP_RIGHT
     - label:
         text: --%
@@ -720,7 +743,7 @@ lvgl:
         text_color: 0xFFFFFF
         id: v2ac_hum_1
         x: -48
-        y: 82
+        y: 92
         align: TOP_RIGHT
     - arc:
         id: v2ac_arc_1
@@ -815,7 +838,7 @@ lvgl:
         bg_opa: cover
         radius: 24
         border_width: 1
-        border_color: 0x5A6472
+        border_color: 0x8AA6C8
         outline_width: 0
         on_press:
         - homeassistant.event:
@@ -843,7 +866,7 @@ lvgl:
         bg_opa: cover
         radius: 24
         border_width: 1
-        border_color: 0x5A6472
+        border_color: 0x8AA6C8
         outline_width: 0
         on_press:
         - homeassistant.event:
@@ -863,9 +886,9 @@ lvgl:
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 116
+        x: 70
         y: 352
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -886,29 +909,29 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_mode_icon_1
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 模式
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 关闭
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_mode_val_1
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_fan_btn_1
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 247
+        x: 268
         y: 352
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -929,29 +952,29 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_fan_icon_1
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 风速
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 自动
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_fan_val_1
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_sleep_btn_1
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 116
+        x: 70
         y: 409
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -972,29 +995,29 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_sleep_icon_1
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 睡眠
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 关
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_sleep_val_1
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_power_btn_1
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 247
+        x: 268
         y: 409
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -1015,20 +1038,20 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_power_icon_1
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 电源
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 关
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_power_val_1
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_beep_btn_1
@@ -1091,8 +1114,17 @@ lvgl:
     on_load:
     - lambda: id(hcp_current_page) = 4;
     - lvgl.label.update:
-        id: v2ac_title_2
-        text: !lambda 'return std::string(id(cfg_names)[20]) + "空调";'
+        id: v2ac_tab_lbl_2_0
+        text: !lambda 'return id(cfg_names)[18];'
+    - lvgl.label.update:
+        id: v2ac_tab_lbl_2_1
+        text: !lambda 'return id(cfg_names)[19];'
+    - lvgl.label.update:
+        id: v2ac_tab_lbl_2_2
+        text: !lambda 'return id(cfg_names)[20];'
+    - lvgl.label.update:
+        id: v2ac_tab_lbl_2_3
+        text: !lambda 'return id(cfg_names)[21];'
     - script.execute: hcp_ac_detail_refresh
     widgets:
     - button:
@@ -1100,43 +1132,163 @@ lvgl:
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 16
+        x: 8
         y: 8
-        width: 56
+        width: 40
         height: 40
         bg_opa: 0%
         border_width: 0
         outline_width: 0
         radius: 0
         on_press:
-        - lvgl.page.show: climate_page
-    - label:
-        text: 次卧空调
-        text_font: ui_font_large
-        text_color: 0xFFFFFF
-        id: v2ac_title_2
-        x: 0
-        y: 12
-        align: TOP_MID
+        - lvgl.page.show: home_page
+    - button:
+        id: v2ac_tab_2_0
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 56
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x0F2038
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_0_page
+        widgets:
+        - label:
+            text: 󰒹
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_tab_ico_2_0
+            x: 20
+            y: 10
+        - label:
+            text: 客厅
+            text_font: ui_font_song_sm
+            text_color: 0x8AA6C8
+            id: v2ac_tab_lbl_2_0
+            x: 40
+            y: 5
+    - button:
+        id: v2ac_tab_2_1
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 150
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x0F2038
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_1_page
+        widgets:
+        - label:
+            text: 󰿒
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_tab_ico_2_1
+            x: 20
+            y: 10
+        - label:
+            text: 主卧
+            text_font: ui_font_song_sm
+            text_color: 0x8AA6C8
+            id: v2ac_tab_lbl_2_1
+            x: 40
+            y: 5
+    - button:
+        id: v2ac_tab_2_2
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 244
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x1E4B6B
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_2_page
+        widgets:
+        - label:
+            text: 󱁭
+            text_font: mdi_icons
+            text_color: 0xFFFFFF
+            id: v2ac_tab_ico_2_2
+            x: 20
+            y: 10
+        - label:
+            text: 次卧
+            text_font: ui_font_song_sm
+            text_color: 0xFFFFFF
+            id: v2ac_tab_lbl_2_2
+            x: 40
+            y: 5
+    - button:
+        id: v2ac_tab_2_3
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 338
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x0F2038
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_3_page
+        widgets:
+        - label:
+            text: 󱉟
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_tab_ico_2_3
+            x: 20
+            y: 10
+        - label:
+            text: 书房
+            text_font: ui_font_song_sm
+            text_color: 0x8AA6C8
+            id: v2ac_tab_lbl_2_3
+            x: 40
+            y: 5
     - label:
         text: 当前温度
         text_font: ui_font_small
         text_color: 0x8AA6C8
         x: 48
-        y: 62
+        y: 72
     - label:
         text: --℃
         text_font: ui_font_large
         text_color: 0xFFFFFF
         id: v2ac_room_2
         x: 48
-        y: 82
+        y: 92
     - label:
         text: 当前湿度
         text_font: ui_font_small
         text_color: 0x8AA6C8
         x: -48
-        y: 62
+        y: 72
         align: TOP_RIGHT
     - label:
         text: --%
@@ -1144,7 +1296,7 @@ lvgl:
         text_color: 0xFFFFFF
         id: v2ac_hum_2
         x: -48
-        y: 82
+        y: 92
         align: TOP_RIGHT
     - arc:
         id: v2ac_arc_2
@@ -1239,7 +1391,7 @@ lvgl:
         bg_opa: cover
         radius: 24
         border_width: 1
-        border_color: 0x5A6472
+        border_color: 0x8AA6C8
         outline_width: 0
         on_press:
         - homeassistant.event:
@@ -1267,7 +1419,7 @@ lvgl:
         bg_opa: cover
         radius: 24
         border_width: 1
-        border_color: 0x5A6472
+        border_color: 0x8AA6C8
         outline_width: 0
         on_press:
         - homeassistant.event:
@@ -1287,9 +1439,9 @@ lvgl:
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 116
+        x: 70
         y: 352
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -1310,29 +1462,29 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_mode_icon_2
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 模式
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 关闭
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_mode_val_2
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_fan_btn_2
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 247
+        x: 268
         y: 352
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -1353,29 +1505,29 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_fan_icon_2
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 风速
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 自动
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_fan_val_2
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_sleep_btn_2
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 116
+        x: 70
         y: 409
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -1396,29 +1548,29 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_sleep_icon_2
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 睡眠
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 关
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_sleep_val_2
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_power_btn_2
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 247
+        x: 268
         y: 409
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -1439,20 +1591,20 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_power_icon_2
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 电源
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 关
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_power_val_2
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_beep_btn_2
@@ -1515,8 +1667,17 @@ lvgl:
     on_load:
     - lambda: id(hcp_current_page) = 4;
     - lvgl.label.update:
-        id: v2ac_title_3
-        text: !lambda 'return std::string(id(cfg_names)[21]) + "空调";'
+        id: v2ac_tab_lbl_3_0
+        text: !lambda 'return id(cfg_names)[18];'
+    - lvgl.label.update:
+        id: v2ac_tab_lbl_3_1
+        text: !lambda 'return id(cfg_names)[19];'
+    - lvgl.label.update:
+        id: v2ac_tab_lbl_3_2
+        text: !lambda 'return id(cfg_names)[20];'
+    - lvgl.label.update:
+        id: v2ac_tab_lbl_3_3
+        text: !lambda 'return id(cfg_names)[21];'
     - script.execute: hcp_ac_detail_refresh
     widgets:
     - button:
@@ -1524,43 +1685,163 @@ lvgl:
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 16
+        x: 8
         y: 8
-        width: 56
+        width: 40
         height: 40
         bg_opa: 0%
         border_width: 0
         outline_width: 0
         radius: 0
         on_press:
-        - lvgl.page.show: climate_page
-    - label:
-        text: 书房空调
-        text_font: ui_font_large
-        text_color: 0xFFFFFF
-        id: v2ac_title_3
-        x: 0
-        y: 12
-        align: TOP_MID
+        - lvgl.page.show: home_page
+    - button:
+        id: v2ac_tab_3_0
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 56
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x0F2038
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_0_page
+        widgets:
+        - label:
+            text: 󰒹
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_tab_ico_3_0
+            x: 20
+            y: 10
+        - label:
+            text: 客厅
+            text_font: ui_font_song_sm
+            text_color: 0x8AA6C8
+            id: v2ac_tab_lbl_3_0
+            x: 40
+            y: 5
+    - button:
+        id: v2ac_tab_3_1
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 150
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x0F2038
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_1_page
+        widgets:
+        - label:
+            text: 󰿒
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_tab_ico_3_1
+            x: 20
+            y: 10
+        - label:
+            text: 主卧
+            text_font: ui_font_song_sm
+            text_color: 0x8AA6C8
+            id: v2ac_tab_lbl_3_1
+            x: 40
+            y: 5
+    - button:
+        id: v2ac_tab_3_2
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 244
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x0F2038
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_2_page
+        widgets:
+        - label:
+            text: 󱁭
+            text_font: mdi_icons
+            text_color: 0x8AA6C8
+            id: v2ac_tab_ico_3_2
+            x: 20
+            y: 10
+        - label:
+            text: 次卧
+            text_font: ui_font_song_sm
+            text_color: 0x8AA6C8
+            id: v2ac_tab_lbl_3_2
+            x: 40
+            y: 5
+    - button:
+        id: v2ac_tab_3_3
+        pad_all: 0
+        scrollable: false
+        scrollbar_mode: 'OFF'
+        x: 338
+        y: 8
+        width: 86
+        height: 36
+        bg_color: 0x1E4B6B
+        bg_opa: cover
+        border_width: 1
+        border_color: 0x34557A
+        outline_width: 0
+        radius: 18
+        on_press:
+        - lvgl.page.show: ac_3_page
+        widgets:
+        - label:
+            text: 󱉟
+            text_font: mdi_icons
+            text_color: 0xFFFFFF
+            id: v2ac_tab_ico_3_3
+            x: 20
+            y: 10
+        - label:
+            text: 书房
+            text_font: ui_font_song_sm
+            text_color: 0xFFFFFF
+            id: v2ac_tab_lbl_3_3
+            x: 40
+            y: 5
     - label:
         text: 当前温度
         text_font: ui_font_small
         text_color: 0x8AA6C8
         x: 48
-        y: 62
+        y: 72
     - label:
         text: --℃
         text_font: ui_font_large
         text_color: 0xFFFFFF
         id: v2ac_room_3
         x: 48
-        y: 82
+        y: 92
     - label:
         text: 当前湿度
         text_font: ui_font_small
         text_color: 0x8AA6C8
         x: -48
-        y: 62
+        y: 72
         align: TOP_RIGHT
     - label:
         text: --%
@@ -1568,7 +1849,7 @@ lvgl:
         text_color: 0xFFFFFF
         id: v2ac_hum_3
         x: -48
-        y: 82
+        y: 92
         align: TOP_RIGHT
     - arc:
         id: v2ac_arc_3
@@ -1663,7 +1944,7 @@ lvgl:
         bg_opa: cover
         radius: 24
         border_width: 1
-        border_color: 0x5A6472
+        border_color: 0x8AA6C8
         outline_width: 0
         on_press:
         - homeassistant.event:
@@ -1691,7 +1972,7 @@ lvgl:
         bg_opa: cover
         radius: 24
         border_width: 1
-        border_color: 0x5A6472
+        border_color: 0x8AA6C8
         outline_width: 0
         on_press:
         - homeassistant.event:
@@ -1711,9 +1992,9 @@ lvgl:
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 116
+        x: 70
         y: 352
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -1734,29 +2015,29 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_mode_icon_3
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 模式
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 关闭
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_mode_val_3
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_fan_btn_3
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 247
+        x: 268
         y: 352
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -1777,29 +2058,29 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_fan_icon_3
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 风速
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 自动
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_fan_val_3
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_sleep_btn_3
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 116
+        x: 70
         y: 409
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -1820,29 +2101,29 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_sleep_icon_3
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 睡眠
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 关
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_sleep_val_3
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_power_btn_3
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        x: 247
+        x: 268
         y: 409
-        width: 117
+        width: 142
         height: 49
         bg_color: 0x232426
         bg_opa: cover
@@ -1863,20 +2144,20 @@ lvgl:
             text_font: mdi_icons_28
             text_color: 0x8AA6C8
             id: v2ac_power_icon_3
-            x: 10
+            x: 13
             align: LEFT_MID
         - label:
             text: 电源
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0xFFFFFF
-            x: 42
+            x: 44
             align: LEFT_MID
         - label:
             text: 关
-            text_font: ui_font_small
+            text_font: ui_font_song_sm
             text_color: 0x8AA6C8
             id: v2ac_power_val_3
-            x: -10
+            x: -11
             align: RIGHT_MID
     - button:
         id: v2ac_beep_btn_3

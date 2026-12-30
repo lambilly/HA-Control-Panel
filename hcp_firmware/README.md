@@ -2,8 +2,9 @@
 
 ESP32-S3-WROOM-1-N16R8 + 480×480 RGB 屏（ST7701S / FT6336），ESPHome + LVGL 9，480×480 全触控；**全部走 Native API（无 MQTT）**。
 
-> 当前固件版本：**20261224-R33**（`HCP_BUILD=20261224-R33 RGB=12MHz/B10/F1 WDT=30s`）。
+> 当前固件版本：**20261229-R20**（`HCP_BUILD=20261229-R20 RGB=12MHz/B10/F1 WDT=30s`）。
 > 终端用户文档见 `release/使用说明.md`；对外发布见 `release/README.md`。
+> 全部 31 个页面的模拟器截图见仓库根 [`README.md`](../README.md#界面预览)（`docs/screenshots/`，由 `node tools/capture_screens.mjs` 生成）。
 
 ## 目录结构
 
@@ -23,7 +24,7 @@ hcp_firmware/
 │   ├── page_scene.yaml              场景二级 6 键
 │   ├── page_light.yaml              灯光二级 6 房间 + 三级 25 灯
 │   ├── page_curtain.yaml            窗帘二级 6 房间 + 三级控制（大图标）
-│   ├── page_climate.yaml            空调二级 4 房间 + 三级控制（设定/室温/风速/模式/提示音/屏显/关机）
+│   ├── page_climate.yaml            空调三级圆环（顶部 4 房间胶囊直接切换，默认主卧；设定/室温/风速/模式/提示音/屏显/关机）
 │   ├── page_music.yaml              音乐二级 2 键 + 客厅音乐/书房音响三级播放页
 │   ├── page_settings.yaml           设置首页 + 显示/待机/声音/个性化/系统信息/硬件信息 6 个二级页
 │   ├── page_env.yaml                待机/屏保画面（三种待机样式）
@@ -65,7 +66,7 @@ hcp_firmware/
 │   ├── check_ui_yaml.py             静态校验（YAML/坐标/ID/字库）
 │   ├── gen_cfg_text_inputs.py / gen_climate_page.py / gen_music_page.py / gen_settings_page.py / gen_state_ids.py
 │   └── hcp_rgb_tune.py
-├── preview/index.html               浏览器 1:1 硬件 UI 模拟器（32 页，可点击交互 + 配置后台）
+├── preview/index.html               浏览器 1:1 硬件 UI 模拟器（31 页，可点击交互 + 配置后台）
 └── hardware_docs 在仓库上级目录：HCP_实板引脚核对.md / ASRPRO接线大图/
 ```
 
@@ -92,7 +93,7 @@ esphome upload ha-control-panel.yaml     # 逐台 USB 刷，固件完全相同
 ## 自用版 vs 发行版
 
 - 自用版 `ha-control-panel.yaml`：预置 WiFi/key，自己刷自己用。
-- 发行版 `ha-control-panel-release.yaml`：给别人刷，无凭证无 key → 开热点 `HCP Setup`/`hcp12345` 配网 → HA 采用自动生成独立 key → 屏幕进主界面 → `release/config-builder.html` 生成配置+状态两段自动化 → 下发。改 UI 只改自用版，然后 `python tools/gen_release_firmware.py` 重新派生。详见 `release/README.md` 与 `release/使用说明.md`。
+- 发行版 `ha-control-panel-release.yaml`：给别人刷，无凭证无 key → 开热点 `HCP Hotspot XXXXXX`（XXXXXX=MAC 末 6 位）/`hcp12345`、192.168.4.1（页面无需账号和密码）配网 → HA 采用自动生成独立 key → 屏幕进主界面 → `release/config-builder.html` 生成配置+状态两段自动化 → 下发。改 UI 只改自用版，然后 `python tools/gen_release_firmware.py` 重新派生。详见 `release/README.md` 与 `release/使用说明.md`。
 
 ## 浏览器模拟器（与硬件 UI 1:1）
 
@@ -101,7 +102,7 @@ cd hcp_firmware && python tools/gen_preview.py
 # 打开 preview/index.html（双击即可；字体引用 ../fonts/，整目录一起用）
 ```
 
-- 支持 `index.html#ac_0_page` 这类深链直接打开指定页面；右侧配置后台可改 49 键名称/实体并即时预览；可切壁纸/主题/待机样式。
+- 支持 `index.html#ac_0_page` 这类深链直接打开指定页面；右侧配置后台可改 51 键名称/实体并即时预览（灯光三级按房间分段，餐厅含槽位 49/50 两键）；可切壁纸/主题/待机样式。
 - 状态配色逻辑与 `state_refresh.yaml` / `ac_detail_refresh.yaml` / `media_detail_refresh.yaml` / `standby_refresh.yaml` 一致。
 
 ## 校验与生成命令

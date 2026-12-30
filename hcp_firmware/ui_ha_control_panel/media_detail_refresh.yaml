@@ -1,8 +1,8 @@
   # 沉浸式音乐播放页全控件刷新（interval 1s 与 player_music_page on_load / Zone 切换调用；签名缓存）
   #   数据源：hcp_media::players[0..1]（客厅音乐 / 书房音响）+ hcp_media_zone（当前 Zone，0 客厅 / 1 书房）
   #   只写当前 Zone 的封面/歌名/播控/循环与两路音量条；颜色约定与模拟页 applyMusicPlayer 一致：
-  #     主题高亮：客厅绿 0x59D98B / 书房粉 0xFF7EB3；胶囊底均=主题 unsel，框线=主题 edge；激活只变字/图标=当前播放器主题色（绿/粉），未激活 #93A9C4；循环/顺序/右上音源图标同用当前播放器主题色
-  #     音量条：激活填充=主题色、数值 #D8DEE8；未激活填充 #A0A8B6、数值 #8A94A6；喇叭键（R45 静音开关）正常白色 #FFFFFF / 静音红 #FF5252
+  #     主题高亮：客厅绿 0x59D98B / 书房粉 0xFF7EB3；胶囊底均=主题 unsel，框线=主题 edge；激活只变字/图标=当前播放器主题色（绿/粉），未激活 #8AA6C8；循环/顺序/右上音源图标同用当前播放器主题色
+  #     音量条：激活填充=主题色、数值 #FFFFFF；未激活填充 #8AA6C8、数值 #8AA6C8；喇叭键（R45 静音开关）正常白色 #FFFFFF / 静音红 #FF5252
   #     封面三层随 Zone 绿/粉，非播放（暂停/待机/离线）整体压暗 0.62；播放=音符 F0387、暂停=暂停 F03E4
   id: hcp_media_detail_refresh
   then:
@@ -24,17 +24,17 @@
         last_sig = sig;
         hcp_media::dirty = false;
 
-        const uint32_t LIME = 0xC6E85A, GREY = 0x8A94A6, LIGHT = 0xD8DEE8, LO = 0xA0A8B6;
+        const uint32_t LIME = 0xC6E85A, GREY = 0x8AA6C8, LIGHT = 0xFFFFFF, LO = 0x8AA6C8;
         const uint32_t HI[2] = {0x59D98B, 0xFF7EB3};
         const uint32_t ZC[2][3] = {{0x2C6B48, 0x3F9263, 0x59D98B}, {0x8E3B63, 0xC25A8C, 0xFF7EB3}};
         // 顶部 Zone 胶囊底色随四主题：激活=主题选中底 sel / 未激活=主题未选底 unsel（R37）
         const auto &tp = hcp_pal::pal(id(hcp_theme));
 
         // 1) 顶部 Zone 胶囊（R39）：两态背景色不变（主题 unsel）+ 1px 框线主题 edge；
-        //    激活只改图标/文字颜色 = 当前播放器主题色（客厅绿 0x59D98B / 书房粉 0xFF7EB3），未激活 #93A9C4
+        //    激活只改图标/文字颜色 = 当前播放器主题色（客厅绿 0x59D98B / 书房粉 0xFF7EB3），未激活 #8AA6C8
         //    右上角音源选择图标同用当前播放器主题色
         bool z0 = (z == 0);
-        const uint32_t OPT_OFF = 0x93A9C4;
+        const uint32_t OPT_OFF = 0x8AA6C8;
         lv_obj_set_style_bg_color(id(v2mp_zone1), lv_color_hex(tp.unsel), 0);
         lv_obj_set_style_bg_color(id(v2mp_zone2), lv_color_hex(tp.unsel), 0);
         lv_obj_set_style_border_color(id(v2mp_zone1), lv_color_hex(tp.edge), 0);

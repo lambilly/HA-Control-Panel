@@ -143,7 +143,7 @@ def main():
     L.append("    int j = k - 22;")
     L.append("    uint32_t fc = on ? 0xFFA726 : 0x8AA6C8;")
     L.append("    lv_obj_set_style_text_color(IC[k], rgb(fc), 0);")
-    L.append("    lv_obj_set_style_text_color(NM_LT[j], rgb(on ? 0xFFD54F : 0xD5E4F5), 0);")
+    L.append("    lv_obj_set_style_text_color(NM_LT[j], rgb(on ? 0xFFD54F : 0xFFFFFF), 0);")
     L.append("    lv_obj_set_style_bg_color(BTN_LT[j], rgb(on ? 0x33270F : 0x16345C), 0);")
     L.append("    lv_obj_set_style_border_color(BTN_LT[j], rgb(on ? 0xFFA726 : 0x2A5A8C), 0);")
     L.append("    lv_obj_set_style_bg_color(LN[k], rgb(fc), 0);")

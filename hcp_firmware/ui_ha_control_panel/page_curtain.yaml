@@ -32,16 +32,14 @@ lvgl:
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        bg_opa: 80%
+        bg_opa: 0%
         x: 16
         y: 8
         width: 56
         height: 40
-        bg_color: 0x1B3A5E
-        border_width: 1
-        border_color: 0x34557A
+        border_width: 0
         outline_width: 0
-        radius: 5
+        radius: 0
         on_press:
         - lvgl.page.show: home_page
         widgets:
@@ -74,29 +72,45 @@ lvgl:
         - lvgl.page.show: cab_0_page
         widgets:
         - label:
-            align: LEFT_MID
+            align: CENTER
             y: 0
             id: hcp_icon_12
             text: 󱡇
             text_font: mdi_icons_44
             text_color: 0xB39DFF
-            x: 32
+            x: -33
         - label:
-            align: RIGHT_MID
+            align: LEFT_MID
             y: -10
             id: cab_name_0
             text: 餐厅
             text_font: ui_font_large
             text_color: 0xFFFFFF
-            x: -26
+            x: 113
         - label:
             id: v2_cab_en_0
-            text: Dining Room
-            align: RIGHT_MID
-            x: -26
+            text: "已关闭"
+            align: LEFT_MID
+            x: 113
             y: 18
             text_font: ui_font_small
-            text_color: 0x4FC3F7
+            text_color: 0xB39DFF
+            long_mode: CLIP
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: LEFT_MID
+            x: 18
+            y: 0
+            width: 3
+            height: 72
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: v2_bar_12
+            bg_color: 0xB39DFF
     - button:
         pad_all: 0
         scrollable: false
@@ -115,29 +129,45 @@ lvgl:
         - lvgl.page.show: cab_1_page
         widgets:
         - label:
-            align: LEFT_MID
+            align: CENTER
             y: 0
             id: hcp_icon_13
             text: 󱨬
             text_font: mdi_icons_44
             text_color: 0xB39DFF
-            x: 32
+            x: -33
         - label:
-            align: RIGHT_MID
+            align: LEFT_MID
             y: -10
             id: cab_name_1
             text: 书房
             text_font: ui_font_large
             text_color: 0xFFFFFF
-            x: -26
+            x: 113
         - label:
             id: v2_cab_en_1
-            text: Study Room
-            align: RIGHT_MID
-            x: -26
+            text: "已关闭"
+            align: LEFT_MID
+            x: 113
             y: 18
             text_font: ui_font_small
-            text_color: 0x4FC3F7
+            text_color: 0xB39DFF
+            long_mode: CLIP
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: LEFT_MID
+            x: 18
+            y: 0
+            width: 3
+            height: 72
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: v2_bar_13
+            bg_color: 0xB39DFF
     - button:
         pad_all: 0
         scrollable: false
@@ -156,29 +186,45 @@ lvgl:
         - lvgl.page.show: cab_2_page
         widgets:
         - label:
-            align: LEFT_MID
+            align: CENTER
             y: 0
             id: hcp_icon_14
             text: 󱡇
             text_font: mdi_icons_44
             text_color: 0xB39DFF
-            x: 32
+            x: -33
         - label:
-            align: RIGHT_MID
+            align: LEFT_MID
             y: -10
             id: cab_name_2
             text: 主卧
             text_font: ui_font_large
             text_color: 0xFFFFFF
-            x: -26
+            x: 113
         - label:
             id: v2_cab_en_2
-            text: Main Bedroom
-            align: RIGHT_MID
-            x: -26
+            text: "已关闭"
+            align: LEFT_MID
+            x: 113
             y: 18
             text_font: ui_font_small
-            text_color: 0x4FC3F7
+            text_color: 0xB39DFF
+            long_mode: CLIP
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: LEFT_MID
+            x: 18
+            y: 0
+            width: 3
+            height: 72
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: v2_bar_14
+            bg_color: 0xB39DFF
     - button:
         pad_all: 0
         scrollable: false
@@ -197,29 +243,45 @@ lvgl:
         - lvgl.page.show: cab_3_page
         widgets:
         - label:
-            align: LEFT_MID
+            align: CENTER
             y: 0
             id: hcp_icon_15
             text: 󱨬
             text_font: mdi_icons_44
             text_color: 0xB39DFF
-            x: 32
+            x: -33
         - label:
-            align: RIGHT_MID
+            align: LEFT_MID
             y: -10
             id: cab_name_3
             text: 次卧
             text_font: ui_font_large
             text_color: 0xFFFFFF
-            x: -26
+            x: 113
         - label:
             id: v2_cab_en_3
-            text: Guest Bedroom
-            align: RIGHT_MID
-            x: -26
+            text: "已关闭"
+            align: LEFT_MID
+            x: 113
             y: 18
             text_font: ui_font_small
-            text_color: 0x4FC3F7
+            text_color: 0xB39DFF
+            long_mode: CLIP
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: LEFT_MID
+            x: 18
+            y: 0
+            width: 3
+            height: 72
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: v2_bar_15
+            bg_color: 0xB39DFF
     - button:
         pad_all: 0
         scrollable: false
@@ -238,29 +300,45 @@ lvgl:
         - lvgl.page.show: cab_4_page
         widgets:
         - label:
-            align: LEFT_MID
+            align: CENTER
             y: 0
             id: hcp_icon_16
             text: 󱡇
             text_font: mdi_icons_44
             text_color: 0xB39DFF
-            x: 32
+            x: -33
         - label:
-            align: RIGHT_MID
+            align: LEFT_MID
             y: -10
             id: cab_name_4
             text: 阳台左
             text_font: ui_font_large
             text_color: 0xFFFFFF
-            x: -26
+            x: 113
         - label:
             id: v2_cab_en_4
-            text: Balcony Left
-            align: RIGHT_MID
-            x: -26
+            text: "已关闭"
+            align: LEFT_MID
+            x: 113
             y: 18
             text_font: ui_font_small
-            text_color: 0x4FC3F7
+            text_color: 0xB39DFF
+            long_mode: CLIP
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: LEFT_MID
+            x: 18
+            y: 0
+            width: 3
+            height: 72
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: v2_bar_16
+            bg_color: 0xB39DFF
     - button:
         pad_all: 0
         scrollable: false
@@ -279,29 +357,45 @@ lvgl:
         - lvgl.page.show: cab_5_page
         widgets:
         - label:
-            align: LEFT_MID
+            align: CENTER
             y: 0
             id: hcp_icon_17
             text: 󱡇
             text_font: mdi_icons_44
             text_color: 0xB39DFF
-            x: 32
+            x: -33
         - label:
-            align: RIGHT_MID
+            align: LEFT_MID
             y: -10
             id: cab_name_5
             text: 阳台右
             text_font: ui_font_large
             text_color: 0xFFFFFF
-            x: -26
+            x: 113
         - label:
             id: v2_cab_en_5
-            text: Balcony Right
-            align: RIGHT_MID
-            x: -26
+            text: "已关闭"
+            align: LEFT_MID
+            x: 113
             y: 18
             text_font: ui_font_small
-            text_color: 0x4FC3F7
+            text_color: 0xB39DFF
+            long_mode: CLIP
+        - obj:
+            pad_all: 0
+            scrollable: false
+            scrollbar_mode: 'OFF'
+            align: LEFT_MID
+            x: 18
+            y: 0
+            width: 3
+            height: 72
+            radius: 2
+            bg_opa: cover
+            border_width: 0
+            outline_width: 0
+            id: v2_bar_17
+            bg_color: 0xB39DFF
     - label:
         id: tb_time_curtain
         align: TOP_RIGHT
@@ -309,7 +403,7 @@ lvgl:
         y: 16
         text: '20:58'
         text_font: ui_font_song_sm
-        text_color: 0xBFD4EA
+        text_color: 0xFFFFFF
   - id: cab_0_page
     bg_color: 0x0A0F18
     bg_opa: 0%

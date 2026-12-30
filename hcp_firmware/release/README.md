@@ -24,7 +24,7 @@ release/
 ## 刷机与首次使用
 
 1. **刷固件**：Type-C 线接电脑，用浏览器打开 `https://web.esphome.io` → **ESPHome Web** → `Connect` → `Install` → 选择本目录的 `ha-control-panel-firmware.factory.bin`（选 **Factory** 分区方式）。USB 线刷最稳，不建议 WiFi OTA 首次刷入。
-2. **配网**：首次开机显示引导页，面板开热点 **`HCP Setup`**（密码 `hcp12345`）。手机连热点后打开 `192.168.4.1` 填自家 **2.4G** WiFi；也支持蓝牙 Improv。
+2. **配网**：首次开机显示引导页，面板开热点 **`HCP Hotspot XXXXXX`**（XXXXXX 为设备 MAC 末 6 位，密码 `hcp12345`）。手机连热点后自动弹出配网页或打开 `192.168.4.1` 填自家 **2.4G** WiFi（页面无需账号和密码）；也支持蓝牙 Improv。
 3. **HA 采用设备**：设置 → 设备与服务 → ESPHome → 发现 `ha-control-panel-xxxxxx` → 添加/采用，HA 自动生成独立 key 下发（屏幕自动进主界面）。设备名后 6 位即 **MAC 后缀**，后续配置要用。
 4. **配按键**：浏览器双击打开 `config-builder.html` → 填 MAC 后 6 位 → 改显示名、填自己 HA 里的实体 ID → 导出 YAML 放进 HA 的 `automations/` → 重载自动化。配置存面板 NVS，**改配置不用刷机**。
 

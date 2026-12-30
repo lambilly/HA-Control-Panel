@@ -27,13 +27,28 @@ lambda: |-
   }
   const char *ico = "\U000F0595";  // weather-partly-cloudy 晴（多云）
   const char *ct = "晴";
-  if (f[0] == "partlycloudy") { ico = "\U000F0595"; ct = "多云"; }
+  if (f[0] == "partlycloudy" || f[0] == "mostlycloudy") { ico = "\U000F0595"; ct = "多云"; }
   else if (f[0] == "cloudy") { ico = "\U000F0590"; ct = "阴"; }
-  else if (f[0] == "rainy") { ico = "\U000F0597"; ct = "雨"; }
-  else if (f[0] == "snowy") { ico = "\U000F0598"; ct = "雪"; }
-  else if (f[0] == "night") { ico = "\U000F0594"; ct = "晴"; }
-  else if (f[0] == "windy") { ico = "\U000F059D"; ct = "风"; }
+  else if (f[0] == "rainy" || f[0] == "pouring") { ico = "\U000F0597"; ct = "雨"; }
+  else if (f[0] == "snowy" || f[0] == "snowy-rainy") { ico = "\U000F0598"; ct = "雪"; }
+  else if (f[0] == "night" || f[0] == "clear-night") { ico = "\U000F0594"; ct = "晴"; }
+  else if (f[0] == "windy" || f[0] == "windy-variant") { ico = "\U000F059D"; ct = "风"; }
+  else if (f[0] == "fog") { ico = "\U000F0591"; ct = "雾"; }
+  else if (f[0] == "haze") { ico = "\U000F0592"; ct = "霾"; }
+  else if (f[0] == "lightning" || f[0] == "lightning-rainy") { ico = "\U000F0593"; ct = "雷阵雨"; }
   if (f[3].size() > 0 && f[3] != "--") ct = f[3].c_str();
+  // 图标按天气语义着色（与 HMP/模拟器一致）：晴暖黄、多云银灰、阴灰蓝、雨天蓝、雪/雨夹雪冰蓝、雾雾灰、霾土黄、风青、雷阵雨紫
+  uint32_t wcol = 0x93A9C4;
+  std::string w = ct;
+  if (w == "晴") wcol = 0xFFD54F;
+  else if (w == "多云") wcol = 0xCFD8DC;
+  else if (w == "阴") { wcol = 0x93A9C4; ico = "\U000F0590"; }
+  else if (w == "雨" || w == "小雨" || w == "中雨" || w == "大雨" || w == "阵雨" || w == "暴雨") { wcol = 0x4FC3F7; ico = "\U000F0597"; }
+  else if (w == "雪" || w == "雨夹雪" || w == "小雪" || w == "中雪" || w == "大雪") { wcol = 0xB3E5FC; ico = "\U000F0598"; }
+  else if (w == "雾") { wcol = 0xB0BEC5; ico = "\U000F0591"; }
+  else if (w == "霾") { wcol = 0xD7A86E; ico = "\U000F0592"; }
+  else if (w == "风" || w == "大风") { wcol = 0x4DD0E1; ico = "\U000F059D"; }
+  else if (w == "雷" || w == "雷阵雨") { wcol = 0xB39DFF; ico = "\U000F0593"; }
   std::string ts = (f[1].empty() || f[1] == "--") ? "--℃" : (f[1] + "℃");
   std::string hs = (f[2].empty() || f[2] == "--") ? "--%" : (f[2] + "%");
 
@@ -65,8 +80,8 @@ lambda: |-
 
   // 3) 日期星期 + 农历（三套样式共用同一份文字）
   static const char *WD[7] = {"周一", "周二", "周三", "周四", "周五", "周六", "周日"};
-  int w = now.day_of_week;  // 1=周日 .. 7=周六
-  snprintf(b, sizeof(b), "%d月%d日 %s", now.month, now.day_of_month, WD[(w + 5) % 7]);
+  int dow = now.day_of_week;  // 1=周日 .. 7=周六
+  snprintf(b, sizeof(b), "%d月%d日 %s", now.month, now.day_of_month, WD[(dow + 5) % 7]);
   lv_label_set_text(id(env_s0_date), b);
   lv_label_set_text(id(env_s1_date), b);
   lv_label_set_text(id(env_s2_date), b);
@@ -86,6 +101,8 @@ lambda: |-
   // 5) 天气簇
   lv_label_set_text(id(env_s0_wxicon), ico);
   lv_label_set_text(id(env_s2_wxicon), ico);
+  lv_obj_set_style_text_color(id(env_s0_wxicon), lv_color_hex(wcol), 0);
+  lv_obj_set_style_text_color(id(env_s2_wxicon), lv_color_hex(wcol), 0);
   lv_label_set_text(id(env_s0_wxtemp), ts.c_str());
   lv_label_set_text(id(env_s2_wxtemp), ts.c_str());
   std::string cond_line = std::string(ct) + " · 湿度 " + hs;
@@ -94,17 +111,20 @@ lambda: |-
   std::string s1wx = std::string(ct) + " " + ts + " · 湿度 " + hs;
   lv_label_set_text(id(env_s1_wx), s1wx.c_str());
 
-  // 6) 语音状态（圆点 + 文字同色）
+  // 6) 语音状态（绿色 MIC 图标 + 状态文字，图标与首页语音条同色 0x5FE3A1，文字随状态变色）
   uint32_t vc = 0x8AA6C8;
   if (hcp_rt::voice == "聆听中") vc = 0x4DD0E1;
   else if (hcp_rt::voice == "执行中") vc = 0xFFD54F;
   lv_label_set_text(id(env_voice_label), hcp_rt::voice.c_str());
   lv_obj_set_style_text_color(id(env_voice_label), lv_color_hex(vc), 0);
-  lv_obj_set_style_bg_color(id(env_voice_dot), lv_color_hex(vc), 0);
-  // 圆点 + 文字整组在 300px 状态条内水平居中（文字宽度随「等待语音指令/聆听中/执行中」变化）
+  lv_obj_set_style_text_color(id(env_voice_mic), lv_color_hex(0x5FE3A1), 0);
+  // MIC 图标 + 文字整组在 300px 状态条内水平居中（文字宽度随「等待语音指令/聆听中/执行中」变化）
   lv_obj_update_layout(id(env_voice_label));
+  lv_obj_update_layout(id(env_voice_mic));
   int vtw = (int) lv_obj_get_width(id(env_voice_label));
-  int vx0 = (300 - (8 + 8 + vtw)) / 2;
+  int viw = (int) lv_obj_get_width(id(env_voice_mic));
+  int vgap = 6;
+  int vx0 = (300 - (viw + vgap + vtw)) / 2;
   if (vx0 < 8) vx0 = 8;
-  lv_obj_align(id(env_voice_dot), LV_ALIGN_LEFT_MID, vx0, 0);
-  lv_obj_align(id(env_voice_label), LV_ALIGN_LEFT_MID, vx0 + 16, 0);
+  lv_obj_align(id(env_voice_mic), LV_ALIGN_LEFT_MID, vx0, 0);
+  lv_obj_align(id(env_voice_label), LV_ALIGN_LEFT_MID, vx0 + viw + vgap, 0);

@@ -5,7 +5,7 @@
 
 配色严格按 preview/index.html：
   --bg #0A0F18 / card rgba(20,42,72,.78)≈#142A48 / border rgba(138,170,210,.20)≈#2C4464
-  --txt #EAF2FF / --sub #93A9C4 / .sec #8FB6E6 / .ic #204A78 + #BFE0FF
+  --txt #FFFFFF / --sub #8AA6C8 / .sec #8AA6C8 / .ic #204A78 + #FFFFFF
   slider #4FC3F7 / track #1A2B42 / switch.on #2BD98B / seg.sel #2A5A8C
   .save #2BD98B + #04140C / .btn2.danger #7A2C38 + #A34553
 2026-12-23：显示与亮度页完成（无光感，去掉自动亮度；亮度滑杆 + 夜间模式 + 自动夜间降亮）。
@@ -30,11 +30,11 @@ def _guard(content):
 BG = "0x0A0F18"
 CARD = "0x142A48"
 BORDER = "0x2C4464"
-TXT = "0xEAF2FF"
-SUB = "0x93A9C4"
-SEC = "0x8FB6E6"
+TXT = "0xFFFFFF"
+SUB = "0x8AA6C8"
+SEC = "0x8AA6C8"
 TILE = "0x204A78"
-TILE_ICON = "0xBFE0FF"
+TILE_ICON = "0xFFFFFF"
 ACCENT = "0x4FC3F7"
 TRACK = "0x1A2B42"
 GREEN = "0x2BD98B"
@@ -57,10 +57,10 @@ def header(L, title, back_to):
     w(L, 4, "y: 8")
     w(L, 4, "width: 56")
     w(L, 4, "height: 40")
-    w(L, 4, "bg_color: " + BTN_BG)
+    w(L, 4, "bg_opa: 0%")
     w(L, 4, "border_width: 0")
     w(L, 4, "outline_width: 0")
-    w(L, 4, "radius: 10")
+    w(L, 4, "radius: 0")
     w(L, 4, "on_press:")
     w(L, 6, "- lvgl.page.show: " + back_to)
     w(L, 4, "widgets:")
@@ -278,7 +278,7 @@ def info_row(L, y, icon, key, val_id):
     w(L, 4, "x: -12")
     w(L, 4, "align: RIGHT_MID")
     w(L, 4, "text_font: ui_font_small")
-    w(L, 4, "text_color: 0xDCECFF")
+    w(L, 4, "text_color: 0xFFFFFF")
 
 
 def page(L, pid):
@@ -292,8 +292,8 @@ def page(L, pid):
 def main():
     L = [
         "# HCP 设置中心（自动生成，勿手改；源 tools/gen_settings_page.py）",
-        "# 配色按 preview/index.html：卡片 #142A48 / 边框 #2C4464 / 图标 #204A78+#BFE0FF",
-        "#   / 强调 #4FC3F7 / 开关 #2BD98B / 文字 #EAF2FF+#93A9C4",
+        "# 配色按 preview/index.html：卡片 #142A48 / 边框 #2C4464 / 图标 #204A78+#FFFFFF",
+        "#   / 强调 #4FC3F7 / 开关 #2BD98B / 文字 #FFFFFF+#8AA6C8",
         "# 2026-12-23：本面板无光感 → 删除自动亮度，显示与亮度页全部完成（滑杆 + 夜间模式）。",
         "lvgl:",
         "  pages:",
@@ -386,12 +386,12 @@ def main():
     w(L, 18, "call.set_brightness(v / 100.0f);")
     w(L, 18, "call.perform();")
     w(L, 18, "}")
-    toggle_row(L, 198, "\\U000F0594", "夜间模式", "手动降亮至 50%", "disp_night_btn", "id(hcp_night_mode)")
+    toggle_row(L, 198, "\\U000F0594", "夜间模式", "手动降亮至 75%", "disp_night_btn", "id(hcp_night_mode)")
     toggle_row(L, 270, "\\U000F05DA", "自动夜间降亮", "22:00–6:00 按系统时间生效", "disp_autonight_btn", "id(hcp_auto_night)")
     label(L, "本面板无光感硬件，不支持自动亮度调节", 20, 348, "ui_font_small", SUB)
     card(L, 17, 386, 446, 70, 10)
-    label(L, "亮度滑杆直接控制背光 PWM；夜间模式将亮度压至 50%，", 29, 400, "ui_font_small", "0x9FB2CC", width=422)
-    label(L, "息屏超时在「待机与屏保」中独立设置。", 29, 422, "ui_font_small", "0x9FB2CC", width=422)
+    label(L, "亮度滑杆直接控制背光 PWM；夜间模式将亮度压至 75%，", 29, 400, "ui_font_small", "0x8AA6C8", width=422)
+    label(L, "息屏超时在「待机与屏保」中独立设置。", 29, 422, "ui_font_small", "0x8AA6C8", width=422)
 
     # ---------------- 待机与屏保 ----------------
     page(L, "settings_standby")

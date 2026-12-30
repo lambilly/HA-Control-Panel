@@ -38,10 +38,10 @@ def header(L, title, back_to, color, title_id=None):
     w(L, 4, "y: 8")
     w(L, 4, "width: 56")
     w(L, 4, "height: 40")
-    w(L, 4, "bg_color: 0x1B3A5E")
+    w(L, 4, "bg_opa: 0%")
     w(L, 4, "border_width: 0")
     w(L, 4, "outline_width: 0")
-    w(L, 4, "radius: 10")
+    w(L, 4, "radius: 0")
     w(L, 4, "on_press:")
     w(L, 6, "- lvgl.page.show: " + back_to)
     w(L, 4, "widgets:")
@@ -167,7 +167,7 @@ def player_page(L, kind, slot, title, icon, theme, cover, bd, sub, tag, glob_vol
 
     # 音量行：喇叭 + 音量 + − 数值 +
     lbl("\\U000F057E", 154, 82, 24, "mdi_icons_20", theme)
-    lbl("音量", 182, 84, 48, "ui_font_small", "0x93A9C4")
+    lbl("音量", 182, 84, 48, "ui_font_small", "0x8AA6C8")
 
     def vol_btn(x, icon, delta):
         w(L, 10, "- button:")

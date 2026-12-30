@@ -2,7 +2,7 @@
 // HCP 面板配置运行时（单通道下发 + 本机 NVS 持久化）
 //   2026-12-22 新方案：ESPHome 侧不再暴露 98 个 cfg_* text 实体。
 //   HA 侧一份 yaml 配置（packages/hcp_config_push.yaml）在面板上线时把
-//   整台 49 键配置打包成一条字符串，调用 API action `set_panel_config`
+//   整台 51 键配置打包成一条字符串，调用 API action `set_panel_config`
 //   一次下发；固件解析进 cfg_names / cfg_entities，并分块存进本机 NVS，
 //   以后每次开机自动读回（HA 不在线也能按上次配置显示）。
 //
@@ -12,7 +12,7 @@
 //     - entity 为空：未绑定（UI 画虚线格）
 //     - 段数不足 49：其余槽位保持内置默认表
 //   NVS 限制：ESP-IDF NVS 单条 blob ≤ 1984 字节，这里按 1024 字节分块
-//   （最多 4 块 = 4096 字节；实测 49 键 payload 约 1905 字节 = 2 块）。
+//   （最多 4 块 = 4096 字节；实测 51 键 payload 约 1905 字节 = 2 块）。
 // ==========================================================
 #pragma once
 
@@ -153,7 +153,7 @@ inline bool load_payload(std::string &out) {
   return total > 0 && out.size() == total;
 }
 
-// 清除本机 NVS 中保存的 49 键配置（恢复内置默认表）
+// 清除本机 NVS 中保存的 51 键配置（恢复内置默认表）
 // ESPHome 2026.12 的 ESPPreferenceObject 没有 erase()，改为写入全零块使 load_payload() 校验失败。
 inline void clear_saved() {
   static const CfgChunk blank{};

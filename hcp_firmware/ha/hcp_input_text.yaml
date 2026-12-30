@@ -228,7 +228,7 @@ input_text:
   # light.客厅.1 → 灯光 · 客厅 · 灯带
   hcp_light_keting_1_name:
     name: "HCP 灯光 · 客厅 · 灯带 名称"
-    initial: "灯带"
+    initial: "灯　带"
     max: 32
   hcp_light_keting_1_entity:
     name: "HCP 灯光 · 客厅 · 灯带 实体"
@@ -237,7 +237,7 @@ input_text:
   # light.客厅.2 → 灯光 · 客厅 · 筒灯
   hcp_light_keting_2_name:
     name: "HCP 灯光 · 客厅 · 筒灯 名称"
-    initial: "筒灯"
+    initial: "筒　灯"
     max: 32
   hcp_light_keting_2_entity:
     name: "HCP 灯光 · 客厅 · 筒灯 实体"
@@ -246,7 +246,7 @@ input_text:
   # light.客厅.3 → 灯光 · 客厅 · 电视柜灯
   hcp_light_keting_3_name:
     name: "HCP 灯光 · 客厅 · 电视柜灯 名称"
-    initial: "电视柜灯"
+    initial: "电视灯"
     max: 32
   hcp_light_keting_3_entity:
     name: "HCP 灯光 · 客厅 · 电视柜灯 实体"
@@ -282,7 +282,7 @@ input_text:
   # light.餐厅.1 → 灯光 · 餐厅 · 灯带
   hcp_light_canting_1_name:
     name: "HCP 灯光 · 餐厅 · 灯带 名称"
-    initial: "灯带"
+    initial: "灯　带"
     max: 32
   hcp_light_canting_1_entity:
     name: "HCP 灯光 · 餐厅 · 灯带 实体"
@@ -300,7 +300,7 @@ input_text:
   # light.餐厅.3 → 灯光 · 餐厅 · 筒灯
   hcp_light_canting_3_name:
     name: "HCP 灯光 · 餐厅 · 筒灯 名称"
-    initial: "筒灯"
+    initial: "筒　灯"
     max: 32
   hcp_light_canting_3_entity:
     name: "HCP 灯光 · 餐厅 · 筒灯 实体"
@@ -318,7 +318,7 @@ input_text:
   # light.主卧.1 → 灯光 · 主卧 · 灯带
   hcp_light_zhuwu_1_name:
     name: "HCP 灯光 · 主卧 · 灯带 名称"
-    initial: "灯带"
+    initial: "灯　带"
     max: 32
   hcp_light_zhuwu_1_entity:
     name: "HCP 灯光 · 主卧 · 灯带 实体"
@@ -327,7 +327,7 @@ input_text:
   # light.主卧.2 → 灯光 · 主卧 · 筒灯
   hcp_light_zhuwu_2_name:
     name: "HCP 灯光 · 主卧 · 筒灯 名称"
-    initial: "筒灯"
+    initial: "筒　灯"
     max: 32
   hcp_light_zhuwu_2_entity:
     name: "HCP 灯光 · 主卧 · 筒灯 实体"
@@ -381,7 +381,7 @@ input_text:
   # light.次卧.2 → 灯光 · 次卧 · 筒灯
   hcp_light_ciwo_2_name:
     name: "HCP 灯光 · 次卧 · 筒灯 名称"
-    initial: "筒灯"
+    initial: "筒　灯"
     max: 32
   hcp_light_ciwo_2_entity:
     name: "HCP 灯光 · 次卧 · 筒灯 实体"
@@ -408,7 +408,7 @@ input_text:
   # light.书房.2 → 灯光 · 书房 · 台灯
   hcp_light_shufang_2_name:
     name: "HCP 灯光 · 书房 · 台灯 名称"
-    initial: "台灯"
+    initial: "台　灯"
     max: 32
   hcp_light_shufang_2_entity:
     name: "HCP 灯光 · 书房 · 台灯 实体"
@@ -417,7 +417,7 @@ input_text:
   # light.阳台.0 → 灯光 · 阳台 · 灯带
   hcp_light_yangtai_0_name:
     name: "HCP 灯光 · 阳台 · 灯带 名称"
-    initial: "灯带"
+    initial: "灯　带"
     max: 32
   hcp_light_yangtai_0_entity:
     name: "HCP 灯光 · 阳台 · 灯带 实体"
@@ -458,4 +458,21 @@ input_text:
   hcp_player_audio_entity:
     name: "HCP 音乐 · 书房音响 实体"
     initial: "media_player.hifi_usb_audio"
+    max: 128
+  # R69 餐厅扩 6 键（追加槽位 49/50，不重编号已有 49 槽位）
+  hcp_light_canting_4_name:
+    name: "HCP 灯光 · 餐厅 · 厨房灯 名称"
+    initial: "厨房灯"
+    max: 32
+  hcp_light_canting_4_entity:
+    name: "HCP 灯光 · 餐厅 · 厨房灯 实体"
+    initial: "light.chu_fang_deng"
+    max: 128
+  hcp_light_canting_5_name:
+    name: "HCP 灯光 · 餐厅 · 水房灯 名称"
+    initial: "水房灯"
+    max: 32
+  hcp_light_canting_5_entity:
+    name: "HCP 灯光 · 餐厅 · 水房灯 实体"
+    initial: "light.shui_fang_deng_switch"
     max: 128

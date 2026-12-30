@@ -90,8 +90,7 @@ uart:
 light:
   - platform: monochromatic
     id: lcd_backlight
-    name: "Screen Light"
-    icon: mdi:monitor
+    internal: true   # 仅供固件内部调光/熄屏，不暴露到 HA（屏幕端设置）
     output: lcd_backlight_pwm
     restore_mode: ALWAYS_OFF
 
@@ -211,6 +210,7 @@ touchscreen:
     on_touch:
       - lambda: |-
           id(hcp_last_touch_ms) = millis();
+          id(hcp_touch_active) = true;
       - script.execute: hcp_touch_beep
       - if:
           condition:
@@ -219,6 +219,9 @@ touchscreen:
             - globals.set:
                 id: hcp_wake_suppress
                 value: 'true'
+            # R67：待机/熄屏唤醒时先冻结 LVGL 输入，吞掉「唤醒这一下」触摸；
+            # wake_screen 已直接切回 home_page，待 on_release 松手后再恢复 LVGL，避免误按首页按键。
+            - lvgl.pause:
             - script.execute: wake_screen
     on_release:
       - lambda: id(hcp_touch_active) = false;

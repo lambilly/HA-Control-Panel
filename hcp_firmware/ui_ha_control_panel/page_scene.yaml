@@ -30,16 +30,14 @@ lvgl:
         pad_all: 0
         scrollable: false
         scrollbar_mode: 'OFF'
-        bg_opa: 80%
+        bg_opa: 0%
         x: 16
         y: 8
         width: 56
         height: 40
-        bg_color: 0x1B3A5E
-        border_width: 1
-        border_color: 0x34557A
+        border_width: 0
         outline_width: 0
-        radius: 5
+        radius: 0
         on_press:
         - lvgl.page.show: home_page
         widgets:
@@ -78,6 +76,7 @@ lvgl:
               entity: return id(cfg_entities)[0];
         widgets:
         - label:
+            clickable: false
             align: CENTER
             y: 0
             id: hcp_icon_0
@@ -86,22 +85,25 @@ lvgl:
             text_color: 0xFFA726
             x: -33
         - label:
-            align: RIGHT_MID
+            clickable: false
+            align: LEFT_MID
             y: -10
             id: scene_name_0
             text: 回家
             text_font: ui_font_large
             text_color: 0xFFFFFF
-            x: -20
+            x: 113
         - label:
+            clickable: false
             id: v2_scene_en_0
             text: Back Home
-            align: RIGHT_MID
-            x: -20
+            align: LEFT_MID
+            x: 113
             y: 18
             text_font: ui_font_small
             text_color: 0x4FC3F7
         - obj:
+            clickable: false
             pad_all: 0
             scrollable: false
             scrollbar_mode: 'OFF'
@@ -139,6 +141,7 @@ lvgl:
               entity: return id(cfg_entities)[1];
         widgets:
         - label:
+            clickable: false
             align: CENTER
             y: 0
             id: hcp_icon_1
@@ -147,22 +150,25 @@ lvgl:
             text_color: 0x59D98B
             x: -33
         - label:
-            align: RIGHT_MID
+            clickable: false
+            align: LEFT_MID
             y: -10
             id: scene_name_1
             text: 电视
             text_font: ui_font_large
             text_color: 0xFFFFFF
-            x: -20
+            x: 113
         - label:
+            clickable: false
             id: v2_scene_en_1
-            text: TV Time
-            align: RIGHT_MID
-            x: -20
+            text: Media Time
+            align: LEFT_MID
+            x: 113
             y: 18
             text_font: ui_font_small
             text_color: 0x4FC3F7
         - obj:
+            clickable: false
             pad_all: 0
             scrollable: false
             scrollbar_mode: 'OFF'
@@ -201,6 +207,7 @@ lvgl:
               entity: return id(cfg_entities)[2];
         widgets:
         - label:
+            clickable: false
             align: CENTER
             y: 0
             id: hcp_icon_2
@@ -209,22 +216,25 @@ lvgl:
             text_color: 0xB39DFF
             x: -33
         - label:
-            align: RIGHT_MID
+            clickable: false
+            align: LEFT_MID
             y: -10
             id: scene_name_2
             text: 休息
             text_font: ui_font_large
             text_color: 0xFFFFFF
-            x: -20
+            x: 113
         - label:
+            clickable: false
             id: v2_scene_en_2
             text: Rest Time
-            align: RIGHT_MID
-            x: -20
+            align: LEFT_MID
+            x: 113
             y: 18
             text_font: ui_font_small
             text_color: 0x4FC3F7
         - obj:
+            clickable: false
             pad_all: 0
             scrollable: false
             scrollbar_mode: 'OFF'
@@ -262,6 +272,7 @@ lvgl:
               entity: return id(cfg_entities)[3];
         widgets:
         - label:
+            clickable: false
             align: CENTER
             y: 0
             id: hcp_icon_3
@@ -270,22 +281,25 @@ lvgl:
             text_color: 0x4FD8FA
             x: -33
         - label:
-            align: RIGHT_MID
+            clickable: false
+            align: LEFT_MID
             y: -10
             id: scene_name_3
             text: 语音
             text_font: ui_font_large
             text_color: 0xFFFFFF
-            x: -20
+            x: 113
         - label:
+            clickable: false
             id: v2_scene_en_3
-            text: Voice Switch
-            align: RIGHT_MID
-            x: -20
+            text: Voice Auto
+            align: LEFT_MID
+            x: 113
             y: 18
             text_font: ui_font_small
             text_color: 0x4FC3F7
         - obj:
+            clickable: false
             pad_all: 0
             scrollable: false
             scrollbar_mode: 'OFF'
@@ -324,6 +338,7 @@ lvgl:
               entity: return id(cfg_entities)[4];
         widgets:
         - label:
+            clickable: false
             align: CENTER
             y: 0
             id: hcp_icon_4
@@ -332,22 +347,25 @@ lvgl:
             text_color: 0xFF5252
             x: -33
         - label:
-            align: RIGHT_MID
+            clickable: false
+            align: LEFT_MID
             y: -10
             id: scene_name_4
             text: 离家
             text_font: ui_font_large
             text_color: 0xFFFFFF
-            x: -20
+            x: 113
         - label:
+            clickable: false
             id: v2_scene_en_4
             text: Away Home
-            align: RIGHT_MID
-            x: -20
+            align: LEFT_MID
+            x: 113
             y: 18
             text_font: ui_font_small
             text_color: 0x4FC3F7
         - obj:
+            clickable: false
             pad_all: 0
             scrollable: false
             scrollbar_mode: 'OFF'
@@ -385,6 +403,7 @@ lvgl:
               entity: return id(cfg_entities)[5];
         widgets:
         - label:
+            clickable: false
             align: CENTER
             y: 0
             id: hcp_icon_5
@@ -393,22 +412,25 @@ lvgl:
             text_color: 0xFFD54F
             x: -33
         - label:
-            align: RIGHT_MID
+            clickable: false
+            align: LEFT_MID
             y: -10
             id: scene_name_5
             text: 感应
             text_font: ui_font_large
             text_color: 0xFFFFFF
-            x: -20
+            x: 113
         - label:
+            clickable: false
             id: v2_scene_en_5
-            text: Motion Switch
-            align: RIGHT_MID
-            x: -20
+            text: Motion Auto
+            align: LEFT_MID
+            x: 113
             y: 18
             text_font: ui_font_small
             text_color: 0x4FC3F7
         - obj:
+            clickable: false
             pad_all: 0
             scrollable: false
             scrollbar_mode: 'OFF'
@@ -430,4 +452,4 @@ lvgl:
         y: 16
         text: '20:58'
         text_font: ui_font_song_sm
-        text_color: 0xBFD4EA
+        text_color: 0xFFFFFF

@@ -241,6 +241,7 @@ touchscreen:
     on_touch:
       - lambda: |-
           id(hcp_last_touch_ms) = millis();
+          id(hcp_touch_active) = true;
       - script.execute: hcp_touch_beep
       - if:
           condition:
@@ -249,6 +250,8 @@ touchscreen:
             - globals.set:
                 id: hcp_wake_suppress
                 value: 'true'
+            # R67：待机/熄屏唤醒时先冻结 LVGL 输入，吞掉「唤醒这一下」触摸
+            - lvgl.pause:
             - script.execute: wake_screen
     on_release:
       - lambda: id(hcp_touch_active) = false;

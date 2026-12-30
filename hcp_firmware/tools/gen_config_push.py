@@ -6,7 +6,7 @@ HCP 面板配置下发 — 生成 HA 侧「按设备下发配置」自动化 (ha
 ★ 2026-12-22 新方案（单通道 API action）：
   - 固件不再暴露 98 个 cfg_* text 实体；只在 api.actions 暴露一个
     `set_panel_config(payload: string)`（见 ha-control-panel.yaml）。
-  - 本自动化在 variables 里放 4 台面板各自 49 组配置（每台独立，出厂默认=参考工程值）。
+  - 本自动化在 variables 里放 4 台面板各自 51 组配置（每台独立，出厂默认=参考工程值）。
   - 触发：HA 启动 / 面板上线（cfg_states 从 unavailable 恢复 + hcp_panel_online 事件）/ 手动；
     把整台配置打包成一条字符串 payload（"v1|名|实体;名|实体;..."）调用
     esphome.ha_control_panel_<mac>_set_panel_config 一次下发。
@@ -42,9 +42,9 @@ def pairs():
     items = re.findall(
         r'^  hcp_(\w+):\s*\n    name: "([^"]*)"\s*\n    initial: "([^"]*)"',
         t, re.M)
-    assert len(items) == 98, f"期望 98，实际 {len(items)}"
+    assert len(items) == 102, f"期望 102，实际 {len(items)}"
     out = []
-    for i in range(0, 98, 2):
+    for i in range(0, 102, 2):
         sn, _, nv = items[i]
         se, _, ev = items[i + 1]
         assert sn[:-5] == se[:-7]
@@ -67,10 +67,10 @@ def main():
         "#   生成源：ha/hcp_input_text.yaml · 脚本：tools/gen_config_push.py",
         "#",
         "#   ★ 2026-12-22 新方案：固件侧不再有 98 个 cfg_* text 实体，只暴露一个",
-        "#     api action `set_panel_config`（payload: string）。本自动化把整台 49 键",
+        "#     api action `set_panel_config`（payload: string）。本自动化把整台 51 键",
         "#     配置打包成一条 payload（v1|名|实体;名|实体;...）调一次 action 下发；",
         "#     面板解析进内存并分块存本机 NVS，下次开机自动读回。",
-        "#   ★ 每台面板独立的 49 组配置在 variables.panels 里，按 MAC 后缀区分。",
+        "#   ★ 每台面板独立的 51 组配置在 variables.panels 里，按 MAC 后缀区分。",
         "#   ★ 客厅已用真机 MAC a93720；其余占位 MAC 接入真机后替换（见脚本 PANELS/ONLINE_TRIGGER_MACS）",
         "#     （HA → 设置 → 应用 → ESPHome → 设备 → 选项里看 device_name 后缀）。",
         "#     对应 action 服务名：esphome.ha_control_panel_<mac>_set_panel_config",
@@ -81,7 +81,7 @@ def main():
         "automation:",
         "  - id: hcp_config_push",
         '    alias: "HCP: 按设备下发面板配置（API action）"',
-        '    description: "把每台面板 49 键配置打包成一条 payload，调用 esphome.<设备>_set_panel_config 下发（面板存本机 NVS）"',
+        '    description: "把每台面板 51 键配置打包成一条 payload，调用 esphome.<设备>_set_panel_config 下发（面板存本机 NVS）"',
         "    mode: restart",
         "    triggers:",
         "      - trigger: homeassistant",
