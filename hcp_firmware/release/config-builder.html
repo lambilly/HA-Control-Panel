@@ -70,7 +70,7 @@ code{background:#010409;border:1px solid var(--line);border-radius:4px;padding:1
       <button onclick="resetAll()">恢复默认名称与实体</button>
       <button onclick="clearEntities()">清空全部实体（只留名称）</button>
     </div>
-    <div class="groups-tip">下面是出厂默认的 49 个按键（与固件 <code>include/hcp_config.h</code> 槽位一一对应：0~5 场景、6~11 灯光房间、12~17 窗帘、18~21 空调、22~46 灯光三级、47~48 音乐）。默认实体是作者的参考工程实体，<b>请全部改成你自己 HA 里的实体，或清空自己填</b>。</div>
+    <div class="groups-tip">下面是出厂默认的 51 个按键（与固件 <code>include/hcp_config.h</code> 槽位一一对应：0~5 场景、6~11 灯光房间、12~17 窗帘、18~21 空调、22~46 灯光三级、47~48 音乐、49~50 餐厅追加）。默认实体是作者的参考工程实体，<b>请全部改成你自己 HA 里的实体，或清空自己填</b>。</div>
     <div id="groups"></div>
   </div>
 
@@ -91,7 +91,7 @@ code{background:#010409;border:1px solid var(--line);border-radius:4px;padding:1
 </div>
 
 <script>
-// 49 槽位基线：slug / 默认名 / 默认实体（与 include/hcp_config.h 完全一致）
+// 51 槽位基线：slug / 默认名 / 默认实体（与 include/hcp_config.h 完全一致）
 const GROUPS=[
   {t:"场景（二级 6 键 · 槽位 0~5）",rows:[
     ["scene_0","回家","button.quick_home"],["scene_1","电视","switch.dian_shi_kai_guan"],
@@ -109,27 +109,29 @@ const GROUPS=[
     ["climate_0","客厅","climate.208907215082288_climate"],["climate_1","主卧","climate.208907213270301_climate"],
     ["climate_2","次卧","climate.210006724901473_climate"],["climate_3","书房","climate.210006724901502_climate"]]},
   {t:"灯光三级 · 客厅 6（槽位 22~27）",rows:[
-    ["light_keting_0","客厅灯","light.leishi_cn_694931244_eps127_s_2_light"],["light_keting_1","灯带","light.ke_ting_deng_dai_switch"],
-    ["light_keting_2","筒灯","light.ke_ting_tong_deng_switch"],["light_keting_3","电视柜灯","light.giot_cn_1164944634_v8ssm_s_2_light"],
+    ["light_keting_0","客厅灯","light.leishi_cn_694931244_eps127_s_2_light"],["light_keting_1","灯　带","light.ke_ting_deng_dai_switch"],
+    ["light_keting_2","筒　灯","light.ke_ting_tong_deng_switch"],["light_keting_3","电视灯","light.giot_cn_1164944634_v8ssm_s_2_light"],
     ["light_keting_4","橱柜灯","light.chu_gui_deng_switch"],["light_keting_5","过道灯","light.yeelink_cn_1080427331_light3_s_2"]]},
   {t:"灯光三级 · 餐厅 4（槽位 28~31）",rows:[
-    ["light_canting_0","餐厅灯","light.leishi_cn_675034737_eps127_s_2_light"],["light_canting_1","灯带","light.can_ting_deng_dai_switch"],
-    ["light_canting_2","酒柜灯","light.jiu_gui_deng_switch"],["light_canting_3","筒灯","light.can_ting_tong_deng_switch"]]},
+    ["light_canting_0","餐厅灯","light.leishi_cn_675034737_eps127_s_2_light"],["light_canting_1","灯　带","light.can_ting_deng_dai_switch"],
+    ["light_canting_2","酒柜灯","light.jiu_gui_deng_switch"],["light_canting_3","筒　灯","light.can_ting_tong_deng_switch"]]},
   {t:"灯光三级 · 主卧 6（槽位 32~37）",rows:[
-    ["light_zhuwu_0","主卧灯","light.leishi_cn_572941863_eps127_s_2_light"],["light_zhuwu_1","灯带","light.zhu_wo_deng_dai_switch"],
-    ["light_zhuwu_2","筒灯","light.zhu_wo_tong_deng_switch"],["light_zhuwu_3","玄关灯","light.zhu_wo_xuan_guan_deng"],
+    ["light_zhuwu_0","主卧灯","light.leishi_cn_572941863_eps127_s_2_light"],["light_zhuwu_1","灯　带","light.zhu_wo_deng_dai_switch"],
+    ["light_zhuwu_2","筒　灯","light.zhu_wo_tong_deng_switch"],["light_zhuwu_3","玄关灯","light.zhu_wo_xuan_guan_deng"],
     ["light_zhuwu_4","床头灯","light.tuodi_cn_1200065207_tdssd_s_2_light"],["light_zhuwu_5","主卫灯","light.zhu_wei_deng_guang"]]},
   {t:"灯光三级 · 次卧 3（槽位 38~40）",rows:[
     ["light_ciwo_0","次卧灯","light.leishi_cn_672677652_eps127_s_2_light"],["light_ciwo_1","床头灯","light.tuodi_cn_1200065230_tdssd_s_2_light"],
-    ["light_ciwo_2","筒灯","light.ci_wo_tong_deng_switch"]]},
+    ["light_ciwo_2","筒　灯","light.ci_wo_tong_deng_switch"]]},
   {t:"灯光三级 · 书房 3（槽位 41~43）",rows:[
     ["light_shufang_0","书房灯","light.leishi_cn_672663904_eps127_s_2_light"],["light_shufang_1","床头灯","light.tuodi_cn_1200065997_tdssd_s_2_light"],
-    ["light_shufang_2","台灯","light.yeelink_cn_61869209_lamp1_s_2_light"]]},
+    ["light_shufang_2","台　灯","light.yeelink_cn_61869209_lamp1_s_2_light"]]},
   {t:"灯光三级 · 阳台 3（槽位 44~46）",rows:[
-    ["light_yangtai_0","灯带","light.yang_tai_deng_dai_switch"],["light_yangtai_1","阳台灯","light.mrbond_m33a_a862_light"],
+    ["light_yangtai_0","灯　带","light.yang_tai_deng_dai_switch"],["light_yangtai_1","阳台灯","light.mrbond_m33a_a862_light"],
     ["light_yangtai_2","晾衣架","cover.mrbond_m33a_a862_airer"]]},
   {t:"音乐（2 键 · 槽位 47~48）",rows:[
-    ["player_music","客厅音乐","media_player.esplayer_main"],["player_audio","书房音响","media_player.hifi_usb_audio"]]}
+    ["player_music","客厅音乐","media_player.esplayer_main"],["player_audio","书房音响","media_player.hifi_usb_audio"]]},
+  {t:"灯光三级 · 餐厅追加 2（槽位 49~50）",rows:[
+    ["light_canting_4","厨房灯","light.chu_fang_deng"],["light_canting_5","水房灯","light.shui_fang_deng_switch"]]}
 ];
 const FLAT=[].concat(...GROUPS.map(g=>g.rows));
 
@@ -170,7 +172,7 @@ function configPushYaml(mac, rows){
     '# HCP 面板配置下发（由 release/config-builder.html 生成）',
     '# 面板 MAC 后缀：'+mac+'   →  设备 ha-control-panel-'+mac,
     '# 部署：本文件放进 HA 的 automations/（或 packages/）目录，重载自动化/重启 HA 后生效',
-    '# 原理：固件只暴露一个 API action set_panel_config，本自动化把 49 键打包成一条',
+    '# 原理：固件只暴露一个 API action set_panel_config，本自动化把 51 键打包成一条',
     '#       payload（v1|名|实体;...）一次下发，面板存本机 NVS，断电不丢。',
     '# 触发：HA 启动 / 面板上线 / 手动 hcp_config_push_now 事件',
     '# 注意：同一 HA 里每块面板请各存一个文件（文件名不同、id 已带 MAC 后缀，互不冲突）',
@@ -178,7 +180,7 @@ function configPushYaml(mac, rows){
     'automation:',
     '  - id: hcp_config_push_'+mac,
     '    alias: "HCP 配置下发 '+mac+'"',
-    '    description: "把 49 键配置下发给 ha-control-panel-'+mac+'"',
+    '    description: "把 51 键配置下发给 ha-control-panel-'+mac+'"',
     '    mode: restart',
     '    triggers:',
     '      - trigger: homeassistant',
@@ -225,7 +227,7 @@ function statePushYaml(mac, rows){
   const L=[
     '# ==========================================================',
     '# HCP 状态联动下发（由 release/config-builder.html 生成，可选但推荐）',
-    '# 作用：把 49 槽位关联实体的状态编码成 49 字符状态串 → set_panel_states，',
+    '# 作用：把 51 槽位关联实体的状态编码成 51 字符状态串 → set_panel_states，',
     '#       驱动屏幕变色（场景高亮 / 灯光橙灰 / 窗帘黄紫 / 空调蓝橙 / 音乐状态等）；',
     '#       并同步首页天气、空调三级详情、音乐三级播放信息。',
     '# 注意：下面 triggers 里若出现你 HA 里没有的实体（如小米空调的 switch.<dev>_prompt_tone），',

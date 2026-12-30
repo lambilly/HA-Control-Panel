@@ -24,13 +24,13 @@ hcp_firmware/
 │   ├── page_scene.yaml              场景二级 6 键
 │   ├── page_light.yaml              灯光二级 6 房间 + 三级 25 灯
 │   ├── page_curtain.yaml            窗帘二级 6 房间 + 三级控制（大图标）
-│   ├── page_climate.yaml            空调三级圆环（顶部 4 房间胶囊直接切换，默认主卧；设定/室温/风速/模式/提示音/屏显/关机）
-│   ├── page_music.yaml              音乐二级 2 键 + 客厅音乐/书房音响三级播放页
+│   ├── page_climate.yaml            空调三级圆环（顶部 4 房间胶囊切换；圆环设定温度 ±，当前温度/湿度，模式/风速/睡眠/电源）
+│   ├── page_music.yaml              客厅音乐/书房音响三级播放页（双 Zone 音量）
 │   ├── page_settings.yaml           设置首页 + 显示/待机/声音/个性化/系统信息/硬件信息 6 个二级页
 │   ├── page_env.yaml                待机/屏保画面（三种待机样式）
 │   ├── page_provision.yaml          首次接入引导页（仅发行版加载）
 │   ├── fonts.yaml                   字体表（NotoSansSC-SemiBold + materialdesignicons）
-│   ├── state_refresh.yaml           49 槽位状态联动配色（生成自 tools/gen_state_refresh.py）
+│   ├── state_refresh.yaml           51 槽位状态联动配色（生成自 tools/gen_state_refresh.py）
 │   ├── ac_detail_refresh.yaml       空调三级页刷新
 │   ├── media_detail_refresh.yaml    音乐三级页刷新
 │   ├── home_status_refresh.yaml     首页全量刷新（时钟/农历/天气卡/语音条/WiFi/校时/音乐卡/亮度）
@@ -39,23 +39,23 @@ hcp_firmware/
 │   ├── cfg_text_inputs.yaml / cfg_boot_sync.yaml   旧方案 A（已弃用，保留可切回）
 │   └── cfg_text_inputs_release.yaml 旧方案发行版（已弃用，仅留档）
 ├── include/                         运行时头文件
-│   ├── hcp_config.h                 49 槽位表 + 默认名/默认实体（HCP_CFG_DEFAULT_NAME/ENTITY）
+│   ├── hcp_config.h                 51 槽位表 + 默认名/默认实体（HCP_CFG_DEFAULT_NAME/ENTITY）
 │   ├── hcp_cfg_runtime.h            单通道 set_panel_config 解析 + NVS 分块持久化
 │   ├── hcp_runtime_state.h          状态/天气/语音状态/空调/音乐运行时数据
 │   ├── hcp_lunar.h                  农历查表（2020-2055，首页「冬月十六」）
 │   ├── hcp_ac_runtime.h / hcp_media_runtime.h
-│   ├── hcp_prefs.h / hcp_charset.h
+│   ├── hcp_prefs.h
 ├── fonts/                           TTF 字体文件（2 个）
-├── assets/backgrounds/              4 张 480×480 壁纸 + 生成脚本
+├── assets/backgrounds/              6 张 480×480 壁纸 + 生成脚本
 ├── ha/                              HA 侧自动化（自用部署，放 W:/packages/）
-│   ├── hcp_config_push.yaml         按设备下发 49 键配置（set_panel_config）
+│   ├── hcp_config_push.yaml         按设备下发 51 键配置（set_panel_config）
 │   ├── hcp_state_push.yaml          状态/天气/空调/音乐下发（set_panel_states 等）
 │   ├── hcp_scene_dispatch.yaml      场景键事件按实体 domain 分派服务
 │   └── hcp_input_text.yaml          默认值基线（生成脚本输入）
 ├── release/                         对外发布包
 │   ├── README.md                    发布者/终端用户完整流程 + 文件清单
 │   ├── 使用说明.md                   终端用户手册（配网/屏幕操作/设置/改配置/FAQ）
-│   └── config-builder.html          配置生成器：填 MAC + 49 键名/实体 → 导出 HA 自动化（含状态联动）
+│   └── config-builder.html          配置生成器：填 MAC + 51 键名/实体 → 导出 HA 自动化（含状态联动）
 ├── tools/                           生成器与校验脚本
 │   ├── gen_release_firmware.py      从自用配置派生发行版
 │   ├── gen_preview.py               从 ui_ha_control_panel/*.yaml 生成浏览器 1:1 模拟器

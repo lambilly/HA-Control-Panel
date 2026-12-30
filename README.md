@@ -3,6 +3,7 @@
 基于 **ESPHome 2026.12 + LVGL 9** 的 86 型墙面控制面板固件，适配 OSPTEK `devkit-touch_lcd_4-220v`（ESP32-S3-N16R8 / ST7701S 480×480 RGB 屏 / FT6336U 触摸 / 24V→5V+3V3 供电）。通信全部走 **ESPHome Native API**，无 MQTT；一份固件全屋通用，按 MAC 后缀自动区分设备与实体。
 
 当前固件版本：**20261229-R20** · 仓库 `https://github.com/lambilly/HA-Control-Panel`
+成品固件：[`hcp_firmware/release/ha-control-panel-firmware.factory.bin`](hcp_firmware/release/ha-control-panel-firmware.factory.bin)（R20）· 使用手册：[`hcp_firmware/release/使用说明.md`](hcp_firmware/release/使用说明.md)
 固件工程根目录为 [`hcp_firmware/`](hcp_firmware/)，成品交付包为 [`hcp_firmware/release/`](hcp_firmware/release/)。
 界面预览静态页：[`hcp_firmware/release/preview/index.html`](hcp_firmware/release/preview/index.html)（1:1 浏览器模拟器，可点击交互、可改配置离线预览）。
 
@@ -111,8 +112,7 @@
 
 ## 快速开始（终端用户）
 
-1. 下载成品固件 [`hcp_firmware/release/ha-control-panel-firmware.factory.bin`](hcp_firmware/release/ha-control-panel-firmware.factory.bin)。
-   > 注：当前包内 `factory.bin` 为 R61 交付物，R20 源码请按「ESPHome Dashboard 导入」或本地 `esphome compile` 重新编译生成后替换。
+1. 下载成品固件 [`hcp_firmware/release/ha-control-panel-firmware.factory.bin`](hcp_firmware/release/ha-control-panel-firmware.factory.bin)（R20，7,087,600 字节，一份通刷所有面板）。
 2. Type-C 线接电脑，用 [ESPHome Web](https://web.esphome.io) 选 **Install → Factory** 刷入（详见 [`hcp_firmware/release/使用说明.md`](hcp_firmware/release/使用说明.md)）。
 3. 首次开机连热点 `HCP Hotspot XXXXXX`（XXXXXX 为设备 MAC 末 6 位，密码 `hcp12345`），浏览器打开 `192.168.4.1` 填自家 2.4G WiFi（页面不设账号和密码）。
 4. HA → **设置 → 设备与服务 → ESPHome** → 采用 `ha-control-panel-xxxxxx`，HA 自动识别并接管（未接入前屏幕始终停留在首次接入引导页）。
