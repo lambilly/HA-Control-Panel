@@ -19,9 +19,22 @@
 
 ## 项目简介
 
-**HA Control Panel（HCP）** 是针对 OSPTEK `devkit-touch_lcd_4-220v`（ESP32-S3-N16R8 / ST7701S 480×480 RGB 屏 / FT6336U 触摸 / 24V→5V+3V3 供电）开发的 86 型墙面控制面板固件：ESPHome 2026.12 + LVGL 9 全部 UI 编译进固件，通过 **ESPHome Native API** 与 Home Assistant 双向联动，无 MQTT。
+**HA Control Panel（HCP）** 是针对 OSPTEK `devkit-touch_lcd_4-220v`（ESP32-S3-N16R8 / ST7701S 480×480 RGB 屏 / FT6336U 触摸 / 24V→5V+3V3 供电）开发的**固定 86 型墙面控制面板**固件：ESPHome 2026.12 + LVGL 9 全部 UI 编译进固件，通过 **ESPHome Native API** 与 Home Assistant 双向联动，无电池、无 MQTT、无通知推屏。
 
-> **硬件资料来源**：实板引脚核对 / 板级参数 / **ASR-PRO 语音模块**接线整理在 [`hardware_docs/HCP_实板引脚核对.md`](hardware_docs/HCP_实板引脚核对.md)，本仓库对应 `hcp_firmware/board/board_hcp.yaml`。本项目简称 **HCP**，与姊妹项目 HPH（大屏门户）、HSR（小屏遥控）各自独立；按键名称与关联实体基线以 HPH 源码为准。
+> **硬件资料来源**：实板引脚核对 / 板级参数 / **ASR-PRO 语音模块**接线整理在 [`hardware_docs/HCP_实板引脚核对.md`](hardware_docs/HCP_实板引脚核对.md)，本仓库对应 `hcp_firmware/board/board_hcp.yaml`。
+
+### 与 HMP 的定位分工
+
+**HCP 与 [HA Mobile Panel（HMP）](https://github.com/lambilly/HA-Mobile-Panel) 是一对姊妹项目**，按安装形态与通信方式分工、各自独立维护，共同接入同一套 Home Assistant：
+
+| 维度 | **HCP（本项目）** | **[HMP](https://github.com/lambilly/HA-Mobile-Panel)** |
+|---|---|---|
+| 形态 | 固定 86 型墙面面板 | 移动面板（手持 / 可挪动摆放） |
+| 电池 | 无电池，墙面 24V 供电 | 有 1S 锂电池，带电量显示 |
+| 通信 | 仅内网 ESPHome Native API | 可外网 MQTT |
+| 通知 | 无通知推屏 | 有通知推屏链路 |
+
+墙面固定控制点用 HCP，手持移动与消息提醒用 HMP。
 
 ### 功能一览
 
