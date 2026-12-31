@@ -135,6 +135,10 @@
 - 飞线 4 根：ESP `IO2(TX)` → ASRPRO `PB6(RX)`、ESP `IO1(RX)` ← ASRPRO `PB5(TX)`、共地 GND、供电取 **VIN_5V**（不要取 3V3 / 24Vin）
 - 固件 `uart_read_line_sensor` 按行收指令 → 上报 `text_sensor.ha_control_panel_<mac>_asr_cmd`；提示音走板载蜂鸣器（IO42），无需改喇叭功放
 
+<img src="docs/photos/asrpro-flywire.jpg" width="480" alt="ASR-PRO 飞线实拍">
+
+*实拍：主板背面 UART1（IO1 / IO2）飞线至 ASR-PRO 核心板，R9 / R14 已拆*
+
 ## 快速开始（终端用户）
 
 ### 1. 烧录成品固件
