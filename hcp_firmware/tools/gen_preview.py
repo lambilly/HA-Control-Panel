@@ -884,14 +884,38 @@ def _b64(path):
 
 
 def build_font_faces(charset_text):
-    """把 MDI 完整字体 + NotoSansSC 用到的字子集内嵌为 data URI。
-    预览面板多以隔离环境加载页面，相对路径 ../fonts 取不到，必须内联。"""
+    """把 MDI 图标字体 + NotoSansSC 用到的字子集内嵌为 data URI。
+    预览面板多以隔离环境加载页面，相对路径 ../fonts 取不到，必须内联；
+    仅保留实际用到的字形，避免整页超过 GitHub 在线预览的体积上限。"""
+    import tempfile
     mdi = os.path.join(ROOT, 'fonts', 'materialdesignicons-webfont.ttf')
     noto = os.path.join(ROOT, 'fonts', 'NotoSansSC-SemiBold.ttf')
     faces = []
     if os.path.exists(mdi):
-        faces.append("@font-face{font-family:'MDI';src:url(data:font/ttf;base64,%s) format('truetype');"
-                     "font-weight:normal;font-style:normal}" % _b64(mdi))
+        try:
+            from fontTools import subset
+            opts = subset.Options()
+            opts.layout_features = []
+            opts.notdef_outline = True
+            opts.recalc_bounds = True
+            opts.drop_tables += ['DSIG']
+            font = subset.load_font(mdi, opts)
+            cmap = font.getBestCmap() or {}
+            unicodes = sorted(c for c in {ord(ch) for ch in charset_text} if c in cmap)
+            st = subset.Subsetter(opts)
+            st.populate(unicodes=unicodes)
+            st.subset(font)
+            tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
+            subset.save_font(font, tmp, opts)
+            data = open(tmp, 'rb').read()
+            os.unlink(tmp)
+            faces.append("@font-face{font-family:'MDI';src:url(data:font/ttf;base64,%s) format('truetype');"
+                         "font-weight:normal;font-style:normal}" % base64.b64encode(data).decode('ascii'))
+            print('mdi subset: %d icons -> %.0f KB' % (len(unicodes), len(data) / 1024.0))
+        except Exception as e:  # 兜底：退回完整字体
+            print('mdi subset failed (%s), fallback to full font' % e)
+            faces.append("@font-face{font-family:'MDI';src:url(data:font/ttf;base64,%s) format('truetype');"
+                         "font-weight:normal;font-style:normal}" % _b64(mdi))
     if os.path.exists(noto):
         try:
             from fontTools import subset
@@ -904,7 +928,6 @@ def build_font_faces(charset_text):
             st = subset.Subsetter(opts)
             st.populate(text=charset_text)
             st.subset(font)
-            import tempfile
             tmp = tempfile.NamedTemporaryFile(suffix='.ttf', delete=False).name
             subset.save_font(font, tmp, opts)
             data = open(tmp, 'rb').read()

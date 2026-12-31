@@ -2,7 +2,7 @@
 
 # HA Control Panel · HCP
 
-**基于 ESPHome + Home Assistant 的 3.95" 方形全屋触控面板 · v1.0.0-R21**
+**基于 ESPHome + Home Assistant 的 3.95" 方形全屋触控面板 · v1.0.0**
 
 [![Platform: ESP32-S3](https://img.shields.io/badge/Platform-ESP32--S3-red.svg)](https://www.espressif.com/en/products/socs/esp32-s3)
 [![Framework: ESPHome](https://img.shields.io/badge/Framework-ESPHome%202026.12-31A8DC.svg)](https://esphome.io)
@@ -133,17 +133,18 @@
 
 - 主板上没有 ASRPRO 插座，唯一可用 UART 是 **UART1（IO1 / IO2）**，但这两个脚经 **R9 / R14（0Ω）** 接到 RS485 收发器 U4；**必须拆 R9**（避免与 ASRPRO TX 抢电平），建议一并拆 R14
 - 飞线 4 根：ESP `IO2(TX)` → ASRPRO `PB6(RX)`、ESP `IO1(RX)` ← ASRPRO `PB5(TX)`、共地 GND、供电取 **VIN_5V**（不要取 3V3 / 24Vin）
+- ASRPRO 另接红黑两线到 **6027L MIC**，用于离线语音拾音
 - 固件 `uart_read_line_sensor` 按行收指令 → 上报 `text_sensor.ha_control_panel_<mac>_asr_cmd`；提示音走板载蜂鸣器（IO42），无需改喇叭功放
 
 <img src="docs/photos/asrpro-flywire.jpg" width="480" alt="ASR-PRO 飞线实拍">
 
-*实拍：主板背面 UART1（IO1 / IO2）飞线至 ASR-PRO 核心板，R9 / R14 已拆*
+*实拍：主板背面 UART1（IO1 / IO2）飞线至 ASR-PRO 核心板，R9 / R14 已拆；ASRPRO 红黑两线接 6027L MIC 离线拾音*
 
 ## 快速开始（终端用户）
 
 ### 1. 烧录成品固件
 
-1. 下载成品固件 [`hcp_firmware/release/ha-control-panel-firmware.factory.bin`](hcp_firmware/release/ha-control-panel-firmware.factory.bin)（当前仓内 bin 为 R20，7,087,600 字节；R21 新增「自动熄屏」开关，待重编译后替换）。
+1. 下载成品固件 [`hcp_firmware/release/ha-control-panel-firmware.factory.bin`](hcp_firmware/release/ha-control-panel-firmware.factory.bin)（一份通用固件通刷所有面板）。
 2. Type-C 线接电脑，用 [ESPHome Web](https://web.esphome.io) 选 **Install → Factory** 刷入（详见 [`hcp_firmware/release/使用说明.md`](hcp_firmware/release/使用说明.md)）。
 
 ### 2. 配网与接入 HA
