@@ -52,6 +52,8 @@
 
 无需硬件即可看完整 UI：[`hcp_firmware/release/preview/index.html`](hcp_firmware/release/preview/index.html) —— 1:1 浏览器模拟器（480×480，可点击交互，右侧有快速跳页与状态演示），内嵌子集字体与模型，直接双击打开。
 
+> **在线交互演示**：[打开模拟器页面](https://hcp-preview.app.workbuddy.host/?sharecode=WHWS6Z7YUO)（GitHub 仓库里点开 `.html` 只会显示源码，请用此在线链接或本地双击打开）。
+
 > 以下截图全部由该模拟器生成：`node hcp_firmware/tools/capture_screens.mjs`（480×480，存放在 [`docs/screenshots/`](docs/screenshots/)）。
 
 ### 主界面
