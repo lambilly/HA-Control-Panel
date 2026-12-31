@@ -2,7 +2,7 @@
 
 ESP32-S3-WROOM-1-N16R8 + 480×480 RGB 屏（ST7701S / FT6336），ESPHome + LVGL 9，480×480 全触控；**全部走 Native API（无 MQTT）**。
 
-> 当前固件版本：**20261229-R20**（`HCP_BUILD=20261229-R20 RGB=12MHz/B10/F1 WDT=30s`）。
+> 当前固件版本：**20261230-R21**（`HCP_BUILD=20261230-R21 RGB=12MHz/B10/F1 WDT=30s`）。
 > 终端用户文档见 `release/使用说明.md`；对外发布见 `release/README.md`。
 > 全部 31 个页面的模拟器截图见仓库根 [`README.md`](../README.md#界面预览)（`docs/screenshots/`，由 `node tools/capture_screens.mjs` 生成）。
 

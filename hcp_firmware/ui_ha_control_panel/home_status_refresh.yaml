@@ -192,21 +192,21 @@ lambda: |-
     uint32_t CARD_BG = hcp_pal::map(th, 0x16345C);
     int sst = id(hcp_standby_style);
     if (sst < 0 || sst > 2) sst = 0;
-    int stime = id(hcp_sleep_timeout), tidx = 3;
-    if (stime == 60) tidx = 0;
-    else if (stime == 180) tidx = 1;
+    int stime = id(hcp_sleep_timeout), tidx = 0;
+    if (stime == 180) tidx = 1;
     else if (stime == 300) tidx = 2;
     bool wake_touch = id(hcp_wake_touch);
     bool wake_voice = id(hcp_wake_voice);
     // 整块保持实色的按键（含子节点，一律不动）
-    lv_obj_t *SOLID[] = {id(disp_night_btn), id(disp_autonight_btn), id(standby_auto_btn), id(std_24h_btn), id(sound_touch_btn), id(sound_voice_btn), id(settings_save_btn), id(settings_reset_btn),
+    lv_obj_t *SOLID[] = {id(disp_night_btn), id(disp_autonight_btn), id(standby_auto_btn), id(std_24h_btn), id(std_screenoff_btn), id(sound_touch_btn), id(sound_voice_btn), id(settings_save_btn), id(settings_reset_btn),
       id(v2ac_tab_0_0), id(v2ac_tab_0_1), id(v2ac_tab_0_2), id(v2ac_tab_0_3),
       id(v2ac_tab_1_0), id(v2ac_tab_1_1), id(v2ac_tab_1_2), id(v2ac_tab_1_3),
       id(v2ac_tab_2_0), id(v2ac_tab_2_1), id(v2ac_tab_2_2), id(v2ac_tab_2_3),
       id(v2ac_tab_3_0), id(v2ac_tab_3_1), id(v2ac_tab_3_2), id(v2ac_tab_3_3)};
-    // 选项组按键（std_style 0-2 / std_time 3-6 / std_wake 7-8 / per_theme 9-14）：激活态实色
-    lv_obj_t *OPT[15] = {id(std_style_opt_0), id(std_style_opt_1), id(std_style_opt_2),
-                         id(std_time_opt_0), id(std_time_opt_1), id(std_time_opt_2), id(std_time_opt_3),
+    // 选项组按键（std_style 0-2 / std_time 3-5 / std_wake 6-7 / per_theme 8-13）：激活态实色
+    // R21：原 std_time_opt_3「从不」改为独立开关 std_screenoff_btn（归 SOLID），不再在选项组内
+    lv_obj_t *OPT[14] = {id(std_style_opt_0), id(std_style_opt_1), id(std_style_opt_2),
+                         id(std_time_opt_0), id(std_time_opt_1), id(std_time_opt_2),
                          id(std_wake_opt_0), id(std_wake_opt_1),
                          id(per_theme_opt_0), id(per_theme_opt_1), id(per_theme_opt_2), id(per_theme_opt_3), id(per_theme_opt_4), id(per_theme_opt_5)};
     // 场景 6 键 + 灯光三级 27 格（含 R69 餐厅新增 49/50）：激活态实色
@@ -257,12 +257,12 @@ lambda: |-
           if (o == pg && lv_obj_get_x(c) == 8 && lv_obj_get_y(c) == 8 && lv_obj_get_width(c) == 56 && lv_obj_get_height(c) == 40) continue;
           // 选项组：激活实色 / 未激活随透明度
           int oi = -1;
-          for (int q = 0; q < 15; q++) if (OPT[q] != nullptr && c == OPT[q]) { oi = q; break; }
+          for (int q = 0; q < 14; q++) if (OPT[q] != nullptr && c == OPT[q]) { oi = q; break; }
           if (oi >= 0) {
             bool on = (oi < 3) ? (sst == oi)
-                    : (oi < 7) ? (tidx == (oi - 3))
-                    : (oi < 9) ? ((oi == 7) ? wake_touch : wake_voice)
-                    : (th == (oi - 9));
+                    : (oi < 6) ? (tidx == (oi - 3))
+                    : (oi < 8) ? ((oi == 6) ? wake_touch : wake_voice)
+                    : (th == (oi - 8));
             set_opa(c, (uint8_t) (on ? 255 : (255 * copa) / 100));
             if (lv_obj_get_child_count(c) > 0) st.push_back(c);
             continue;

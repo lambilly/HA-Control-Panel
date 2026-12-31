@@ -48,7 +48,11 @@ def main():
         bad += [l for l in t.split('\n') if re.match(r'\s*- include/', l) or l.strip() == 'path: components']
         if bad:
             print('PREFIX FAIL', name, bad[:3]); sys.exit(1)
-        cur = io.open(os.path.join(W, name), encoding='utf-8').read()
+        dst = os.path.join(W, name)
+        if not os.path.exists(dst):
+            print('SKIP (W 盘无此文件，不创建): ' + name)
+            continue
+        cur = io.open(dst, encoding='utf-8').read()
         print(('DRY ' if dry else 'PUT ') + name, 'changed' if cur != t else 'same', len(cur), '->', len(t))
         if not dry:
             io.open(os.path.join(W, name), 'w', encoding='utf-8', newline='\n').write(t)
