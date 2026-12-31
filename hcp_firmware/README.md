@@ -10,8 +10,7 @@ ESP32-S3-WROOM-1-N16R8 + 480×480 RGB 屏（ST7701S / FT6336），ESPHome + LVGL
 
 ```
 hcp_firmware/
-├── ha-control-panel.yaml            自用主配置（预置 WiFi/key；设备名 ha-control-panel）
-├── ha-control-panel-release.yaml    发行版主配置（GENERATED：无凭证/无 key/配网/恢复出厂/引导页）
+├── ha-control-panel.yaml            唯一通用主配置（无凭证/配网/恢复出厂/引导页/project/dashboard_import）
 ├── board/board_hcp.yaml             板级配置（RGB 屏/触摸/背光/UART1=ASRPRO/蜂鸣器/继电器）
 ├── components/                      自定义组件
 │   ├── mipi_rgb/                    RGB 屏驱动稳定补丁（bounce 10 行 / 去掉每圈 restart）
@@ -28,7 +27,7 @@ hcp_firmware/
 │   ├── page_music.yaml              客厅音乐/书房音响三级播放页（双 Zone 音量）
 │   ├── page_settings.yaml           设置首页 + 显示/待机/声音/个性化/系统信息/硬件信息 6 个二级页
 │   ├── page_env.yaml                待机/屏保画面（三种待机样式）
-│   ├── page_provision.yaml          首次接入引导页（仅发行版加载）
+│   ├── page_provision.yaml          首次接入引导页
 │   ├── fonts.yaml                   字体表（NotoSansSC-SemiBold + materialdesignicons）
 │   ├── state_refresh.yaml           51 槽位状态联动配色（生成自 tools/gen_state_refresh.py）
 │   ├── ac_detail_refresh.yaml       空调三级页刷新
@@ -37,7 +36,6 @@ hcp_firmware/
 │   ├── standby_refresh.yaml         待机画面刷新
 │   ├── page_audio.yaml              空壳（音乐页已并入 page_music.yaml）
 │   ├── cfg_text_inputs.yaml / cfg_boot_sync.yaml   旧方案 A（已弃用，保留可切回）
-│   └── cfg_text_inputs_release.yaml 旧方案发行版（已弃用，仅留档）
 ├── include/                         运行时头文件
 │   ├── hcp_config.h                 51 槽位表 + 默认名/默认实体（HCP_CFG_DEFAULT_NAME/ENTITY）
 │   ├── hcp_cfg_runtime.h            单通道 set_panel_config 解析 + NVS 分块持久化
@@ -57,7 +55,6 @@ hcp_firmware/
 │   ├── 使用说明.md                   终端用户手册（配网/屏幕操作/设置/改配置/FAQ）
 │   └── config-builder.html          配置生成器：填 MAC + 51 键名/实体 → 导出 HA 自动化（含状态联动）
 ├── tools/                           生成器与校验脚本
-│   ├── gen_release_firmware.py      从自用配置派生发行版
 │   ├── gen_preview.py               从 ui_ha_control_panel/*.yaml 生成浏览器 1:1 模拟器
 │   ├── preview_template.html        模拟器模板
 │   ├── gen_config_push.py           自用 4 台配置下发自动化
@@ -83,17 +80,16 @@ hcp_firmware/
 ## 通用固件（一份 bin 刷所有设备）
 
 ```bash
-esphome compile ha-control-panel.yaml    # 编译一次（R13 自用版）
+esphome compile ha-control-panel.yaml    # 编译一次（唯一通用配置）
 esphome upload ha-control-panel.yaml     # 逐台 USB 刷，固件完全相同
 ```
 
 - 设备名 `ha-control-panel-xxxxxx`，实体 `sensor.ha_control_panel_xxxxxx_wifi` 等自动带 MAC 后缀。
 - 中文房间名只存本机偏好（设置→系统信息→设备名称），不影响 HA 实体 ID。
 
-## 自用版 vs 发行版
+## 通用配置与配网
 
-- 自用版 `ha-control-panel.yaml`：预置 WiFi/key，自己刷自己用。
-- 发行版 `ha-control-panel-release.yaml`：给别人刷，无凭证无 key → 开热点 `HCP Hotspot XXXXXX`（XXXXXX=MAC 末 6 位）/`hcp12345`、192.168.4.1（页面无需账号和密码）配网 → HA 采用自动生成独立 key → 屏幕进主界面 → `release/config-builder.html` 生成配置+状态两段自动化 → 下发。改 UI 只改自用版，然后 `python tools/gen_release_firmware.py` 重新派生。详见 `release/README.md` 与 `release/使用说明.md`。
+- 全项目只有一份 `ha-control-panel.yaml`，无凭证无 key：刷机后开热点 `HCP Hotspot XXXXXX`（XXXXXX=MAC 末 6 位）/`hcp12345`、192.168.4.1（页面无需账号和密码）配网 → HA 采用自动生成独立 key → 屏幕进主界面 → `release/config-builder.html` 生成配置+状态两段自动化 → 下发。详见 `release/README.md` 与 `release/使用说明.md`。
 
 ## 浏览器模拟器（与硬件 UI 1:1）
 
@@ -109,7 +105,6 @@ cd hcp_firmware && python tools/gen_preview.py
 
 ```bash
 python tools/check_ui_yaml.py            # UI YAML 静态校验（ID 唯一/坐标/字库覆盖）
-python tools/gen_release_firmware.py     # 自用版 → 发行版
 python tools/gen_preview.py              # UI YAML → 模拟器
 python tools/gen_config_push.py          # 4 台配置下发自动化
 python tools/gen_state_push.py           # 状态联动自动化

@@ -790,7 +790,6 @@ CHECK_ONLY = [
 # 两份入口在 W 盘带 ha_control_panel/ 路径前缀，MD5 天然不同，不做一致性比对
 PREFIX_ONLY = [
     "ha-control-panel.yaml",
-    "ha-control-panel-release.yaml",
 ]
 
 

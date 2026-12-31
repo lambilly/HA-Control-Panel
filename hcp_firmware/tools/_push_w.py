@@ -27,7 +27,7 @@ def main():
     dry = '--dry' in sys.argv
     os.makedirs(BK, exist_ok=True)
     # 1) 备份 W 现有文件
-    for name in ('ha-control-panel.yaml', 'ha-control-panel-release.yaml'):
+    for name in ('ha-control-panel.yaml',):
         if os.path.exists(os.path.join(W, name)):
             backup(name, W)
     for fn in os.listdir(os.path.join(W, 'ha_control_panel/ui_ha_control_panel')):
@@ -36,8 +36,8 @@ def main():
         backup('ha_control_panel/include/' + fn, W)
     for fn in ('hcp_state_push.yaml', 'hcp_scene_dispatch.yaml'):
         backup(fn, PK)
-    # 2) 生成主配置/发行版
-    for name in ('ha-control-panel.yaml', 'ha-control-panel-release.yaml'):
+    # 2) 生成主配置
+    for name in ('ha-control-panel.yaml',):
         src = os.path.join(ROOT, name)
         if not os.path.exists(src):
             continue

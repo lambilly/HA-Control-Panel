@@ -117,7 +117,7 @@ def _make_inc_loader(base):
 def check_includes(fw_dir):
     """主配置 !include 结构校验：列表项 include 的目标必须是映射，不能是列表。"""
     problems = []
-    for name in ("ha-control-panel.yaml", "ha-control-panel-release.yaml"):
+    for name in ("ha-control-panel.yaml",):
         path = os.path.join(fw_dir, name)
         if not os.path.exists(path):
             continue

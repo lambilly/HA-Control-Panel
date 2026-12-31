@@ -104,8 +104,7 @@
 |---|---|
 | `docs/screenshots/` | 模拟器全部页面截图（31 张，README 画廊用，`tools/capture_screens.mjs` 生成） |
 | `hcp_firmware/release/` | **成品交付包**：`factory.bin`、使用说明、`config-builder.html`、UI 模拟器、ASRPRO 接线大图、HA 侧模板（不含源码） |
-| `hcp_firmware/ha-control-panel-release.yaml` | 发行版主配置（GENERATED：无凭证 + 配网 + 引导页 + `dashboard_import`，由 `gen_release_firmware.py` 派生） |
-| `hcp_firmware/ha-control-panel.yaml` | 自用版主配置（与发行版连接层一致，发行版仅多 `project` / `dashboard_import` 标记） |
+| `hcp_firmware/ha-control-panel.yaml` | **唯一通用主配置**（无自用/发行版之分：无凭证、配网 + 引导页 + `project` + `dashboard_import`，一份配置通刷所有面板） |
 | `hcp_firmware/board/board_hcp.yaml` | 板级定义：ST7701S 16bit RGB 并口、FT6336U 触摸、背光、UART、ASRPRO |
 | `hcp_firmware/components/` | 自定义组件：`mipi_rgb`（RGB 屏稳定补丁）、`st77922_hph`、`uart_read_line_sensor`（ASRPRO 串口收行） |
 | `hcp_firmware/ui_ha_control_panel/` | 全部 LVGL 页面 YAML、状态刷新脚本与字库配置 |
@@ -115,7 +114,6 @@
 | `hcp_firmware/preview/index.html` | 1:1 浏览器 UI 模拟器成品 |
 | `hcp_firmware/tools/` | 模拟器模板 `preview_template.html`、`gen_preview.py`、截图脚本 `capture_screens.mjs` 及各类生成 / 校验脚本 |
 | `hardware_docs/` | 实板引脚核对、ASRPRO 接线大图、页面排版规范、厂家原理图 |
-| `HCP_固件开发实录_论坛帖.md` | 开发过程实录（另有可一键复制网页版 `HCP_固件开发实录_一键复制.html`） |
 
 ## 硬件清单
 
@@ -176,11 +174,11 @@
 
 ## ESPHome Dashboard 导入（开发者）
 
-发行版主配置 [`hcp_firmware/ha-control-panel-release.yaml`](hcp_firmware/ha-control-panel-release.yaml) 已启用 `dashboard_import`，指向本仓库内的实际路径：
+唯一通用主配置 [`hcp_firmware/ha-control-panel.yaml`](hcp_firmware/ha-control-panel.yaml) 已启用 `dashboard_import`，指向本仓库内的实际路径：
 
 ```yaml
 dashboard_import:
-  package_import_url: github://lambilly/HA-Control-Panel/hcp_firmware/ha-control-panel-release.yaml@main
+  package_import_url: github://lambilly/HA-Control-Panel/hcp_firmware/ha-control-panel.yaml@main
   import_full_config: false
 ```
 
@@ -189,7 +187,7 @@ Dashboard 会按相对路径从 `hcp_firmware/` 拉取 `board/`、`components/`�
 ```bash
 cd hcp_firmware
 python tools/check_ui_yaml.py
-esphome compile ha-control-panel-release.yaml
+esphome compile ha-control-panel.yaml
 ```
 
 ## 重新生成模拟器与 README 截图
@@ -201,10 +199,3 @@ node hcp_firmware/tools/capture_screens.mjs       # 无头 Chrome 按使用动�
 
 - `gen_preview.py`：解析 `hcp_firmware/ui_ha_control_panel/` 的页面与字体表，渲染进 `hcp_firmware/preview/index.html`（需 `pyyaml` 与 Pillow，模板见 `hcp_firmware/tools/preview_template.html`）
 - `capture_screens.mjs`：用无头 Chrome 打开模拟器逐页调用 `showPage()` 并截取 `#screen` 区域（需本机 Chrome），供 README 画廊直接引用
-
-## 版本与沿革
-
-- 源码当前版本 **20261230-R21**（`HCP_BUILD=20261230-R21` / `esphome.comment: "${device_model} v1.0.0-R21 — ESPHome/Native API"`）；`release/` 内成品 `factory.bin` 为 **20261229-R20**
-- R21：待机超时与熄屏解耦，新增独立「自动熄屏」开关（只待机不熄屏）
-- R20：按 HMP 重做首次接入引导页停留 / adopt 逻辑；热点 `HCP Hotspot XXXXXX` 免密 `192.168.4.1`；恢复出厂等同整片 NVS 擦除；晾衣架三步循环；六主题六壁纸
-- 仓库地址：`https://github.com/lambilly/HA-Control-Panel`

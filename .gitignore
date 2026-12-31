@@ -39,3 +39,5 @@ node_modules/
 # 本地备份目录（不随仓库发布）
 hcp_firmware/_backup_*/
 hcp_firmware/_removed_*/
+# 开发实录 / 论坛帖（仅本地保留，不推送 GitHub）
+HCP_固件开发实录_*

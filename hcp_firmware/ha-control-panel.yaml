@@ -1,5 +1,5 @@
 # ==========================================================
-# HCP (HA Control Panel) — 86 型智能控制面板主固件
+# HCP (HA Control Panel) — 86 型智能控制面板唯一通用主配置（无自用/发行版之分）
 #   硬件：见 board/board_hcp.yaml（ESP32-S3-N16R8 + ST7701S 480x480 RGB + FT6336）
 #   固件：ESPHome + LVGL，480x480 方屏
 #   通信：全部走 Native API（无 MQTT）—— 本机设置实体 HA 直接读写
@@ -59,6 +59,9 @@ font: !include ui_ha_control_panel/fonts.yaml
 esphome:
   name: ha-control-panel
   name_add_mac_suffix: true     # 一份固件刷多台：自动加 -xxxxxx（MAC 后 3 字节）区分
+  project:
+    name: "hcp.hcp86"
+    version: "1.0.0"
   # ★ HA 前端显示名 = friendly_name + 空格 + MAC后缀 → "HA Control Panel a93720"
   #   （esphome.name 只能小写+连字符，不能带空格；实体 ID 仍按 name 规则，不受影响）
   #   底层 name / entity_id 前缀不变：ha-control-panel-xxxxxx / sensor.ha_control_panel_xxxxxx_*
@@ -1205,3 +1208,9 @@ image:
     type: RGB
     transparency: alpha_channel
     resize: 254x230
+
+# dashboard_import：ESPHome Dashboard 可直接从本仓库导入唯一通用主配置
+#   package_import_url 格式 github://owner/repo/path.yaml@ref（本仓库源码在 hcp_firmware/ 子目录）
+dashboard_import:
+  package_import_url: github://lambilly/HA-Control-Panel/hcp_firmware/ha-control-panel.yaml@main
+  import_full_config: false
