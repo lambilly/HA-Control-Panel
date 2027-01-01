@@ -78,73 +78,57 @@ lvgl:
             text_font: ui_font_song_sm
             text_color: 0x8AA6C8
 
-        # ---------------- 天气卡（右侧）----------------
-        - obj:
-            pad_all: 0
-            scrollable: false
-            scrollbar_mode: "OFF"
-            id: home_weather_card
+        # ---------------- 天气（右侧，无外容器；R24 温度墨迹顶部与时间顶部对齐）----------------
+        - label:
+            id: home_weather_icon
             align: TOP_LEFT
-            x: 277
-            y: 58
-            width: 186
-            height: 110
-            bg_color: 0x14315A
-            bg_opa: cover
-            border_width: 1
-            border_color: 0x34557A
-            outline_width: 0
-            radius: 5
-            widgets:
-              - label:
-                  id: home_weather_icon
-                  align: TOP_LEFT
-                  x: 8
-                  y: 18
-                  text: "\U000F0595"
-                  text_font: mdi_icons_72
-                  text_color: 0xFFD54F
-              # R60：温度/天气中文/湿度图标三者左边缘对齐，整体右移，湿度图标改 thermometer-water（F1A80）
-              - label:
-                  id: home_wx_temp
-                  align: TOP_LEFT
-                  x: 92
-                  y: 8
-                  text: "23℃"
-                  text_font: ui_font_wx
-                  text_color: 0xFFFFFF
-              - label:
-                  id: home_wx_cond
-                  align: TOP_LEFT
-                  x: 92
-                  y: 46
-                  width: 84
-                  text_align: LEFT
-                  long_mode: CLIP
-                  text: "晴"
-                  text_font: ui_font_song_sm
-                  text_color: 0xFFFFFF
-              - label:
-                  id: home_hum_icon
-                  align: TOP_LEFT
-                  x: 92
-                  y: 71
-                  text: "\U000F1A80"
-                  text_font: mdi_icons_24
-                  text_color: 0x4FC3F7
-              # R61：ui_font_large(20px) 行高 ~29px 数字墨迹中心偏下 ~16.6px，mdi_icons_24(24px) 行高 24px 图标居中 ~12px；
-              #      数字 y 上移 4px（XS01 ×1.5 上移 6px）与图标视觉垂直居中
-              - label:
-                  id: home_hum_label
-                  align: TOP_LEFT
-                  x: 122
-                  y: 66
-                  width: 54
-                  text_align: LEFT
-                  long_mode: CLIP
-                  text: "45%"
-                  text_font: ui_font_large
-                  text_color: 0xFFFFFF
+            x: 285
+            y: 66
+            text: "\U000F0595"
+            text_font: mdi_icons_72
+            text_color: 0xFFD54F
+        # R60：温度/天气中文/湿度图标三者左边缘对齐，整体右移，湿度图标改 thermometer-water（F1A80）
+        # R24：去外容器后整个天气簇上移 10px，温度 23℃ 墨迹顶部 y=63 与大时钟墨迹顶部 y=63 齐平
+        - label:
+            id: home_wx_temp
+            align: TOP_LEFT
+            x: 369
+            y: 56
+            text: "23℃"
+            text_font: ui_font_wx
+            text_color: 0xFFFFFF
+        - label:
+            id: home_wx_cond
+            align: TOP_LEFT
+            x: 369
+            y: 94
+            width: 84
+            text_align: LEFT
+            long_mode: CLIP
+            text: "晴"
+            text_font: ui_font_song_sm
+            text_color: 0xFFFFFF
+        - label:
+            id: home_hum_icon
+            align: TOP_LEFT
+            x: 369
+            y: 119
+            text: "\U000F1A80"
+            text_font: mdi_icons_24
+            text_color: 0x4FC3F7
+        # R61：ui_font_large(20px) 行高 ~29px 数字墨迹中心偏下 ~16.6px，mdi_icons_24(24px) 行高 24px 图标居中 ~12px；
+        #      数字 y 上移 4px（XS01 ×1.5 上移 6px）与图标视觉垂直居中
+        - label:
+            id: home_hum_label
+            align: TOP_LEFT
+            x: 399
+            y: 114
+            width: 54
+            text_align: LEFT
+            long_mode: CLIP
+            text: "45%"
+            text_font: ui_font_large
+            text_color: 0xFFFFFF
 
         # ---------------- 语音助手状态条 ----------------
         - obj:

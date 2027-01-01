@@ -66,7 +66,7 @@ esphome:
   #   （esphome.name 只能小写+连字符，不能带空格；实体 ID 仍按 name 规则，不受影响）
   #   底层 name / entity_id 前缀不变：ha-control-panel-xxxxxx / sensor.ha_control_panel_xxxxxx_*
   friendly_name: "HA Control Panel"
-  comment: "${device_model} v1.0.0-R23 — ESPHome/Native API"
+  comment: "${device_model} v1.0.0-R24 — ESPHome/Native API"
   includes:
     - include/hcp_prefs.h
     - include/hcp_config.h   # 运行时配置槽位表（51 键默认值 + 索引）
@@ -91,7 +91,7 @@ esphome:
     - priority: -100
       then:
         # 固件标识：不依赖 mipi_rgb 启动日志，HA 日志中搜索 HCP_BUILD 即可确认版本
-        - lambda: ESP_LOGI("hcp_build", "HCP_BUILD=20270101-R23 RGB=12MHz/B10/F1 WDT=30s");
+        - lambda: ESP_LOGI("hcp_build", "HCP_BUILD=20270101-R24 RGB=12MHz/B10/F1 WDT=30s");
         # 固定配置模式：先用内置 51 键默认表，再尝试读回上次 HA 下发的本机 NVS 配置
         - lambda: |-
             hcp_cfg_init_defaults(id(cfg_names), id(cfg_entities));
@@ -174,7 +174,7 @@ esphome:
         - light.turn_on:
             id: lcd_backlight
             brightness: !lambda return id(hcp_brightness) / 100.0f;
-        - lambda: ESP_LOGI("hcp_build", "HCP_HOME_READY build=20270101-R23 setup_ms=%u", (unsigned) millis());
+        - lambda: ESP_LOGI("hcp_build", "HCP_HOME_READY build=20270101-R24 setup_ms=%u", (unsigned) millis());
         # 迁移落盘兜底：等 RestoringGlobalsComponent 的 1s update() 把新值 write 进 pending 后统一 sync
         - delay: 2s
         - lambda: global_preferences->sync();

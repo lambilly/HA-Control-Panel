@@ -360,11 +360,11 @@ function buildAll(){
     ST.voice=({'等待语音指令':'聆听中','聆听中':'执行中','执行中':'等待语音指令'})[ST.voice]||'等待语音指令';
     applyHome(); toast('ASRPRO 状态：'+ST.voice);
   });
-  // 首页天气卡：点按循环演示各类天气（覆盖全部语义色）
-  const wcard=idMap['home_weather_card'];
-  if(wcard) wcard.addEventListener('click', ev=>{
-    ev.stopPropagation();
-    cycleWeather();
+  // 首页天气：点按天气中文/湿度循环演示各类天气（覆盖全部语义色；图标/温度点按进待机预览）
+  ['home_wx_cond','home_hum_icon','home_hum_label'].forEach(id=>{
+    const e=idMap[id];
+    if(!e) return;
+    e.addEventListener('click', ev=>{ ev.stopPropagation(); cycleWeather(); });
   });
   // 滑块交互
   Object.keys(idMap).forEach(id=>{
