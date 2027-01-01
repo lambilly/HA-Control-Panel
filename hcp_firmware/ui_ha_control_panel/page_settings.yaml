@@ -881,7 +881,7 @@ lvgl:
             lv_obj_t *b[2] = {id(std_wake_opt_0), id(std_wake_opt_1)};
             lv_obj_t *l[2] = {id(std_wake_lbl_0), id(std_wake_lbl_1)};
             bool sel[2] = {id(hcp_wake_touch), id(hcp_wake_voice)};
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 2; i++) {
               lv_obj_set_style_bg_color(b[i], lv_color_hex(sel[i] ? hcp_pal::pal(id(hcp_theme)).sel : hcp_pal::pal(id(hcp_theme)).unsel), 0);
               lv_obj_set_style_text_color(l[i], lv_color_hex(sel[i] ? 0xFFFFFF : 0x8AA6C8), 0);
               lv_obj_set_style_opa(b[i], LV_OPA_COVER, 0);
