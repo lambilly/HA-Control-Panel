@@ -214,7 +214,7 @@ touchscreen:
       - script.execute: hcp_touch_beep
       - if:
           condition:
-            lambda: return id(hcp_screen_off) || id(hcp_standby);
+            lambda: return id(hcp_wake_touch) && (id(hcp_screen_off) || id(hcp_standby));
           then:
             - globals.set:
                 id: hcp_wake_suppress
