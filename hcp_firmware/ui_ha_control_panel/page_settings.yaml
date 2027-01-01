@@ -2551,7 +2551,7 @@ lvgl:
                   text_color: 0x8AA6C8
               - label:
                   id: sys_fw_ver
-                  text: "v1.0.0 · 20270101-R22"
+                  text: "v1.0.0 · 20270101-R23"
                   align: RIGHT_MID
                   x: -16
                   y: 36

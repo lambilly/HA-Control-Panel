@@ -66,7 +66,7 @@ esphome:
   #   （esphome.name 只能小写+连字符，不能带空格；实体 ID 仍按 name 规则，不受影响）
   #   底层 name / entity_id 前缀不变：ha-control-panel-xxxxxx / sensor.ha_control_panel_xxxxxx_*
   friendly_name: "HA Control Panel"
-  comment: "${device_model} v1.0.0-R22 — ESPHome/Native API"
+  comment: "${device_model} v1.0.0-R23 — ESPHome/Native API"
   includes:
     - include/hcp_prefs.h
     - include/hcp_config.h   # 运行时配置槽位表（51 键默认值 + 索引）
@@ -91,7 +91,7 @@ esphome:
     - priority: -100
       then:
         # 固件标识：不依赖 mipi_rgb 启动日志，HA 日志中搜索 HCP_BUILD 即可确认版本
-        - lambda: ESP_LOGI("hcp_build", "HCP_BUILD=20270101-R22 RGB=12MHz/B10/F1 WDT=30s");
+        - lambda: ESP_LOGI("hcp_build", "HCP_BUILD=20270101-R23 RGB=12MHz/B10/F1 WDT=30s");
         # 固定配置模式：先用内置 51 键默认表，再尝试读回上次 HA 下发的本机 NVS 配置
         - lambda: |-
             hcp_cfg_init_defaults(id(cfg_names), id(cfg_entities));
@@ -174,7 +174,7 @@ esphome:
         - light.turn_on:
             id: lcd_backlight
             brightness: !lambda return id(hcp_brightness) / 100.0f;
-        - lambda: ESP_LOGI("hcp_build", "HCP_HOME_READY build=20270101-R22 setup_ms=%u", (unsigned) millis());
+        - lambda: ESP_LOGI("hcp_build", "HCP_HOME_READY build=20270101-R23 setup_ms=%u", (unsigned) millis());
         # 迁移落盘兜底：等 RestoringGlobalsComponent 的 1s update() 把新值 write 进 pending 后统一 sync
         - delay: 2s
         - lambda: global_preferences->sync();
@@ -359,7 +359,7 @@ globals:
   - id: hcp_standby
     type: bool
     restore_value: false
-    initial_value: 'false'   # 待机/屏保画面（背光降至当前有效亮度 75%，非熄屏）
+    initial_value: 'false'   # 待机/屏保画面（保持当前亮度，非熄屏）
   - id: hcp_standby_ms
     type: uint32_t
     restore_value: false
@@ -854,7 +854,7 @@ script:
     then:
       - lambda: ESP_LOGI("hcp_build", "music swipe-down -> home_page");
       - lvgl.page.show: home_page
-  # 进入待机/屏保画面：背光降至当前有效亮度 75%，显示大时钟+当前壁纸，不暂停 LVGL
+  # 进入待机/屏保画面：保持当前亮度显示大时钟+当前壁纸，不暂停 LVGL
   - id: enter_standby
     then:
       - lambda: |-
@@ -862,18 +862,6 @@ script:
           id(hcp_standby_ms) = millis();
           ESP_LOGI("hcp_build", "enter_standby after %u ms idle (timeout=%ds style=%d)",
                    (unsigned) (millis() - id(hcp_last_touch_ms)), id(hcp_sleep_timeout), id(hcp_standby_style));
-      # R22：待机屏保降亮度到当前有效亮度 75%（夜间降亮后再乘 0.75，下限 10%）
-      - lambda: |-
-          auto now = id(system_time).now();
-          bool auto_night = id(hcp_auto_night) && now.is_valid() && (now.hour >= 22 || now.hour < 6);
-          bool night = id(hcp_night_mode) || auto_night;
-          int eff = night ? (id(hcp_brightness) * 75 / 100) : id(hcp_brightness);
-          int sb = eff * 75 / 100;
-          if (sb < 10) sb = 10;
-          auto call = id(lcd_backlight).make_call();
-          call.set_state(true);
-          call.set_brightness(sb / 100.0f);
-          call.perform();
       - script.execute: hcp_apply_wallpaper
       # 切到待机页前先按当前样式把三套显隐组 + 蒙层摆好（否则 1s 巡检到来前会短暂叠着三套内容）
       - lambda: |-
@@ -907,17 +895,9 @@ script:
           id(hcp_standby) = false;
           id(hcp_last_touch_ms) = millis();
           ESP_LOGI("hcp_build", "wake_screen: suppress=%s -> %s", id(hcp_wake_suppress) ? "on" : "off", id(hcp_adopted) ? "home_page" : "provision_page");
-      # 唤醒恢复进入待机前的有效亮度（夜间模式仍为 75%，避免待机降亮后唤醒过亮）
-      - lambda: |-
-          auto now = id(system_time).now();
-          bool auto_night = id(hcp_auto_night) && now.is_valid() && (now.hour >= 22 || now.hour < 6);
-          bool night = id(hcp_night_mode) || auto_night;
-          int eff = night ? (id(hcp_brightness) * 75 / 100) : id(hcp_brightness);
-          if (eff < 10) eff = 10;
-          auto call = id(lcd_backlight).make_call();
-          call.set_state(true);
-          call.set_brightness(eff / 100.0f);
-          call.perform();
+      - light.turn_on:
+          id: lcd_backlight
+          brightness: !lambda return id(hcp_brightness) / 100.0f;
       - if:
           condition:
             lambda: return id(hcp_adopted);
@@ -1088,7 +1068,7 @@ interval:
                 id: hcp_wake_suppress
                 value: 'false'
             - lvgl.resume:
-      # 两段式无操作判定：先进入待机/屏保画面（降亮 75%），再无操作则真正熄屏；
+      # 两段式无操作判定：先进入待机/屏保画面（保持亮度），再无操作则真正熄屏；
       # R21：第二段仅在「自动熄屏」开（hcp_auto_screen_off）时执行，关掉后只停在待机屏保、背光不关
       - if:
           condition:
