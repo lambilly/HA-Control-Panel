@@ -871,6 +871,7 @@ script:
           int sb = eff * 75 / 100;
           if (sb < 10) sb = 10;
           auto call = id(lcd_backlight).make_call();
+          call.set_state(true);
           call.set_brightness(sb / 100.0f);
           call.perform();
       - script.execute: hcp_apply_wallpaper
@@ -914,6 +915,7 @@ script:
           int eff = night ? (id(hcp_brightness) * 75 / 100) : id(hcp_brightness);
           if (eff < 10) eff = 10;
           auto call = id(lcd_backlight).make_call();
+          call.set_state(true);
           call.set_brightness(eff / 100.0f);
           call.perform();
       - if:
@@ -1065,6 +1067,7 @@ interval:
           if (eff != last_eff) {
             last_eff = eff;
             auto call = id(lcd_backlight).make_call();
+            call.set_state(true);
             call.set_brightness(eff / 100.0f);
             call.perform();
           }
