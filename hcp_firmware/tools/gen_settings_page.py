@@ -487,11 +487,9 @@ def main():
          "float u = id(diag_uptime).state; int s = (int)u; int d=s/86400; int h=(s%86400)/3600; "
          "int m=(s%3600)/60; char b[32]; if(d>0) snprintf(b,sizeof(b),\"%dd%dh%dm\",d,h,m); "
          "else snprintf(b,sizeof(b),\"%dh%dm%ds\",h,m,s%60); return std::string(b);"),
-        ("sys_loop", "char b[24]; snprintf(b,sizeof(b),\"%.0f ms\",id(diag_loop).state); return std::string(b);"),
         ("sys_mac", "return id(diag_mac).state;"),
         ("sys_reset", "return id(diag_reset).state;"),
         ("sys_ssid", "return id(diag_ssid).state;"),
-        ("sys_bssid", "return id(diag_bssid).state;"),
         ("sys_wifi", "char b[24]; snprintf(b,sizeof(b),\"%.0f dBm\",id(diag_rssi).state); return std::string(b);"),
     ]:
         w(L, 8, "- lvgl.label.update:")
@@ -504,11 +502,9 @@ def main():
     rows = [
         (72, "\\U000F0A5F", "IP 地址", "sys_ip"),
         (116, "\\U000F0FA8", "运行时长", "sys_uptime"),
-        (160, "\\U000F04C5", "Loop 时间", "sys_loop"),
         (204, "\\U000F1087", "MAC 地址", "sys_mac"),
         (248, "\\U000F1BF6", "重启原因", "sys_reset"),
         (292, "\\U000F05A9", "WiFi SSID", "sys_ssid"),
-        (336, "\\U000F0002", "WiFi BSSID", "sys_bssid"),
         (380, "\\U000F05A9", "WiFi 信号", "sys_wifi"),
     ]
     for y, icon, key, lid in rows:

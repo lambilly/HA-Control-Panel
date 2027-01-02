@@ -84,7 +84,7 @@ esphome compile ha-control-panel.yaml    # 编译一次（唯一通用配置）
 esphome upload ha-control-panel.yaml     # 逐台 USB 刷，固件完全相同
 ```
 
-- 设备名 `ha-control-panel-xxxxxx`，实体 `sensor.ha_control_panel_xxxxxx_wifi` 等自动带 MAC 后缀。
+- 设备名 `ha-control-panel-xxxxxx`，实体 `sensor.ha_control_panel_xxxxxx_wifi_rssi` 等自动带 MAC 后缀。
 - 中文房间名只存本机偏好（设置→系统信息→设备名称），不影响 HA 实体 ID。
 
 ## 通用配置与配网

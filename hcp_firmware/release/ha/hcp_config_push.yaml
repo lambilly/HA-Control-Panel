@@ -25,8 +25,8 @@ automation:
       - trigger: homeassistant
         event: start
       - trigger: state
-        entity_id:   # 面板上线（WiFi 传感器从 unavailable 恢复）后补发配置；新面板接入后把它的 sensor.ha_control_panel_<mac>_wifi 加到这里
-          - sensor.ha_control_panel_a93720_wifi
+        entity_id:   # 面板上线（WiFi 传感器从 unavailable 恢复）后补发配置；新面板接入后把它的 sensor.ha_control_panel_<mac>_wifi_rssi 加到这里
+          - sensor.ha_control_panel_a93720_wifi_rssi
         from: unavailable
       - trigger: event
         event_type: esphome.hcp_panel_online   # 面板上线时由固件 on_boot 发出（可能早于 API 连接，作为补充）
@@ -251,11 +251,11 @@ automation:
           - [light_canting_5, "水房灯", "light.shui_fang_deng_switch"]
 
     actions:
-      # 只给当前在线（sensor.ha_control_panel_<mac>_wifi 非 unavailable/unknown）且已在 panels 里配置过的面板下发
+      # 只给当前在线（sensor.ha_control_panel_<mac>_wifi_rssi 非 unavailable/unknown）且已在 panels 里配置过的面板下发
       - variables:
           online_panels: >-
             {% set ns = namespace(m=[]) %}
-            {% for e in states.sensor | map(attribute='entity_id') | select('search', '^sensor\.ha_control_panel_[0-9a-f]{6}_wifi$') | list %}
+            {% for e in states.sensor | map(attribute='entity_id') | select('search', '^sensor\.ha_control_panel_[0-9a-f]{6}_wifi_rssi$') | list %}
               {% if not is_state(e, 'unavailable') and not is_state(e, 'unknown') %}
                 {% set ns.m = ns.m + [e.split('_')[-2]] %}
               {% endif %}

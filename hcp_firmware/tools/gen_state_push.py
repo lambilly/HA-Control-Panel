@@ -98,11 +98,11 @@ automation:
 
 BODY = r"""
     actions:
-      # 在线面板 MAC 列表：固件实体 sensor.ha_control_panel_<mac>_wifi 在线才下发（不再依赖不存在的 binary_sensor.*_status）
+      # 在线面板 MAC 列表：固件实体 sensor.ha_control_panel_<mac>_wifi_rssi 在线才下发（不再依赖不存在的 binary_sensor.*_status）
       - variables:
           online_panels: >-
             {% set ns = namespace(m=[]) %}
-            {% for e in states.sensor | map(attribute='entity_id') | select('search', '^sensor\.ha_control_panel_[0-9a-f]{6}_wifi$') | list %}
+            {% for e in states.sensor | map(attribute='entity_id') | select('search', '^sensor\.ha_control_panel_[0-9a-f]{6}_wifi_rssi$') | list %}
               {% if not is_state(e, 'unavailable') and not is_state(e, 'unknown') %}
                 {% set ns.m = ns.m + [e.split('_')[-2]] %}
               {% endif %}

@@ -25,7 +25,7 @@ OUT = os.path.join(ROOT, "ha", "hcp_config_push.yaml")
 # 四台面板：房间名 -> MAC 后 6 位
 #   客厅已接入真机 a93720；其余三台仍是占位，接入真机后把占位改成实际 MAC
 #   （HA → 设置 → 应用 → ESPHome → 设备 → 设备名后缀），并把它的
-#   sensor.ha_control_panel_<mac>_wifi 加进下方 ONLINE_TRIGGER_MACS。
+#   sensor.ha_control_panel_<mac>_wifi_rssi 加进下方 ONLINE_TRIGGER_MACS。
 PANELS = [
     ("客厅", "a93720"),
     ("主卧", "b2c3d4"),
@@ -87,10 +87,10 @@ def main():
         "      - trigger: homeassistant",
         "        event: start",
         "      - trigger: state",
-        "        entity_id:   # 面板上线（WiFi 传感器从 unavailable 恢复）后补发配置；新面板接入后把它的 sensor.ha_control_panel_<mac>_wifi 加到这里",
+        "        entity_id:   # 面板上线（WiFi 传感器从 unavailable 恢复）后补发配置；新面板接入后把它的 sensor.ha_control_panel_<mac>_wifi_rssi 加到这里",
     ]
     for mac in ONLINE_TRIGGER_MACS:
-        L.append(f"          - sensor.ha_control_panel_{mac}_wifi")
+        L.append(f"          - sensor.ha_control_panel_{mac}_wifi_rssi")
     L += [
         "        from: unavailable",
         "      - trigger: event",
@@ -110,11 +110,11 @@ def main():
         L.append("")
     L += [
         "    actions:",
-        "      # 只给当前在线（sensor.ha_control_panel_<mac>_wifi 非 unavailable/unknown）且已在 panels 里配置过的面板下发",
+        "      # 只给当前在线（sensor.ha_control_panel_<mac>_wifi_rssi 非 unavailable/unknown）且已在 panels 里配置过的面板下发",
         "      - variables:",
         "          online_panels: >-",
         "            {% set ns = namespace(m=[]) %}",
-        "            {% for e in states.sensor | map(attribute='entity_id') | select('search', '^sensor\\.ha_control_panel_[0-9a-f]{6}_wifi$') | list %}",
+        "            {% for e in states.sensor | map(attribute='entity_id') | select('search', '^sensor\\.ha_control_panel_[0-9a-f]{6}_wifi_rssi$') | list %}",
         "              {% if not is_state(e, 'unavailable') and not is_state(e, 'unknown') %}",
         "                {% set ns.m = ns.m + [e.split('_')[-2]] %}",
         "              {% endif %}",

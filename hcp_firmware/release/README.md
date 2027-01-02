@@ -1,6 +1,6 @@
-# HCP 发行版固件交付包 · 20261229-R20
+# HCP 发行版固件交付包 · 20270101-R24
 
-> 本目录是**成品交付包**：只放编译好的 `factory.bin` 固件、使用与配置说明/工具、HA 侧模板，不含源码与编译依赖，无需在本目录编译。
+> 本目录是**成品交付包**：只放编译好的 `factory.bin` / `ota.bin` 固件、使用与配置说明/工具、HA 侧模板，不含源码与编译依赖，无需在本目录编译。
 >
 > 固件一份通刷所有 HCP 86 型面板（`name_add_mac_suffix: true` 按 MAC 自动区分设备名 `ha-control-panel-xxxxxx`）。
 
@@ -8,7 +8,8 @@
 
 ```
 release/
-├── ha-control-panel-firmware.factory.bin   # 发行版固件（R20，7,087,600 字节），一份通刷所有面板
+├── ha-control-panel-firmware.factory.bin   # 发行版固件（R24，7,087,696 字节），USB 线刷/首次刷入，一份通刷所有面板
+├── ha-control-panel-firmware.ota.bin       # 同版本 OTA 固件（R24，7,022,160 字节），HA / WiFi OTA 升级用
 ├── 使用说明.md                              # 终端用户手册：刷机、配网、屏幕操作、设置、常见问题
 ├── README.md                                # 本文件：交付清单、部署与 HA 侧模板说明
 ├── config-builder.html                      # 按键配置生成器（双击离线打开，导出 HA 自动化）
@@ -23,7 +24,7 @@ release/
 
 ## 刷机与首次使用
 
-1. **刷固件**：Type-C 线接电脑，用浏览器打开 `https://web.esphome.io` → **ESPHome Web** → `Connect` → `Install` → 选择本目录的 `ha-control-panel-firmware.factory.bin`（选 **Factory** 分区方式）。USB 线刷最稳，不建议 WiFi OTA 首次刷入。
+1. **刷固件**：Type-C 线接电脑，用浏览器打开 `https://web.esphome.io` → **ESPHome Web** → `Connect` → `Install` → 选择本目录的 `ha-control-panel-firmware.factory.bin`（选 **Factory** 分区方式）。USB 线刷最稳，不建议 WiFi OTA 首次刷入；已刷过旧版固件的面板可在 HA 设备页或 ESPHome Web 选择 `ha-control-panel-firmware.ota.bin` 直接 OTA 升级。
 2. **配网**：首次开机显示引导页，面板开热点 **`HCP Hotspot XXXXXX`**（XXXXXX 为设备 MAC 末 6 位，密码 `hcp12345`）。手机连热点后自动弹出配网页或打开 `192.168.4.1` 填自家 **2.4G** WiFi（页面无需账号和密码）；也支持蓝牙 Improv。
 3. **HA 采用设备**：设置 → 设备与服务 → ESPHome → 发现 `ha-control-panel-xxxxxx` → 添加/采用，HA 自动生成独立 key 下发（屏幕自动进主界面）。设备名后 6 位即 **MAC 后缀**，后续配置要用。
 4. **配按键**：浏览器双击打开 `config-builder.html` → 填 MAC 后 6 位 → 改显示名、填自己 HA 里的实体 ID → 导出 YAML 放进 HA 的 `automations/` → 重载自动化。配置存面板 NVS，**改配置不用刷机**。
@@ -41,7 +42,7 @@ release/
 
 > HA 术语：新版界面中「应用 / App」即过去的加载项，「Marketplace / 市场」即过去的 HACS。重载自动化可在「设置 → 应用 → 自动化」或开发者工具中执行，无需重启 HA。
 
-## 固件能力摘要（R20）
+## 固件能力摘要（R24）
 
 - **31 个页面**：首次接入引导、开机加载页、首页（顶栏 WiFi/校时/日期、大时钟+农历、天气卡含温度/天气中文/湿度、语音状态条、场景/灯光/窗帘/空调 4 方键、音乐/设置 2 大卡）、场景 6 键、灯光 6 房间 + 27 键（阳台含晾衣架三步循环：上升/下降/暂停）、窗帘 6 路、空调 4 房间圆环控制、音乐（客厅音乐绿色 / 书房音响粉色，双 Zone 音量）、设置 7 页、待机/屏保。
 - **六主题六壁纸**：主题 深蓝（默认）/ 灰黑 / 墨绿 / 暮紫 / 琥珀 / 酒红；壁纸 星空（默认）/ 山水 / 极光 / 深海 / 夜幕 / 黎明；按钮/卡片/二级英文/缩略图边框随主题联动，卡片透明度可调，夜间模式手动降亮至 75%。
@@ -57,6 +58,8 @@ release/
 | `esphome.<设备>_set_panel_media` | 音乐三级页 ×2 | `v2|状态|曲名|音量|循环|随机|电源;...` |
 
 - **ASRPRO 语音模块（可选）**：预留 UART1（IO2=TX / IO1=RX，115200），拆 R9/R14 后接 4 根线，详见 `ASRPRO接线大图/index.html` 与 `HCP_实板引脚核对.md`。指令走 `text_sensor.ha_control_panel_<mac>_asr_cmd`；不接不影响其它功能。
+- **HA 诊断实体**：`Uptime`、`WiFi RSSI`、`Last Reset Reason`、`IP Address`、`MAC Address`、`WiFi SSID`（`sensor.ha_control_panel_<mac>_wifi_rssi` 等，不再暴露 Loop Time 与 WiFi BSSID）。
+- **待机/熄屏**：设置内提供「自动熄屏」开关，关闭后到时只进待机屏保、不熄屏；待机保持当前亮度。
 
 ## 已知限制
 

@@ -221,7 +221,7 @@
 
 ## 四、Native API 实体（无 MQTT）
 
-**通用固件直刷**：主配置 `ha-control-panel.yaml` 只编译一次，四台（客厅/主卧/次卧/书房）刷完全相同的 bin。靠 `name_add_mac_suffix: true` 用 MAC 后 3 字节自动加后缀区分：设备名 `ha-control-panel-xxxxxx`，实体 ID `sensor.ha_control_panel_xxxxxx_wifi`。中文房间名只在屏幕 UI 显示、存本机 preferences，不影响 HA 侧英文 ID。一台一个 key 与"一份固件直刷"二选一：按直刷要求四台共用一个 `api_key`。
+**通用固件直刷**：主配置 `ha-control-panel.yaml` 只编译一次，四台（客厅/主卧/次卧/书房）刷完全相同的 bin。靠 `name_add_mac_suffix: true` 用 MAC 后 3 字节自动加后缀区分：设备名 `ha-control-panel-xxxxxx`，实体 ID `sensor.ha_control_panel_xxxxxx_wifi_rssi`。中文房间名只在屏幕 UI 显示、存本机 preferences，不影响 HA 侧英文 ID。一台一个 key 与"一份固件直刷"二选一：按直刷要求四台共用一个 `api_key`。
 MQTT 主题规范对 HCP 作废。ASR 语音指令也走 Native API（不再用 `esphome/ha-smart-remote/asr` 主题）。
 
 ## 四·五、运行时配置（方案 A · HA 按设备下发 · 每台独立 · 免重编译）
